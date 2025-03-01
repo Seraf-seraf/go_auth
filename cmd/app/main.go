@@ -10,7 +10,11 @@ import (
 func main() {
 	config.LoadConfig()
 	database.Connect()
-	logger.GetLogger()
+	log := logger.GetLogger()
 
-	grpc_server.StartServer()
+	err := grpc_server.StartServer()
+	if err != nil {
+		log.Fatal(err)
+		return
+	}
 }
