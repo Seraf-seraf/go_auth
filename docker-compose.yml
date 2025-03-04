@@ -5,6 +5,8 @@ services:
       dockerfile: ./build/package/Dockerfile
     env_file:
       - .env
+    environment:
+      - GOPRIVATE=${GOPRIVATE}
     ports:
       - "${APP_PORT:-50001}:50001"
     volumes:
@@ -42,6 +44,10 @@ services:
         ]
       retries: 3
       timeout: 5s
+
+networks:
+  sso:
+    driver: bridge
 
 volumes:
   pgsql:
