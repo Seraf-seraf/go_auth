@@ -8,6 +8,7 @@ import (
 )
 
 type Config struct {
+	EnvPath                     string
 	AppEnv                      string
 	AppHost                     string
 	AppPort                     string
@@ -36,6 +37,7 @@ func MustConfig() *Config {
 		}
 
 		Cfg = &Config{
+			EnvPath:                     getEnv("ENV_PATH", "./.env"),
 			AppEnv:                      getEnv("APP_ENV", "dev"),
 			AppHost:                     getEnv("APP_HOST", "localhost"),
 			AppPort:                     getEnv("APP_PORT", "50051"),

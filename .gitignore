@@ -17,6 +17,6 @@
 vendor/
 certs/
 
-deployments/.env
+.env
 
 !README.md

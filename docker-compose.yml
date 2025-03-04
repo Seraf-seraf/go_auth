@@ -1,23 +1,14 @@
 services:
-  #before: eval "$(ssh-agent -s)"
-  # && ssh-add ~/.ssh/id_rsa
-  # && export GOPRIVATE=gitlab.event-horizon.systems
-  # git config --global url."ssh://git@gitlab.event-horizon.systems/".insteadOf "https://gitlab.event-horizon.systems/"
   app:
     build:
-      context: ../.
+      context: .
       dockerfile: ./build/package/Dockerfile
-      ssh:
-        - default
-    environment:
-      GIT_ALLOW_PROTOCOL: "file:git:ssh:https"
-      SSH_AUTH_SOCK: /ssh-agent
-      GOPRIVATE: gitlab.event-horizon.systems
-      GONOSUMDB: gitlab.event-horizon.systems
-      GOPROXY: direct
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-50001}:50001"
     volumes:
-      - ../:/app
-      - ${SSH_AUTH_SOCK}:/ssh-agent
+      - ./:/app
       - ~/.ssh:/root/.ssh:ro
       - ~/.ssh/known_hosts:/root/.ssh/known_hosts
     depends_on:
@@ -26,8 +17,8 @@ services:
   pgsql:
     image: registry.event-horizon.systems/tasurtspb/infra/postgres:13.12
     restart: unless-stopped
-    ports:
-      - "${DB_PORT:-5432}:5432"
+    env_file:
+      - .env
     environment:
       TZ: "Europe/Moscow"
       PGPASSWORD: "${DB_PASSWORD:-secret}"
@@ -36,6 +27,8 @@ services:
       POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
     volumes:
       - "pgsql:/var/lib/postgresql/data"
+    ports:
+      - "${DB_PORT:-5432}:5432"
     healthcheck:
       test:
         [
