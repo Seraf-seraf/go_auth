@@ -1,8 +1,4 @@
 services:
-  init:
-    image: alpine
-    command: sh -c "eval $(ssh-agent -s) && ssh-add /root/.ssh/id_rsa"
-
   #before: eval "$(ssh-agent -s)"
   # && ssh-add ~/.ssh/id_rsa
   # && export GOPRIVATE=gitlab.event-horizon.systems
@@ -24,3 +20,36 @@ services:
       - ${SSH_AUTH_SOCK}:/ssh-agent
       - ~/.ssh:/root/.ssh:ro
       - ~/.ssh/known_hosts:/root/.ssh/known_hosts
+    depends_on:
+      - pgsql
+
+  pgsql:
+    image: registry.event-horizon.systems/tasurtspb/infra/postgres:13.12
+    restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    environment:
+      TZ: "Europe/Moscow"
+      PGPASSWORD: "${DB_PASSWORD:-secret}"
+      POSTGRES_DB: "${DB_DATABASE}"
+      POSTGRES_USER: "${DB_USERNAME}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
+    volumes:
+      - "pgsql:/var/lib/postgresql/data"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-q",
+          "-d",
+          "${DB_DATABASE}",
+          "-U",
+          "${DB_USERNAME}",
+        ]
+      retries: 3
+      timeout: 5s
+
+volumes:
+  pgsql:
+    driver: local
