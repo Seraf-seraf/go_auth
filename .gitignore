@@ -15,5 +15,8 @@
 .idea
 
 vendor/
+certs/
 
 .env
+
+!README.md

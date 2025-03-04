@@ -8,7 +8,7 @@ import (
 )
 
 func main() {
-	config.LoadConfig()
+	config.MustConfig()
 	database.Connect()
 	log := logger.GetLogger()
 
