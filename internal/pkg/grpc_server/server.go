@@ -1,31 +1,28 @@
 package grpc_server
 
 import (
-	"context"
-	"log"
+	"fmt"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/app/auth_service"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
 	"net"
 
-	sso "gitlab.event-horizon.systems/serafim/protoc/gen/go/sso"
+	c "gitlab.event-horizon.systems/serafim/gen-go/contracts"
 	"google.golang.org/grpc"
 )
 
-type server struct {
-	sso.UnimplementedSSOServiceServer
-}
-
-func (s *server) Ping(ctx context.Context, req *sso.PingRequest) (*sso.PingResponse, error) {
-	return &sso.PingResponse{Message: "pong"}, nil
-}
-
 func StartServer() error {
-	lis, err := net.Listen("tcp", ":50051")
+	log := logger.GetLogger()
+
+	addr := fmt.Sprintf("%s:%s", config.Cfg.DBHost, config.Cfg.DBPort)
+	lis, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
 	}
 
 	grpcServer := grpc.NewServer()
-	sso.RegisterSSOServiceServer(grpcServer, &server{})
+	c.RegisterAuthServer(grpcServer, &auth_service.AuthService{})
 
-	log.Println("gRPC сервер запущен на порту 50051")
+	log.Printf("gRPC сервер запущен на адресу %s\n", addr)
 	return grpcServer.Serve(lis)
 }

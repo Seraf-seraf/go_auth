@@ -8,7 +8,7 @@ require (
 	github.com/jinzhu/gorm v1.9.16
 	github.com/joho/godotenv v1.5.1
 	github.com/sirupsen/logrus v1.9.3
-	gitlab.event-horizon.systems/serafim/sso_grpc_contracts/gen/go v0.0.0-20250228224114-323a0b6449da
+	gitlab.event-horizon.systems/serafim/gen-go v1.0.0
 	google.golang.org/grpc v1.70.0
 )
 

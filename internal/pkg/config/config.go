@@ -7,6 +7,8 @@ import (
 )
 
 type Config struct {
+	AppHost    string
+	AppPort    string
 	DBHost     string
 	DBPort     string
 	DBDatabase string
@@ -28,6 +30,8 @@ func LoadConfig() *Config {
 		}
 
 		Cfg = &Config{
+			AppHost:    getEnv("APP_HOST", "localhost"),
+			AppPort:    getEnv("APP_PORT", "50051"),
 			DBHost:     getEnv("DB_HOST", "localhost"),
 			DBPort:     getEnv("DB_PORT", "5432"),
 			DBDatabase: getEnv("DB_DATABASE", "postgres"),

@@ -40,8 +40,8 @@ github.com/sirupsen/logrus v1.9.3/go.mod h1:naHLuLoDiP4jHNo9R0sCBMtWGeIprob74mVs
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/testify v1.7.0 h1:nwc3DEeHmmLAfoZucVR881uASk0Mfjw8xYJ99tb5CcY=
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
-gitlab.event-horizon.systems/serafim/sso_grpc_contracts/gen/go v0.0.0-20250228224114-323a0b6449da h1:lw9rJo9vSdVa3UuY/Mp7tkCIPnZ4YKRqOEuEMSZcoUA=
-gitlab.event-horizon.systems/serafim/sso_grpc_contracts/gen/go v0.0.0-20250228224114-323a0b6449da/go.mod h1:dzSem0+un5Exkw2VqBvF9kZZICACu+kdusSHuIVsaIM=
+gitlab.event-horizon.systems/serafim/gen-go v1.0.0 h1:dHhObV6dRDh1ULyZlysXbkyxblG4UQnL2fcoJfrH6RU=
+gitlab.event-horizon.systems/serafim/gen-go v1.0.0/go.mod h1:ZTMa7bLIUFvMUJTQnvv8iTWmNudXM2eOIZO89v2TJao=
 go.opentelemetry.io/otel v1.32.0 h1:WnBN+Xjcteh0zdk01SVqV55d/m62NJLJdIyb4y/WO5U=
 go.opentelemetry.io/otel v1.32.0/go.mod h1:00DCVSB0RQcnzlwyTfqtxSm+DRr9hpYrHjNGiBHVQIg=
 go.opentelemetry.io/otel/metric v1.32.0 h1:xV2umtmNcThh2/a/aCP+h64Xx5wsj8qqnkYZktzNa0M=
