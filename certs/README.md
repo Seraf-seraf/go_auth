@@ -1,6 +1,6 @@
 1. Создание приватного ключа для CA:
 	```shell
-	oenssl genpkey -algorithm RSA -out ca.key -aes256
+	openssl genpkey -algorithm RSA -out ca.key -aes256
 	```
 
 2. Создание самоподписанного сертификата для CA:
