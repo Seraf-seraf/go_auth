@@ -10,7 +10,6 @@ import (
 
 var DB *gorm.DB
 
-// Connect соединение с бд
 func Connect() *gorm.DB {
 	log := logger.GetLogger()
 
@@ -28,14 +27,14 @@ func Connect() *gorm.DB {
 	var err error
 	DB, err = gorm.Open("postgres", dsn)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("Ошибка подключения к базе данных: %v", err)
 	}
 
 	if err := DB.DB().Ping(); err != nil {
-		log.Fatal(err)
+		log.Fatalf("Ошибка подключения к базе данных: %v", err)
 	}
 
-	log.Println("Успешное подлкючение к базе данных")
+	log.Println("Успешное подключение к базе данных")
 
 	return DB
 }

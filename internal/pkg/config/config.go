@@ -1,14 +1,13 @@
 package config
 
 import (
+	"fmt"
 	"github.com/joho/godotenv"
 	"os"
-	"strconv"
 	"sync"
 )
 
 type Config struct {
-	EnvPath                     string
 	AppEnv                      string
 	AppHost                     string
 	AppPort                     string
@@ -21,7 +20,6 @@ type Config struct {
 	ServerCrtPath               string
 	ServerKeyPath               string
 	CenterAuthenticationCrtPath string
-	RequireClientCrt            bool
 }
 
 var (
@@ -33,11 +31,10 @@ func MustConfig() *Config {
 	once.Do(func() {
 		err := godotenv.Load()
 		if err != nil {
-			panic(err)
+			panic(fmt.Errorf("ошибка загрузки .env: %v", err))
 		}
 
 		Cfg = &Config{
-			EnvPath:                     getEnv("ENV_PATH", "./.env"),
 			AppEnv:                      getEnv("APP_ENV", "dev"),
 			AppHost:                     getEnv("APP_HOST", "localhost"),
 			AppPort:                     getEnv("APP_PORT", "50051"),
@@ -50,7 +47,6 @@ func MustConfig() *Config {
 			ServerCrtPath:               getEnv("SERVER_CRT_PATH", ""),
 			ServerKeyPath:               getEnv("SERVER_KEY_PATH", ""),
 			CenterAuthenticationCrtPath: getEnv("CENTER_AUTHENTICATION_CRT_PATH", ""),
-			RequireClientCrt:            getEnvBool("REQUIRE_CLIENT_CRT", false),
 		}
 	})
 
@@ -60,15 +56,6 @@ func MustConfig() *Config {
 func getEnv(key string, defaultValue string) string {
 	if value, exists := os.LookupEnv(key); exists {
 		return value
-	}
-
-	return defaultValue
-}
-
-func getEnvBool(key string, defaultValue bool) bool {
-	if value, exists := os.LookupEnv(key); exists {
-		result, _ := strconv.ParseBool(value)
-		return result
 	}
 
 	return defaultValue
