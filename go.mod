@@ -9,7 +9,7 @@ require (
 	github.com/jinzhu/gorm v1.9.16
 	github.com/joho/godotenv v1.5.1
 	github.com/sirupsen/logrus v1.9.3
-	gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250305211846-6f118b116f08
+	gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250306170009-73d64a60b12b
 	google.golang.org/grpc v1.71.0
 )
 

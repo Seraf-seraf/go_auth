@@ -83,6 +83,8 @@ github.com/stretchr/testify v1.9.0 h1:HtqpIVDClZ4nwg75+f6Lvsy/wHu+3BoSGCbBAcpTsT
 github.com/stretchr/testify v1.9.0/go.mod h1:r2ic/lqez/lEtzL7wO/rwa5dbSLXVDPFyf8C91i36aY=
 gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250305211846-6f118b116f08 h1:8LEEyIL5cTPGBLSWdB3ntAyPGZ7LzDIB0a/Hc9S6M3U=
 gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250305211846-6f118b116f08/go.mod h1:zwSxghY+fauwVgeFRB9/7XCpmrIJq9rWll9dY+ccdB4=
+gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250306170009-73d64a60b12b h1:C2MzBVizIk/dvKLnNkkspF1mxDlzF1RlwV23v2NG1pg=
+gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250306170009-73d64a60b12b/go.mod h1:zwSxghY+fauwVgeFRB9/7XCpmrIJq9rWll9dY+ccdB4=
 go.opentelemetry.io/auto/sdk v1.1.0 h1:cH53jehLUN6UFLY71z+NDOiNJqDdPRaXzTel0sJySYA=
 go.opentelemetry.io/auto/sdk v1.1.0/go.mod h1:3wSPjt5PWp2RhlCcmmOial7AvC4DQqZb7a7wCow3W8A=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.54.0 h1:TT4fX+nBOA/+LUkobKGW1ydGcn+G3vRw9+g5HwCphpk=

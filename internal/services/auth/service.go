@@ -32,3 +32,7 @@ func (s *Service) RefreshAccessToken(context.Context, *a.RefreshAccessTokenReque
 func (s *Service) GetPublicKey(context.Context, *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) {
 	return &a.GetPublicKeyResponse{}, nil
 }
+
+func (s *Service) RecoveryPassword(context.Context, *a.RecoveryPasswordRequest) (*a.RecoveryPasswordResponse, error) {
+	return &a.RecoveryPasswordResponse{}, nil
+}
