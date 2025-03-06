@@ -8,18 +8,17 @@ import (
 )
 
 type Config struct {
-	AppEnv                      string
-	AppHost                     string
-	AppPort                     string
-	DBHost                      string
-	DBPort                      string
-	DBDatabase                  string
-	DBUsername                  string
-	DBPassword                  string
-	LogLevel                    string
-	ServerCrtPath               string
-	ServerKeyPath               string
-	CenterAuthenticationCrtPath string
+	AppEnv        string
+	AppHost       string
+	AppPort       string
+	DBHost        string
+	DBPort        string
+	DBDatabase    string
+	DBUsername    string
+	DBPassword    string
+	LogLevel      string
+	ServerCrtPath string
+	ServerKeyPath string
 }
 
 var (
@@ -27,7 +26,7 @@ var (
 	once sync.Once
 )
 
-func MustConfig() *Config {
+func MustLoad() *Config {
 	once.Do(func() {
 		err := godotenv.Load()
 		if err != nil {
@@ -35,18 +34,17 @@ func MustConfig() *Config {
 		}
 
 		Cfg = &Config{
-			AppEnv:                      getEnv("APP_ENV", "dev"),
-			AppHost:                     getEnv("APP_HOST", "localhost"),
-			AppPort:                     getEnv("APP_PORT", "50051"),
-			DBHost:                      getEnv("DB_HOST", "localhost"),
-			DBPort:                      getEnv("DB_PORT", "5432"),
-			DBDatabase:                  getEnv("DB_DATABASE", "postgres"),
-			DBUsername:                  getEnv("DB_USERNAME", "postgres"),
-			DBPassword:                  getEnv("DB_PASSWORD", "postgres"),
-			LogLevel:                    getEnv("LOG_LEVEL", "Info"),
-			ServerCrtPath:               getEnv("SERVER_CRT_PATH", ""),
-			ServerKeyPath:               getEnv("SERVER_KEY_PATH", ""),
-			CenterAuthenticationCrtPath: getEnv("CENTER_AUTHENTICATION_CRT_PATH", ""),
+			AppEnv:        getEnv("APP_ENV", "dev"),
+			AppHost:       getEnv("APP_HOST", "localhost"),
+			AppPort:       getEnv("APP_PORT", "50051"),
+			DBHost:        getEnv("DB_HOST", "localhost"),
+			DBPort:        getEnv("DB_PORT", "5432"),
+			DBDatabase:    getEnv("DB_DATABASE", "postgres"),
+			DBUsername:    getEnv("DB_USERNAME", "postgres"),
+			DBPassword:    getEnv("DB_PASSWORD", "postgres"),
+			LogLevel:      getEnv("LOG_LEVEL", "Info"),
+			ServerCrtPath: getEnv("SERVER_CRT_PATH", ""),
+			ServerKeyPath: getEnv("SERVER_KEY_PATH", ""),
 		}
 	})
 
