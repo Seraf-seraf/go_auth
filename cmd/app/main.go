@@ -15,18 +15,18 @@ import (
 
 func main() {
 	cfg := config.MustLoad()
-	log := logger.GetLogger()
-	db := database.Connect()
+	log := logger.GetLogger(cfg)
+	db, err := database.NewDBClient(cfg)
+	if err != nil {
+		log.Fatalf("ошибка при подключении к базе данных: %v", err)
+	}
 
 	m, err := migrator.NewMigrator(cfg, db)
 	if err != nil {
 		log.Fatalf("ошибка при инициализации мигратора: %v", err)
 	}
 
-	err = m.RunUpMigrations()
-	if err != nil {
-		log.Fatal(err)
-	}
+	_ = m.RunUpMigrations()
 
 	go func() {
 		err = grpc_server.StartServer()
@@ -35,11 +35,11 @@ func main() {
 		}
 	}()
 
-	gracefulShutdown()
+	gracefulShutdown(cfg)
 }
 
-func gracefulShutdown() {
-	log := logger.GetLogger()
+func gracefulShutdown(cfg *config.Config) {
+	log := logger.GetLogger(cfg)
 
 	ch := make(chan os.Signal, 1)
 	signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)

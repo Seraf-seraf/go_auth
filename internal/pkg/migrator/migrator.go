@@ -5,36 +5,38 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
-	"github.com/jinzhu/gorm"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 )
 
 type AppMigrator struct {
-	DB       *gorm.DB
+	DBClient *database.DBClient
 	Config   *config.Config
 	migrator *migrate.Migrate
 }
 
-func NewMigrator(cfg *config.Config, db *gorm.DB) (*AppMigrator, error) {
-	dbName := cfg.DBDatabase
+func NewMigrator(cfg *config.Config, dbClient *database.DBClient) (*AppMigrator, error) {
+	dbConnect, err := dbClient.DB.DB()
+	if err != nil {
+		return nil, err
+	}
 
-	driver, err := postgres.WithInstance(db.DB(), &postgres.Config{})
+	driver, err := postgres.WithInstance(dbConnect, &postgres.Config{})
 	if err != nil {
 		return nil, err
 	}
 
 	mig, err := migrate.NewWithDatabaseInstance(
-		"file://internal/migrations",
-		dbName,
+		"file://internal/database/migrations",
+		cfg.DBDatabase,
 		driver,
 	)
-
 	if err != nil {
 		return nil, err
 	}
 
 	return &AppMigrator{
-		DB:       db,
+		DBClient: dbClient,
 		Config:   cfg,
 		migrator: mig,
 	}, nil
@@ -44,7 +46,6 @@ func (m *AppMigrator) RunUpMigrations() error {
 	if err := m.migrator.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return err
 	}
-
 	return nil
 }
 
@@ -52,7 +53,6 @@ func (m *AppMigrator) RunDownMigrations() error {
 	if err := m.migrator.Down(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return err
 	}
-
 	return nil
 }
 
@@ -62,7 +62,6 @@ func (m *AppMigrator) RunDownNMigrations(n int) error {
 			return err
 		}
 	}
-
 	return nil
 }
 

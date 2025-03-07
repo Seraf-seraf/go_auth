@@ -15,16 +15,16 @@ import (
 )
 
 // StartServer Нужны сертификаты для подключения по tls
-func StartServer() error {
-	log := logger.GetLogger()
+func StartServer(cfg *config.Config) error {
+	log := logger.GetLogger(cfg)
 
-	addr := fmt.Sprintf("%s:%s", config.Cfg.AppHost, config.Cfg.AppPort)
+	addr := fmt.Sprintf("%s:%s", cfg.AppHost, cfg.AppPort)
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	creds, err := getCredentials()
+	creds, err := getCredentials(cfg)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -37,8 +37,8 @@ func StartServer() error {
 	return grpcServer.Serve(lis)
 }
 
-func getCredentials() (credentials.TransportCredentials, error) {
-	serverCert, err := tls.LoadX509KeyPair(config.Cfg.ServerCrtPath, config.Cfg.ServerKeyPath)
+func getCredentials(cfg *config.Config) (credentials.TransportCredentials, error) {
+	serverCert, err := tls.LoadX509KeyPair(cfg.ServerCrtPath, cfg.ServerKeyPath)
 	if err != nil {
 		return nil, fmt.Errorf("ошибка при загрузке сертифкатов: %v", err)
 	}

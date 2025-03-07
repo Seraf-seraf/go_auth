@@ -15,9 +15,9 @@ var (
 	once     sync.Once
 )
 
-func GetLogger() *logrus.Logger {
+func GetLogger(cfg *config.Config) *logrus.Logger {
 	once.Do(func() {
-		instance = newLogger(config.Cfg.LogLevel)
+		instance = newLogger(cfg.LogLevel)
 	})
 
 	return instance

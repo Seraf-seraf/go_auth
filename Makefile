@@ -1,5 +1,6 @@
 # note: call scripts from /scripts
 
+.PHONY: build
 build:
 	docker-compose up -d --build
 

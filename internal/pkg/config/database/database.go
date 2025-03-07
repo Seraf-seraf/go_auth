@@ -2,39 +2,49 @@ package database
 
 import (
 	"fmt"
-	"github.com/jinzhu/gorm"
-	_ "github.com/jinzhu/gorm/dialects/postgres"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
-var DB *gorm.DB
+type DBClient struct {
+	DB *gorm.DB
+}
 
-func Connect() *gorm.DB {
-	log := logger.GetLogger()
-
-	username := config.Cfg.DBUsername
-	password := config.Cfg.DBPassword
-	host := config.Cfg.DBHost
-	port := config.Cfg.DBPort
-	database := config.Cfg.DBDatabase
+func (c *DBClient) Connect(cfg *config.Config) error {
+	log := logger.GetLogger(cfg)
 
 	dsn := fmt.Sprintf(
-		"user=%s password=%s dbname=%s host=%s port=%s sslmode=disable",
-		username, password, database, host, port,
+		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s",
+		cfg.DBUsername, cfg.DBPassword, cfg.DBDatabase, cfg.DBHost, cfg.DBPort, "disable",
 	)
 
-	var err error
-	DB, err = gorm.Open("postgres", dsn)
+	newDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatalf("Ошибка подключения к базе данных: %v", err)
+		return err
 	}
 
-	if err := DB.DB().Ping(); err != nil {
-		log.Fatalf("Ошибка подключения к базе данных: %v", err)
+	sqlDB, err := newDB.DB()
+	if err != nil {
+		return err
+	}
+
+	if err := sqlDB.Ping(); err != nil {
+		return err
 	}
 
 	log.Println("Успешное подключение к базе данных")
 
-	return DB
+	c.DB = newDB
+	return nil
+}
+
+func NewDBClient(cfg *config.Config) (*DBClient, error) {
+	client := &DBClient{}
+	err := client.Connect(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return client, nil
 }
