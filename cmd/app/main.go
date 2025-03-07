@@ -29,7 +29,7 @@ func main() {
 	_ = m.RunUpMigrations()
 
 	go func() {
-		err = grpc_server.StartServer()
+		err = grpc_server.StartServer(cfg)
 		if err != nil {
 			log.Fatal(err)
 		}
