@@ -22,6 +22,10 @@ func (s *Service) Login(context.Context, *a.LoginRequest) (*a.TokenResponse, err
 	}, nil
 }
 
+func (s *Service) Logout(context.Context, *a.LogoutRequest) (*a.LogoutResponse, error) {
+	return &a.LogoutResponse{}, nil
+}
+
 func (s *Service) RefreshAccessToken(context.Context, *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) {
 	return &a.TokenResponse{
 		AccessToken:  "321321",

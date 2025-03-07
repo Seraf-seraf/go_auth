@@ -5,11 +5,12 @@ go 1.24
 toolchain go1.24.0
 
 require (
+	github.com/golang-jwt/jwt/v5 v5.2.1
 	github.com/golang-migrate/migrate/v4 v4.18.2
 	github.com/jinzhu/gorm v1.9.16
 	github.com/joho/godotenv v1.5.1
 	github.com/sirupsen/logrus v1.9.3
-	gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250307000829-5b3a21f0f959
+	gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250307012204-0b942c776cf8
 	google.golang.org/grpc v1.71.0
 )
 
