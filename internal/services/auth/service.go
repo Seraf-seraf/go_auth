@@ -33,6 +33,10 @@ func (s *Service) GetPublicKey(context.Context, *a.GetPublicKeyRequest) (*a.GetP
 	return &a.GetPublicKeyResponse{}, nil
 }
 
-func (s *Service) RecoveryPassword(context.Context, *a.RecoveryPasswordRequest) (*a.RecoveryPasswordResponse, error) {
-	return &a.RecoveryPasswordResponse{}, nil
+func (s *Service) GetResetPasswordToken(context.Context, *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+	return &a.ResetPasswordResponse{}, nil
+}
+
+func (s *Service) ResetPassword(context.Context, *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) {
+	return &a.ResetPasswordResponse{}, nil
 }
