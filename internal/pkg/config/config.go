@@ -8,17 +8,19 @@ import (
 )
 
 type Config struct {
-	AppEnv        string
-	AppHost       string
-	AppPort       string
-	DBHost        string
-	DBPort        string
-	DBDatabase    string
-	DBUsername    string
-	DBPassword    string
-	LogLevel      string
-	ServerCrtPath string
-	ServerKeyPath string
+	AppEnv            string
+	AppHost           string
+	AppPort           string
+	DBHost            string
+	DBPort            string
+	DBDatabase        string
+	DBUsername        string
+	DBPassword        string
+	LogLevel          string
+	ServerCrtPath     string
+	ServerKeyPath     string
+	JWTPrivateKeyPath string
+	JWTPublicKeyPath  string
 }
 
 var (
@@ -34,17 +36,19 @@ func MustLoad() *Config {
 		}
 
 		Cfg = &Config{
-			AppEnv:        getEnv("APP_ENV", "dev"),
-			AppHost:       getEnv("APP_HOST", "localhost"),
-			AppPort:       getEnv("APP_PORT", "50051"),
-			DBHost:        getEnv("DB_HOST", "localhost"),
-			DBPort:        getEnv("DB_PORT", "5432"),
-			DBDatabase:    getEnv("DB_DATABASE", "postgres"),
-			DBUsername:    getEnv("DB_USERNAME", "postgres"),
-			DBPassword:    getEnv("DB_PASSWORD", "postgres"),
-			LogLevel:      getEnv("LOG_LEVEL", "Info"),
-			ServerCrtPath: getEnv("SERVER_CRT_PATH", ""),
-			ServerKeyPath: getEnv("SERVER_KEY_PATH", ""),
+			AppEnv:            getEnv("APP_ENV", "dev"),
+			AppHost:           getEnv("APP_HOST", "localhost"),
+			AppPort:           getEnv("APP_PORT", "50051"),
+			DBHost:            getEnv("DB_HOST", "localhost"),
+			DBPort:            getEnv("DB_PORT", "5432"),
+			DBDatabase:        getEnv("DB_DATABASE", "postgres"),
+			DBUsername:        getEnv("DB_USERNAME", "postgres"),
+			DBPassword:        getEnv("DB_PASSWORD", "postgres"),
+			LogLevel:          getEnv("LOG_LEVEL", "Info"),
+			ServerCrtPath:     getEnv("SERVER_CRT_PATH", ""),
+			ServerKeyPath:     getEnv("SERVER_KEY_PATH", ""),
+			JWTPrivateKeyPath: getEnv("JWT_SECRET_KEY", ""),
+			JWTPublicKeyPath:  getEnv("JWT_PUBLIC_KEY", ""),
 		}
 	})
 
