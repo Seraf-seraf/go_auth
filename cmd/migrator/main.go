@@ -12,8 +12,11 @@ import (
 
 func main() {
 	cfg := config.MustLoad()
-	db := database.Connect()
-	log := logger.GetLogger()
+	log := logger.GetLogger(cfg)
+	db, err := database.NewDBClient(cfg)
+	if err != nil {
+		log.Fatalf("ошибка при подлкючении к базе данных: %v", err)
+	}
 
 	if len(os.Args) < 2 {
 		log.Fatal("ошибка: укажите команду (up/down/force)")
