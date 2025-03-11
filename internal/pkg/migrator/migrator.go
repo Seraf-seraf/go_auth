@@ -10,8 +10,8 @@ import (
 )
 
 type AppMigrator struct {
-	DBClient *database.DBClient
-	Config   *config.Config
+	dbClient *database.DBClient
+	config   *config.Config
 	migrator *migrate.Migrate
 }
 
@@ -36,8 +36,8 @@ func NewMigrator(cfg *config.Config, dbClient *database.DBClient) (*AppMigrator,
 	}
 
 	return &AppMigrator{
-		DBClient: dbClient,
-		Config:   cfg,
+		dbClient: dbClient,
+		config:   cfg,
 		migrator: mig,
 	}, nil
 }
