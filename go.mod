@@ -9,7 +9,7 @@ require (
 	github.com/golang-migrate/migrate/v4 v4.18.2
 	github.com/joho/godotenv v1.5.1
 	github.com/sirupsen/logrus v1.9.3
-	gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250307012204-0b942c776cf8
+	gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250311233953-dd51411bb9f1
 	golang.org/x/crypto v0.36.0
 	google.golang.org/grpc v1.71.0
 	gorm.io/driver/postgres v1.5.11
