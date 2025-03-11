@@ -1,7 +1,9 @@
 package token
 
 import (
+	"crypto/rand"
 	"crypto/rsa"
+	"encoding/base64"
 	"errors"
 	"github.com/golang-jwt/jwt/v5"
 	_ "github.com/golang-jwt/jwt/v5"
@@ -81,15 +83,7 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 	createdAt := time.Now()
 	expiredAt := time.Now().Add(RefreshTokenTtl)
 
-	claims := jwt.MapClaims{
-		"iss":        s.cfg.AppHost,
-		"sub":        user.ID,
-		"iat":        createdAt.Unix(),
-		"exp":        expiredAt.Unix(),
-		"token_type": "refresh_token",
-	}
-
-	signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, claims)
+	signedToken, err := s.generateSecureToken(32)
 	if err != nil {
 		return nil, err
 	}
@@ -108,22 +102,14 @@ func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPass
 	createdAt := time.Now()
 	expiredAt := time.Now().Add(ResetPasswordTokenTtl)
 
-	claims := jwt.MapClaims{
-		"iss":        s.cfg.AppHost,
-		"sub":        user.ID,
-		"iat":        createdAt.Unix(),
-		"exp":        expiredAt.Unix(),
-		"token_type": "reset_password",
-	}
-
-	signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, claims)
+	token, err := s.generateSecureToken(32)
 	if err != nil {
 		return nil, err
 	}
 
 	return &models.ResetPasswordToken{
 		UserID:    user.ID,
-		Token:     signedToken,
+		Token:     token,
 		ExpiresAt: expiredAt,
 		CreatedAt: &createdAt,
 		User:      user,
@@ -158,4 +144,14 @@ func (s *Service) ParseToken(signedToken string) (*jwt.Token, error) {
 	}
 
 	return token, nil
+}
+
+func (s *Service) generateSecureToken(length int) (string, error) {
+	bytes := make([]byte, length)
+
+	if _, err := rand.Read(bytes); err != nil {
+		return "", err
+	}
+
+	return base64.URLEncoding.EncodeToString(bytes), nil
 }
