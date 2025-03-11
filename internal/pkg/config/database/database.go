@@ -12,7 +12,16 @@ type DBClient struct {
 	DB *gorm.DB
 }
 
-func (c *DBClient) Connect(cfg *config.Config) error {
+func NewDBClient(cfg *config.Config) (*DBClient, error) {
+	client := &DBClient{}
+	err := client.connect(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return client, nil
+}
+
+func (c *DBClient) connect(cfg *config.Config) error {
 	log := logger.GetLogger(cfg)
 
 	dsn := fmt.Sprintf(
@@ -38,13 +47,4 @@ func (c *DBClient) Connect(cfg *config.Config) error {
 
 	c.DB = newDB
 	return nil
-}
-
-func NewDBClient(cfg *config.Config) (*DBClient, error) {
-	client := &DBClient{}
-	err := client.Connect(cfg)
-	if err != nil {
-		return nil, err
-	}
-	return client, nil
 }
