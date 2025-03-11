@@ -27,6 +27,7 @@ func main() {
 	}
 
 	_ = m.RunUpMigrations()
+	log.Println("Миграции выполнены")
 
 	go func() {
 		err = grpc_server.StartServer(cfg)
