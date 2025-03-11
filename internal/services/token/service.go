@@ -14,8 +14,8 @@ import (
 )
 
 type Service struct {
-	PrivateKey *rsa.PrivateKey
-	PublicKey  *rsa.PublicKey
+	privateKey *rsa.PrivateKey
+	publicKey  *rsa.PublicKey
 	cfg        *config.Config
 }
 
@@ -32,8 +32,8 @@ func NewTokenService(cfg *config.Config) (*Service, error) {
 	}
 
 	return &Service{
-		PrivateKey: privateKey,
-		PublicKey:  publicKey,
+		privateKey: privateKey,
+		publicKey:  publicKey,
 		cfg:        cfg,
 	}, nil
 }
@@ -122,7 +122,7 @@ func (s *Service) createSignedToken(
 	opts ...jwt.TokenOption) (string, error) {
 
 	token := jwt.NewWithClaims(method, claims, opts...)
-	signedToken, err := token.SignedString(s.PrivateKey)
+	signedToken, err := token.SignedString(s.privateKey)
 	if err != nil {
 		return "", err
 	}
@@ -136,7 +136,7 @@ func (s *Service) ParseToken(signedToken string) (*jwt.Token, error) {
 			return nil, errors.New("неверный метод подписи")
 		}
 
-		return s.PublicKey, nil
+		return s.publicKey, nil
 	})
 
 	if err != nil {
