@@ -3,7 +3,9 @@ package token
 import (
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/x509"
 	"encoding/base64"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"github.com/golang-jwt/jwt/v5"
@@ -13,6 +15,7 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"math/big"
 	"os"
 	"time"
 )
@@ -26,10 +29,20 @@ type Service struct {
 	cfg                      *config.Config
 }
 
+type JWK struct {
+	Kty       string `json:"kty"`
+	N         string `json:"n"`
+	E         string `json:"e"`
+	Alg       string `json:"alg"`
+	Kid       string `json:"kid"`
+	PublicKey string `json:"public_key"`
+}
+
 const (
 	RefreshTokenTtl       = time.Hour * 24 * 30
 	AccessTokenTtl        = time.Minute * 15
 	ResetPasswordTokenTtl = time.Minute * 10
+	AppKid                = "ritm_sso_service"
 )
 
 var (
@@ -219,4 +232,26 @@ func (s *Service) IsBlocked(token string) (bool, error) {
 	}
 
 	return blocked, nil
+}
+
+func (s *Service) GenerateJWK() (*JWK, error) {
+	n := base64.RawURLEncoding.EncodeToString(s.publicKey.N.Bytes())
+	e := base64.RawURLEncoding.EncodeToString(big.NewInt(int64(s.publicKey.E)).Bytes())
+
+	pubASN1, err := x509.MarshalPKIXPublicKey(s.publicKey)
+	if err != nil {
+		return nil, err
+	}
+	pubPEM := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubASN1})
+
+	jwk := &JWK{
+		Kty:       "RSA",
+		N:         n,
+		E:         e,
+		Alg:       "RS256",
+		Kid:       AppKid,
+		PublicKey: string(pubPEM),
+	}
+
+	return jwk, nil
 }
