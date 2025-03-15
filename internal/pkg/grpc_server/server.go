@@ -1,7 +1,6 @@
 package grpc_server
 
 import (
-	"context"
 	"crypto/tls"
 	"fmt"
 	"github.com/sirupsen/logrus"
@@ -50,7 +49,10 @@ func StartServer(
 
 	grpcServer := grpc.NewServer(
 		grpc.Creds(creds),
-		registerAuthInterceptor(tokenSrv),
+		grpc.ChainUnaryInterceptor(
+			interceptors.NewRateLimitInterceptor(rdb),
+			interceptors.NewAuthInterceptor(tokenSrv),
+		),
 	)
 
 	err = registerServices(grpcServer, log, tokenSrv, userRepo)
@@ -74,18 +76,6 @@ func getCredentials(cfg *config.Config) (credentials.TransportCredentials, error
 	}
 
 	return credentials.NewTLS(tlsConfig), nil
-}
-
-func registerAuthInterceptor(tokenSrv *token.Service) grpc.ServerOption {
-	return grpc.UnaryInterceptor(func(
-		ctx context.Context,
-		req interface{},
-		info *grpc.UnaryServerInfo,
-		handler grpc.UnaryHandler,
-	) (interface{}, error) {
-		ctx = context.WithValue(ctx, "tokenSrv", tokenSrv)
-		return interceptors.AuthInterceptor(ctx, req, info, handler)
-	})
 }
 
 func createRepositories(

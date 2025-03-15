@@ -16,6 +16,18 @@ var closedMethods = map[string]bool{
 	"/SingleSignOn.Auth/ResetPassword":      true,
 }
 
+func NewAuthInterceptor(tokenSrv *token2.Service) grpc.UnaryServerInterceptor {
+	return func(
+		ctx context.Context,
+		req interface{},
+		info *grpc.UnaryServerInfo,
+		handler grpc.UnaryHandler,
+	) (interface{}, error) {
+		ctx = context.WithValue(ctx, "tokenSrv", tokenSrv)
+		return AuthInterceptor(ctx, req, info, handler)
+	}
+}
+
 func AuthInterceptor(
 	ctx context.Context,
 	req interface{},
