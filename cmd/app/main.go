@@ -30,7 +30,7 @@ func main() {
 	log.Println("Миграции выполнены")
 
 	go func() {
-		err = grpc_server.StartServer(cfg)
+		err = grpc_server.StartServer(cfg, db, log)
 		if err != nil {
 			log.Fatal(err)
 		}

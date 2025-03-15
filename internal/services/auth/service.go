@@ -2,11 +2,9 @@ package auth
 
 import (
 	"context"
+	"github.com/sirupsen/logrus"
 	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/validator"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
@@ -17,38 +15,20 @@ import (
 
 type Service struct {
 	a.AuthServer
-	cfg      *config.Config
 	userRepo repositories.UserRepository
 	tokenSrv *token.Service
-	db       *database.DBClient
+	log      logrus.FieldLogger
 }
 
-func NewAuthService(cfg *config.Config) a.AuthServer {
-	log := logger.GetLogger(cfg)
-
-	dbClient, err := database.NewDBClient(cfg)
-	if err != nil {
-		log.Error(err)
-		return nil
-	}
-
-	userRepo, err := repositories.NewUserRepository(dbClient.DB)
-	if err != nil {
-		log.Error(err)
-		return nil
-	}
-
-	tokenSrv, err := token.NewTokenService(cfg)
-	if err != nil {
-		log.Error(err)
-		return nil
-	}
-
+func NewAuthService(
+	tokenSrv *token.Service,
+	userRepo repositories.UserRepository,
+	log logrus.FieldLogger,
+) a.AuthServer {
 	return &Service{
-		cfg:      cfg,
 		userRepo: userRepo,
 		tokenSrv: tokenSrv,
-		db:       dbClient,
+		log:      log,
 	}
 }
 
@@ -57,7 +37,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 		return nil, validator.ErrValidationEmail
 	}
 
-	log := logger.GetLogger(s.cfg)
+	log := s.log
 
 	user, err := s.userRepo.FindByEmail(req.Email)
 	if err != nil {
@@ -106,7 +86,7 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 		return nil, validator.ErrValidationEmail
 	}
 
-	log := logger.GetLogger(s.cfg)
+	log := s.log
 
 	user, err := s.userRepo.FindByEmail(req.Email)
 	if err != nil {

@@ -9,8 +9,6 @@ import (
 	_ "github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"os"
 	"time"
@@ -30,25 +28,14 @@ const (
 	ResetPasswordTokenTtl = time.Minute * 10
 )
 
-func NewTokenService(cfg *config.Config) (*Service, error) {
-	log := logger.GetLogger(cfg)
-	dbClient, err := database.NewDBClient(cfg)
-
+func NewTokenService(
+	cfg *config.Config,
+	refreshTokenRepo repositories.RefreshTokenRepository,
+	resetPasswordTokenRepo repositories.ResetPasswordTokenRepository,
+) (*Service, error) {
 	privateKey, publicKey, err := loadKeys(cfg)
 	if err != nil {
 		return nil, err
-	}
-
-	refreshTokenRepo, err := repositories.NewRefreshTokenRepository(dbClient.DB)
-	if err != nil {
-		log.Error(err)
-		return nil, nil
-	}
-
-	resetPasswordTokenRepo, err := repositories.NewResetPasswordTokenRepository(dbClient.DB)
-	if err != nil {
-		log.Error(err)
-		return nil, nil
 	}
 
 	return &Service{
