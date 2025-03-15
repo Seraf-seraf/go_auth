@@ -11,6 +11,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"strconv"
 )
 
 type Service struct {
@@ -90,7 +91,7 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 
 	user, err := s.userRepo.FindByEmail(req.Email)
 	if err != nil {
-		log.Error(err)
+		log.Error(err.Error())
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
@@ -105,12 +106,12 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 
 	accessToken, err := s.tokenSrv.CreateAccessToken(user)
 	if err != nil {
-		log.Error(err)
+		log.Error(err.Error())
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	refreshToken, err := s.tokenSrv.CreateRefreshToken(user)
 	if err != nil {
-		log.Error(err)
+		log.Error(err.Error())
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
@@ -120,8 +121,59 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 	}, nil
 }
 
-func (s *Service) Logout(context.Context, *a.LogoutRequest) (*a.LogoutResponse, error) {
-	return &a.LogoutResponse{}, nil
+func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutResponse, error) {
+	log := s.log
+	authToken, ok := ctx.Value("token").(string)
+	if !ok {
+		log.Error(token.ErrInvalidToken.Error())
+		return nil, token.ErrInvalidToken
+	}
+
+	parsedToken, err := s.tokenSrv.ParseToken(authToken)
+	if err != nil {
+		log.Error(err.Error())
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	if !parsedToken.Valid {
+		return nil, token.ErrInvalidToken
+	}
+
+	userID, err := parsedToken.Claims.GetSubject()
+	if err != nil {
+		log.Error(err.Error())
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	parsedID, err := strconv.ParseUint(userID, 10, 64)
+	if err != nil {
+		log.Error(err.Error())
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	user, err := s.userRepo.FindById(uint(parsedID))
+	if err != nil {
+		log.Error(err.Error())
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	if user == nil {
+		return nil, models.ErrUserNotFound
+	}
+
+	err = s.tokenSrv.DeleteUserTokens(user)
+	if err != nil {
+		log.Error(err)
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	err = s.tokenSrv.AddTokenToBlacklist(parsedToken)
+	if err != nil {
+		log.Error(err.Error())
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &a.LogoutResponse{Message: "Выход выполнен"}, nil
 }
 
 func (s *Service) RefreshAccessToken(context.Context, *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) {
