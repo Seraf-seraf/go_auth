@@ -9,14 +9,19 @@ import (
 	_ "github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"os"
 	"time"
 )
 
 type Service struct {
-	privateKey *rsa.PrivateKey
-	publicKey  *rsa.PublicKey
-	cfg        *config.Config
+	refreshTokenRepo       repositories.RefreshTokenRepository
+	resetPasswordTokenRepo repositories.ResetPasswordTokenRepository
+	privateKey             *rsa.PrivateKey
+	publicKey              *rsa.PublicKey
+	cfg                    *config.Config
 }
 
 const (
@@ -26,15 +31,32 @@ const (
 )
 
 func NewTokenService(cfg *config.Config) (*Service, error) {
+	log := logger.GetLogger(cfg)
+	dbClient, err := database.NewDBClient(cfg)
+
 	privateKey, publicKey, err := loadKeys(cfg)
 	if err != nil {
 		return nil, err
 	}
 
+	refreshTokenRepo, err := repositories.NewRefreshTokenRepository(dbClient.DB)
+	if err != nil {
+		log.Error(err)
+		return nil, nil
+	}
+
+	resetPasswordTokenRepo, err := repositories.NewResetPasswordTokenRepository(dbClient.DB)
+	if err != nil {
+		log.Error(err)
+		return nil, nil
+	}
+
 	return &Service{
-		privateKey: privateKey,
-		publicKey:  publicKey,
-		cfg:        cfg,
+		refreshTokenRepo:       refreshTokenRepo,
+		resetPasswordTokenRepo: resetPasswordTokenRepo,
+		privateKey:             privateKey,
+		publicKey:              publicKey,
+		cfg:                    cfg,
 	}, nil
 }
 
@@ -88,32 +110,46 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 		return nil, err
 	}
 
-	return &models.RefreshToken{
+	token := &models.RefreshToken{
 		UserID:     user.ID,
 		Token:      signedToken,
 		ExpiresAt:  expiredAt,
 		CreatedAt:  &createdAt,
 		LastUsedAt: nil,
 		User:       user,
-	}, nil
+	}
+
+	token, err = s.refreshTokenRepo.CreateRefreshToken(token)
+	if err != nil {
+		return nil, err
+	}
+
+	return token, nil
 }
 
 func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPasswordToken, error) {
 	createdAt := time.Now()
 	expiredAt := time.Now().Add(ResetPasswordTokenTtl)
 
-	token, err := s.generateSecureToken(32)
+	signedToken, err := s.generateSecureToken(32)
 	if err != nil {
 		return nil, err
 	}
 
-	return &models.ResetPasswordToken{
+	token := &models.ResetPasswordToken{
 		UserID:    user.ID,
-		Token:     token,
+		Token:     signedToken,
 		ExpiresAt: expiredAt,
 		CreatedAt: &createdAt,
 		User:      user,
-	}, nil
+	}
+
+	token, err = s.resetPasswordTokenRepo.CreateResetPasswordToken(token)
+	if err != nil {
+		return nil, err
+	}
+
+	return token, nil
 }
 
 func (s *Service) createSignedToken(
