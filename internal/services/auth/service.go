@@ -184,7 +184,20 @@ func (s *Service) RefreshAccessToken(context.Context, *a.RefreshAccessTokenReque
 }
 
 func (s *Service) GetPublicKey(context.Context, *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) {
-	return &a.GetPublicKeyResponse{}, nil
+	jwk, err := s.tokenSrv.GenerateJWK()
+	if err != nil {
+		s.log.Error(err)
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	return &a.GetPublicKeyResponse{
+		Kty:       jwk.Kty,
+		N:         jwk.N,
+		E:         jwk.E,
+		Alg:       jwk.Alg,
+		Kid:       jwk.Kid,
+		PublicKey: jwk.PublicKey,
+	}, nil
 }
 
 func (s *Service) GetResetPasswordToken(context.Context, *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
