@@ -30,7 +30,7 @@ func StartServer(cfg *config.Config) error {
 	}
 
 	grpcServer := grpc.NewServer(grpc.Creds(creds))
-	a.RegisterAuthServer(grpcServer, &auth.Service{})
+	a.RegisterAuthServer(grpcServer, auth.NewAuthService(cfg))
 	p.RegisterPingServer(grpcServer, &ping.HealthCheck{})
 
 	log.Printf("gRPC сервер запущен на адресу %s\n", addr)
