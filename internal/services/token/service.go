@@ -5,21 +5,25 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"github.com/golang-jwt/jwt/v5"
 	_ "github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"os"
 	"time"
 )
 
 type Service struct {
-	refreshTokenRepo       repositories.RefreshTokenRepository
-	resetPasswordTokenRepo repositories.ResetPasswordTokenRepository
-	privateKey             *rsa.PrivateKey
-	publicKey              *rsa.PublicKey
-	cfg                    *config.Config
+	refreshTokenRepo         repositories.RefreshTokenRepository
+	resetPasswordTokenRepo   repositories.ResetPasswordTokenRepository
+	blackListTokenRepository repositories.BlackListTokenRepository
+	privateKey               *rsa.PrivateKey
+	publicKey                *rsa.PublicKey
+	cfg                      *config.Config
 }
 
 const (
@@ -28,10 +32,15 @@ const (
 	ResetPasswordTokenTtl = time.Minute * 10
 )
 
+var (
+	ErrInvalidToken = status.Error(codes.Unauthenticated, "неверный токен")
+)
+
 func NewTokenService(
 	cfg *config.Config,
 	refreshTokenRepo repositories.RefreshTokenRepository,
 	resetPasswordTokenRepo repositories.ResetPasswordTokenRepository,
+	blackListTokenRepository repositories.BlackListTokenRepository,
 ) (*Service, error) {
 	privateKey, publicKey, err := loadKeys(cfg)
 	if err != nil {
@@ -39,11 +48,12 @@ func NewTokenService(
 	}
 
 	return &Service{
-		refreshTokenRepo:       refreshTokenRepo,
-		resetPasswordTokenRepo: resetPasswordTokenRepo,
-		privateKey:             privateKey,
-		publicKey:              publicKey,
-		cfg:                    cfg,
+		blackListTokenRepository: blackListTokenRepository,
+		refreshTokenRepo:         refreshTokenRepo,
+		resetPasswordTokenRepo:   resetPasswordTokenRepo,
+		privateKey:               privateKey,
+		publicKey:                publicKey,
+		cfg:                      cfg,
 	}, nil
 }
 
@@ -74,7 +84,7 @@ func loadKeys(cfg *config.Config) (*rsa.PrivateKey, *rsa.PublicKey, error) {
 func (s *Service) CreateAccessToken(user *models.User) (string, error) {
 	claims := jwt.MapClaims{
 		"iss":        s.cfg.AppHost,
-		"sub":        user.ID,
+		"sub":        fmt.Sprintf("%v", user.ID),
 		"iat":        time.Now().Unix(),
 		"exp":        time.Now().Add(AccessTokenTtl).Unix(),
 		"token_type": "access_token",
@@ -182,4 +192,31 @@ func (s *Service) generateSecureToken(length int) (string, error) {
 	}
 
 	return base64.URLEncoding.EncodeToString(bytes), nil
+}
+
+func (s *Service) DeleteUserTokens(user *models.User) error {
+	err := s.refreshTokenRepo.DeleteUserTokens(user)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (s *Service) AddTokenToBlacklist(token *jwt.Token) error {
+	err := s.blackListTokenRepository.AddToken(token.Raw)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (s *Service) IsBlocked(token string) (bool, error) {
+	blocked, err := s.blackListTokenRepository.IsBlocked(token)
+	if err != nil {
+		return true, err
+	}
+
+	return blocked, nil
 }
