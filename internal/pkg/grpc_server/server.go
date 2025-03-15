@@ -1,6 +1,7 @@
 package grpc_server
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"github.com/sirupsen/logrus"
@@ -8,6 +9,8 @@ import (
 	p "gitlab.event-horizon.systems/serafim/gen-go/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
@@ -18,9 +21,24 @@ import (
 )
 
 // StartServer Нужны сертификаты для подключения по tls
-func StartServer(cfg *config.Config, db *database.DBClient, log *logrus.Logger) error {
+func StartServer(
+	cfg *config.Config,
+	db *database.DBClient,
+	log *logrus.Logger,
+	rdb *redis.Client,
+) error {
 	addr := fmt.Sprintf("%s:%s", cfg.AppHost, cfg.AppPort)
 	lis, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+
+	refreshTokenRepo, resetPasswordTokenRepo, blackListTokenRepo, userRepo, err := createRepositories(db, rdb)
+	if err != nil {
+		return err
+	}
+
+	tokenSrv, err := token.NewTokenService(cfg, refreshTokenRepo, resetPasswordTokenRepo, blackListTokenRepo)
 	if err != nil {
 		return err
 	}
@@ -30,12 +48,17 @@ func StartServer(cfg *config.Config, db *database.DBClient, log *logrus.Logger) 
 		return err
 	}
 
-	grpcServer := grpc.NewServer(grpc.Creds(creds))
-	err = registerServices(grpcServer, cfg, db, log)
+	grpcServer := grpc.NewServer(
+		grpc.Creds(creds),
+		registerAuthInterceptor(blackListTokenRepo),
+	)
+
+	err = registerServices(grpcServer, log, tokenSrv, userRepo)
 	if err != nil {
 		return err
 	}
-	log.Printf("gRPC сервер запущен на адресу %s\n", addr)
+
+	log.Printf("gRPC сервер запущен на адресе %s\n", addr)
 	return grpcServer.Serve(lis)
 }
 
@@ -53,34 +76,58 @@ func getCredentials(cfg *config.Config) (credentials.TransportCredentials, error
 	return credentials.NewTLS(tlsConfig), nil
 }
 
-func registerServices(
-	grpcServer *grpc.Server,
-	cfg *config.Config,
+func registerAuthInterceptor(blackListTokenRepo repositories.BlackListTokenRepository) grpc.ServerOption {
+	return grpc.UnaryInterceptor(func(
+		ctx context.Context,
+		req interface{},
+		info *grpc.UnaryServerInfo,
+		handler grpc.UnaryHandler,
+	) (interface{}, error) {
+		ctx = context.WithValue(ctx, "blackListTokenRepo", blackListTokenRepo)
+		return interceptors.AuthInterceptor(ctx, req, info, handler)
+	})
+}
+
+func createRepositories(
 	db *database.DBClient,
-	log logrus.FieldLogger,
-) error {
+	rdb *redis.Client,
+) (
+	repositories.RefreshTokenRepository,
+	repositories.ResetPasswordTokenRepository,
+	repositories.BlackListTokenRepository,
+	repositories.UserRepository,
+	error,
+) {
 	refreshTokenRepo, err := repositories.NewRefreshTokenRepository(db.DB)
 	if err != nil {
-		return err
+		return nil, nil, nil, nil, err
 	}
 
 	resetPasswordTokenRepo, err := repositories.NewResetPasswordTokenRepository(db.DB)
 	if err != nil {
-		return err
+		return nil, nil, nil, nil, err
 	}
 
-	tokenSrv, err := token.NewTokenService(cfg, refreshTokenRepo, resetPasswordTokenRepo)
+	blackListTokenRepo, err := repositories.NewBlackListTokenRepository(rdb)
 	if err != nil {
-		return err
+		return nil, nil, nil, nil, err
 	}
 
 	userRepo, err := repositories.NewUserRepository(db.DB)
 	if err != nil {
-		return err
+		return nil, nil, nil, nil, err
 	}
 
+	return refreshTokenRepo, resetPasswordTokenRepo, blackListTokenRepo, userRepo, nil
+}
+
+func registerServices(
+	grpcServer *grpc.Server,
+	log logrus.FieldLogger,
+	tokenSrv *token.Service,
+	userRepo repositories.UserRepository,
+) error {
 	a.RegisterAuthServer(grpcServer, auth.NewAuthService(tokenSrv, userRepo, log))
 	p.RegisterPingServer(grpcServer, &ping.HealthCheck{})
-
 	return nil
 }
