@@ -9,6 +9,7 @@ type ResetPasswordTokenRepository interface {
 	CreateResetPasswordToken(*models.ResetPasswordToken) (*models.ResetPasswordToken, error)
 	FindResetPasswordToken(token string) (*models.ResetPasswordToken, error)
 	DeleteResetPasswordToken(token string) error
+	DeleteOldestUserToken(*models.User) error
 }
 
 type resetPasswordTokenRepository struct {
@@ -28,5 +29,15 @@ func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*mo
 }
 
 func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(token string) error {
+	return nil
+}
+
+func (r *resetPasswordTokenRepository) DeleteOldestUserToken(user *models.User) error {
+	result := r.db.Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
 	return nil
 }

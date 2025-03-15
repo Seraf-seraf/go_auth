@@ -111,6 +111,11 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 		return nil, err
 	}
 
+	err = s.refreshTokenRepo.DeleteOldestUserToken(user)
+	if err != nil {
+		return nil, err
+	}
+
 	return token, nil
 }
 

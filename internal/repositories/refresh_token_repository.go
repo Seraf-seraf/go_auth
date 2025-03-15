@@ -10,7 +10,10 @@ type RefreshTokenRepository interface {
 	CreateRefreshToken(*models.RefreshToken) (*models.RefreshToken, error)
 	FindRefreshToken(token string) (*models.RefreshToken, error)
 	DeleteRefreshToken(*models.RefreshToken) error
+	DeleteOldestUserToken(*models.User) error
 }
+
+const LimitRefreshTokens = 3
 
 type refreshTokenRepository struct {
 	db *gorm.DB
@@ -44,6 +47,28 @@ func (r *refreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 
 func (r *refreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
 	if result := r.db.Unscoped().Delete(token); result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+func (r *refreshTokenRepository) DeleteOldestUserToken(user *models.User) error {
+	result := r.db.Exec(`
+		WITH tokens_to_delete AS (
+			SELECT *
+			FROM refresh_tokens
+			WHERE user_id = ?
+			ORDER BY created_at DESC
+			OFFSET ?
+		)
+		DELETE FROM refresh_tokens
+		USING tokens_to_delete
+		WHERE refresh_tokens.id = tokens_to_delete.id`,
+		user.ID, LimitRefreshTokens,
+	)
+
+	if result.Error != nil {
 		return result.Error
 	}
 
