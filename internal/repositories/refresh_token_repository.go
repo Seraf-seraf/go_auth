@@ -3,6 +3,8 @@ package repositories
 import (
 	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
 )
 
@@ -11,6 +13,7 @@ type RefreshTokenRepository interface {
 	FindRefreshToken(token string) (*models.RefreshToken, error)
 	DeleteRefreshToken(*models.RefreshToken) error
 	DeleteOldestUserToken(*models.User) error
+	DeleteUserTokens(*models.User) error
 }
 
 const LimitRefreshTokens = 3
@@ -20,6 +23,10 @@ type refreshTokenRepository struct {
 }
 
 func NewRefreshTokenRepository(db *gorm.DB) (RefreshTokenRepository, error) {
+	if db == nil {
+		return nil, status.Error(codes.Unimplemented, "не инициализирован клиент gorm")
+	}
+
 	return &refreshTokenRepository{db: db}, nil
 }
 
@@ -66,6 +73,19 @@ func (r *refreshTokenRepository) DeleteOldestUserToken(user *models.User) error 
 		USING tokens_to_delete
 		WHERE refresh_tokens.id = tokens_to_delete.id`,
 		user.ID, LimitRefreshTokens,
+	)
+
+	if result.Error != nil {
+		return result.Error
+	}
+
+	return nil
+}
+
+func (r *refreshTokenRepository) DeleteUserTokens(user *models.User) error {
+	result := r.db.Exec(
+		"DELETE FROM refresh_tokens where user_id = ?",
+		user.ID,
 	)
 
 	if result.Error != nil {
