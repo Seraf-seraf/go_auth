@@ -2,13 +2,11 @@ package interceptors
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	token2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
-	"log"
 	"strings"
 )
 
@@ -24,8 +22,6 @@ func AuthInterceptor(
 	info *grpc.UnaryServerInfo,
 	handler grpc.UnaryHandler,
 ) (interface{}, error) {
-	log.Println(info.FullMethod)
-
 	_, exist := closedMethods[info.FullMethod]
 	if !exist {
 		return handler(ctx, req)
@@ -51,12 +47,12 @@ func AuthInterceptor(
 		return nil, token2.ErrInvalidToken
 	}
 
-	blackListTokenRepo, ok := ctx.Value("blackListTokenRepo").(repositories.BlackListTokenRepository)
+	tokenSrv, ok := ctx.Value("tokenSrv").(*token2.Service)
 	if !ok {
-		return nil, status.Error(codes.Internal, "не найден BlackListTokenRepository")
+		return nil, status.Error(codes.Internal, "не найден tokenSrv")
 	}
 
-	blocked, err := blackListTokenRepo.IsBlocked(token)
+	blocked, err := tokenSrv.IsBlocked(token)
 	if err != nil {
 		return nil, err
 	}

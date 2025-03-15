@@ -50,7 +50,7 @@ func StartServer(
 
 	grpcServer := grpc.NewServer(
 		grpc.Creds(creds),
-		registerAuthInterceptor(blackListTokenRepo),
+		registerAuthInterceptor(tokenSrv),
 	)
 
 	err = registerServices(grpcServer, log, tokenSrv, userRepo)
@@ -76,14 +76,14 @@ func getCredentials(cfg *config.Config) (credentials.TransportCredentials, error
 	return credentials.NewTLS(tlsConfig), nil
 }
 
-func registerAuthInterceptor(blackListTokenRepo repositories.BlackListTokenRepository) grpc.ServerOption {
+func registerAuthInterceptor(tokenSrv *token.Service) grpc.ServerOption {
 	return grpc.UnaryInterceptor(func(
 		ctx context.Context,
 		req interface{},
 		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
-		ctx = context.WithValue(ctx, "blackListTokenRepo", blackListTokenRepo)
+		ctx = context.WithValue(ctx, "tokenSrv", tokenSrv)
 		return interceptors.AuthInterceptor(ctx, req, info, handler)
 	})
 }
