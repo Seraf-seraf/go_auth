@@ -27,7 +27,7 @@ func (r *userRepository) FindByEmail(email string) (*models.User, error) {
 
 	if result := r.db.Where(&models.User{Email: email}).First(&user); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-			return user, nil
+			return nil, nil
 		}
 
 		return nil, result.Error
