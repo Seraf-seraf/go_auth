@@ -21,6 +21,9 @@ type Config struct {
 	ServerKeyPath     string
 	JWTPrivateKeyPath string
 	JWTPublicKeyPath  string
+	RedisHost         string
+	RedisPort         string
+	RedisPassword     string
 }
 
 var (
@@ -49,6 +52,9 @@ func MustLoad() *Config {
 			ServerKeyPath:     getEnv("SERVER_KEY_PATH", ""),
 			JWTPrivateKeyPath: getEnv("JWT_SECRET_KEY", ""),
 			JWTPublicKeyPath:  getEnv("JWT_PUBLIC_KEY", ""),
+			RedisHost:         getEnv("REDIS_HOST", "localhost"),
+			RedisPort:         getEnv("REDIS_PORT", "6379"),
+			RedisPassword:     getEnv("REDIS_PASSWORD", ""),
 		}
 	})
 

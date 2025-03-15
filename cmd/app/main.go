@@ -5,6 +5,7 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/migrator"
 	"os"
@@ -21,6 +22,11 @@ func main() {
 		log.Fatalf("ошибка при подключении к базе данных: %v", err)
 	}
 
+	rdb, err := redis.NewClient(cfg)
+	if err != nil {
+		log.Fatalf("ошибка подключения к redis: %v", err)
+	}
+
 	m, err := migrator.NewMigrator(cfg, db)
 	if err != nil {
 		log.Fatalf("ошибка при инициализации мигратора: %v", err)
@@ -30,7 +36,7 @@ func main() {
 	log.Println("Миграции выполнены")
 
 	go func() {
-		err = grpc_server.StartServer(cfg, db, log)
+		err = grpc_server.StartServer(cfg, db, log, rdb)
 		if err != nil {
 			log.Fatal(err)
 		}
