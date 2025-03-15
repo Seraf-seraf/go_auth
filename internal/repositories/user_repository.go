@@ -3,6 +3,8 @@ package repositories
 import (
 	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
 )
 
@@ -12,6 +14,7 @@ type UserRepository interface {
 	UpdateUser(user *models.User) (*models.User, error)
 	SoftDeleteUser(user *models.User) error
 	ForceDeleteUser(user *models.User) error
+	FindById(id uint) (*models.User, error)
 }
 
 type userRepository struct {
@@ -19,6 +22,10 @@ type userRepository struct {
 }
 
 func NewUserRepository(db *gorm.DB) (UserRepository, error) {
+	if db == nil {
+		return nil, status.Error(codes.Unimplemented, "не инициализирован клиент gorm")
+	}
+
 	return &userRepository{db: db}, nil
 }
 
@@ -66,4 +73,17 @@ func (r *userRepository) ForceDeleteUser(user *models.User) error {
 	}
 
 	return nil
+}
+
+func (r *userRepository) FindById(id uint) (*models.User, error) {
+	var user *models.User
+
+	if result := r.db.Where("id = ?", id).First(&user); result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+		return nil, result.Error
+	}
+
+	return user, nil
 }
