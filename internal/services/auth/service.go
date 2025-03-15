@@ -5,12 +5,11 @@ import (
 	"github.com/sirupsen/logrus"
 	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/validator"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"golang.org/x/crypto/bcrypt"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"strconv"
 )
 
@@ -33,25 +32,25 @@ func NewAuthService(
 	}
 }
 
-func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) {
+func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) {
 	if !validator.ValidateEmail(req.Email) {
 		return nil, validator.ErrValidationEmail
 	}
 
-	log := s.log
-
 	user, err := s.userRepo.FindByEmail(req.Email)
 	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка при поиске пользователя по email")
+		return nil, grpc_server.InternalServerErr
 	}
+
 	if user != nil {
 		return nil, models.ErrEmailAlreadyExists
 	}
 
 	password, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		log.Error(err)
-		return nil, status.Error(codes.Internal, "ошибка хеширования пароля")
+		s.log.WithError(err).Error("Ошибка хеширования пароля")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	user = &models.User{
@@ -60,20 +59,20 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 	}
 
 	if user, err = s.userRepo.CreateUser(user); err != nil {
-		log.Error(err)
-		return nil, status.Error(codes.Internal, "ошибка при сохранении пользователя")
+		s.log.WithError(err).Error("Ошибка при создании пользователя")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	refreshToken, err := s.tokenSrv.CreateRefreshToken(user)
 	if err != nil {
-		log.Error(err)
-		return nil, status.Error(codes.Internal, "ошибка при создании refresh токена")
+		s.log.WithError(err).Error("Ошибка при создании refresh_token")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	accessToken, err := s.tokenSrv.CreateAccessToken(user)
 	if err != nil {
-		log.Error(err)
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка при создании access_token")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	return &a.TokenResponse{
@@ -82,37 +81,35 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 	}, nil
 }
 
-func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {
+func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {
 	if !validator.ValidateEmail(req.Email) {
 		return nil, validator.ErrValidationEmail
 	}
 
-	log := s.log
-
 	user, err := s.userRepo.FindByEmail(req.Email)
 	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка при поиске пользователя по email")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	if user == nil {
 		return nil, models.ErrInvalidCredentials
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password))
-	if err != nil {
+	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
 		return nil, models.ErrInvalidCredentials
 	}
 
 	accessToken, err := s.tokenSrv.CreateAccessToken(user)
 	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка при создании access_token")
+		return nil, grpc_server.InternalServerErr
 	}
+
 	refreshToken, err := s.tokenSrv.CreateRefreshToken(user)
 	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка при создании refresh_token")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	return &a.TokenResponse{
@@ -121,18 +118,16 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 	}, nil
 }
 
-func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutResponse, error) {
-	log := s.log
+func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResponse, error) {
 	authToken, ok := ctx.Value("token").(string)
 	if !ok {
-		log.Error(token.ErrInvalidToken.Error())
 		return nil, token.ErrInvalidToken
 	}
 
 	parsedToken, err := s.tokenSrv.ParseToken(authToken)
 	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка разбора токена")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	if !parsedToken.Valid {
@@ -141,36 +136,34 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
 
 	userID, err := parsedToken.Claims.GetSubject()
 	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка получения userID из токена")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	parsedID, err := strconv.ParseUint(userID, 10, 64)
 	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка конвертации userID в uint")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	user, err := s.userRepo.FindById(uint(parsedID))
 	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("Ошибка поиска пользователя в базе")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	if user == nil {
 		return nil, models.ErrUserNotFound
 	}
 
-	err = s.tokenSrv.DeleteUserTokens(user)
-	if err != nil {
-		log.Error(err)
-		return nil, status.Error(codes.Internal, err.Error())
+	if err = s.tokenSrv.DeleteUserTokens(user); err != nil {
+		s.log.WithError(err).Error("Ошибка удаления токенов пользователя")
+		return nil, grpc_server.InternalServerErr
 	}
 
-	err = s.tokenSrv.AddTokenToBlacklist(parsedToken)
-	if err != nil {
-		log.Error(err.Error())
-		return nil, status.Error(codes.Internal, err.Error())
+	if err = s.tokenSrv.AddTokenToBlacklist(parsedToken); err != nil {
+		s.log.WithError(err).Error("Ошибка добавления токена в черный список")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	return &a.LogoutResponse{Message: "Выход выполнен"}, nil
@@ -186,8 +179,8 @@ func (s *Service) RefreshAccessToken(context.Context, *a.RefreshAccessTokenReque
 func (s *Service) GetPublicKey(context.Context, *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) {
 	jwk, err := s.tokenSrv.GenerateJWK()
 	if err != nil {
-		s.log.Error(err)
-		return nil, status.Error(codes.Internal, err.Error())
+		s.log.WithError(err).Error("ошибка генерации jwk")
+		return nil, grpc_server.InternalServerErr
 	}
 
 	return &a.GetPublicKeyResponse{
