@@ -53,7 +53,7 @@ func (r *refreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 }
 
 func (r *refreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
-	if result := r.db.Unscoped().Delete(token); result.Error != nil {
+	if result := r.db.Delete(token); result.Error != nil {
 		return result.Error
 	}
 
