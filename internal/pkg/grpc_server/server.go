@@ -25,7 +25,7 @@ func StartServer(
 	log *logrus.Logger,
 	rdb *redis.Client,
 ) error {
-	addr := fmt.Sprintf("%s:%s", cfg.AppHost, cfg.AppPort)
+	addr := fmt.Sprintf(":%s", cfg.AppPort)
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
