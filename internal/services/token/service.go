@@ -121,12 +121,11 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 	}
 
 	token := &models.RefreshToken{
-		UserID:     user.ID,
-		Token:      signedToken,
-		ExpiresAt:  expiredAt,
-		CreatedAt:  &createdAt,
-		LastUsedAt: nil,
-		User:       user,
+		UserID:    user.ID,
+		Token:     signedToken,
+		ExpiresAt: expiredAt,
+		CreatedAt: &createdAt,
+		User:      user,
 	}
 
 	token, err = s.refreshTokenRepo.CreateRefreshToken(token)
@@ -216,6 +215,15 @@ func (s *Service) DeleteUserTokens(user *models.User) error {
 	return nil
 }
 
+func (s *Service) DeleteRefreshToken(token *models.RefreshToken) error {
+	err := s.refreshTokenRepo.DeleteRefreshToken(token)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (s *Service) AddTokenToBlacklist(token *jwt.Token) error {
 	err := s.blackListTokenRepository.AddToken(token.Raw)
 	if err != nil {
@@ -254,4 +262,21 @@ func (s *Service) GenerateJWK() (*JWK, error) {
 	}
 
 	return jwk, nil
+}
+
+func (s *Service) GetValidRefreshToken(token string) (*models.RefreshToken, error) {
+	refreshToken, err := s.refreshTokenRepo.FindRefreshToken(token)
+	if err != nil {
+		return nil, err
+	}
+
+	if refreshToken == nil {
+		return nil, nil
+	}
+
+	if refreshToken.ExpiresAt.Before(time.Now()) {
+		return nil, nil
+	}
+
+	return refreshToken, nil
 }
