@@ -15,14 +15,8 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/status"
 	"net"
-)
-
-var (
-	InternalServerErr = status.Error(codes.Internal, "внутрення ошибка сервера")
 )
 
 // StartServer Нужны сертификаты для подключения по tls
