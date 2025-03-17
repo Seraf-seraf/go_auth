@@ -2,6 +2,9 @@ package auth
 
 import (
 	"context"
+	"fmt"
+	"strconv"
+
 	"github.com/sirupsen/logrus"
 	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
@@ -11,7 +14,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"strconv"
 )
 
 type Service struct {
@@ -34,7 +36,7 @@ func NewAuthService(
 }
 
 var (
-	InternalServerErr = status.Error(codes.Internal, "внутрення ошибка сервера")
+	ErrNotFound = status.Error(codes.NotFound, "ресурс не найден")
 )
 
 func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) {
@@ -42,48 +44,30 @@ func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenR
 		return nil, validator.ErrValidationEmail
 	}
 
-	user, err := s.userRepo.FindByEmail(req.Email)
-	if err != nil {
-		s.log.WithError(err).Error("Ошибка при поиске пользователя по email")
-		return nil, InternalServerErr
+	existingUser, err := s.userRepo.FindByEmail(req.Email)
+	if err == nil {
+		return nil, fmt.Errorf("error during find user by email: %w", err)
 	}
-
-	if user != nil {
+	if existingUser != nil {
 		return nil, models.ErrEmailAlreadyExists
 	}
 
-	password, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка хеширования пароля")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error hashing password: %w", err)
 	}
 
-	user = &models.User{
+	user := &models.User{
 		Email:    req.Email,
-		Password: string(password),
+		Password: string(hashedPassword),
 	}
 
-	if user, err = s.userRepo.CreateUser(user); err != nil {
-		s.log.WithError(err).Error("Ошибка при создании пользователя")
-		return nil, InternalServerErr
-	}
-
-	refreshToken, err := s.tokenSrv.CreateRefreshToken(user)
+	createdUser, err := s.userRepo.CreateUser(user)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка при создании refresh_token")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error create user: %w", err)
 	}
 
-	accessToken, err := s.tokenSrv.CreateAccessToken(user)
-	if err != nil {
-		s.log.WithError(err).Error("Ошибка при создании access_token")
-		return nil, InternalServerErr
-	}
-
-	return &a.TokenResponse{
-		AccessToken:  accessToken,
-		RefreshToken: refreshToken.Token,
-	}, nil
+	return s.generateTokenResponse(createdUser)
 }
 
 func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {
@@ -93,68 +77,42 @@ func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenRespons
 
 	user, err := s.userRepo.FindByEmail(req.Email)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка при поиске пользователя по email")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error during find user by email: %w", err)
 	}
-
 	if user == nil {
 		return nil, models.ErrInvalidCredentials
 	}
 
-	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
+	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
 		return nil, models.ErrInvalidCredentials
 	}
 
-	accessToken, err := s.tokenSrv.CreateAccessToken(user)
-	if err != nil {
-		s.log.WithError(err).Error("Ошибка при создании access_token")
-		return nil, InternalServerErr
-	}
-
-	refreshToken, err := s.tokenSrv.CreateRefreshToken(user)
-	if err != nil {
-		s.log.WithError(err).Error("Ошибка при создании refresh_token")
-		return nil, InternalServerErr
-	}
-
-	return &a.TokenResponse{
-		AccessToken:  accessToken,
-		RefreshToken: refreshToken.Token,
-	}, nil
+	return s.generateTokenResponse(user)
 }
 
 func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResponse, error) {
-	authToken, ok := ctx.Value("token").(string)
-	if !ok {
-		return nil, models.ErrUnauthenticated
+	authToken, err := s.extractTokenFromContext(ctx)
+	if err != nil {
+		return nil, err
 	}
 
 	parsedToken, err := s.tokenSrv.ParseToken(authToken)
-	if err != nil {
-		s.log.WithError(err).Error("Ошибка разбора токена")
-		return nil, models.ErrUnauthenticated
-	}
-
-	if !parsedToken.Valid {
+	if err != nil || !parsedToken.Valid {
 		return nil, models.ErrUnauthenticated
 	}
 
 	userID, err := parsedToken.Claims.GetSubject()
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка получения userID из токена")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error get subject from token: %w", err)
 	}
-
 	parsedID, err := strconv.ParseUint(userID, 10, 64)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка конвертации userID в uint")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error convert subject to uint: %w", err)
 	}
 
 	user, err := s.userRepo.FindById(uint(parsedID))
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка поиска пользователя в базе")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error find user by id: %w", err)
 	}
 
 	if user == nil {
@@ -162,28 +120,25 @@ func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResp
 	}
 
 	if err = s.tokenSrv.DeleteUserTokens(user); err != nil {
-		s.log.WithError(err).Error("Ошибка удаления токенов пользователя")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error delete user tokens: %w", err)
 	}
 
 	if err = s.tokenSrv.AddTokenToBlacklist(parsedToken.Raw); err != nil {
-		s.log.WithError(err).Error("Ошибка добавления токена в черный список")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error add token to blacklist: %w", err)
 	}
 
 	return &a.LogoutResponse{Message: "Выход выполнен"}, nil
 }
 
 func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) {
-	refreshToken, ok := ctx.Value("token").(string)
-	if !ok {
-		return nil, models.ErrUnauthenticated
+	refreshToken, err := s.extractTokenFromContext(ctx)
+	if err != nil {
+		return nil, err
 	}
 
 	validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка во время валидации refresh токена")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error get valid refresh token: %w", err)
 	}
 
 	if validRefreshToken == nil {
@@ -192,24 +147,15 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 
 	user, err := s.userRepo.FindById(validRefreshToken.UserID)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка при поиске пользователя по ID")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error find user by id: %w", err)
 	}
-
 	if user == nil {
-		return nil, models.ErrUserNotFound
+		return nil, ErrNotFound
 	}
 
-	accessToken, err := s.tokenSrv.CreateAccessToken(user)
+	newAccessToken, newRefreshToken, err := s.generateTokens(user)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка при создании access_token")
-		return nil, InternalServerErr
-	}
-
-	newRefreshToken, err := s.tokenSrv.CreateRefreshToken(user)
-	if err != nil {
-		s.log.WithError(err).Error("Ошибка при создании нового refresh_token")
-		return nil, InternalServerErr
+		return nil, err
 	}
 
 	err = s.tokenSrv.DeleteRefreshToken(validRefreshToken)
@@ -218,16 +164,15 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 	}
 
 	return &a.TokenResponse{
-		AccessToken:  accessToken,
+		AccessToken:  newAccessToken,
 		RefreshToken: newRefreshToken.Token,
 	}, nil
 }
 
-func (s *Service) GetPublicKey(context.Context, *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) {
+func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) {
 	jwk, err := s.tokenSrv.GenerateJWK()
 	if err != nil {
-		s.log.WithError(err).Error("ошибка генерации jwk")
-		return nil, InternalServerErr
+		return nil, fmt.Errorf("error generate jwk: %w", err)
 	}
 
 	return &a.GetPublicKeyResponse{
@@ -240,10 +185,45 @@ func (s *Service) GetPublicKey(context.Context, *a.GetPublicKeyRequest) (*a.GetP
 	}, nil
 }
 
-func (s *Service) GetResetPasswordToken(context.Context, *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+func (s *Service) GetResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
 	return &a.ResetPasswordResponse{}, nil
 }
 
-func (s *Service) ResetPassword(context.Context, *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) {
+func (s *Service) ResetPassword(_ context.Context, _ *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) {
 	return &a.ResetPasswordResponse{}, nil
+}
+
+// Helper functions
+
+func (s *Service) extractTokenFromContext(ctx context.Context) (string, error) {
+	t, ok := ctx.Value("token").(string)
+	if !ok {
+		return "", models.ErrUnauthenticated
+	}
+	return t, nil
+}
+
+func (s *Service) generateTokenResponse(user *models.User) (*a.TokenResponse, error) {
+	accessToken, refreshToken, err := s.generateTokens(user)
+	if err != nil {
+		return nil, err
+	}
+
+	return &a.TokenResponse{
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken.Token,
+	}, nil
+}
+
+func (s *Service) generateTokens(user *models.User) (string, *models.RefreshToken, error) {
+	accessToken, err := s.tokenSrv.CreateAccessToken(user)
+	if err != nil {
+		return "", nil, fmt.Errorf("error create access_token: %w", err)
+	}
+
+	refreshToken, err := s.tokenSrv.CreateRefreshToken(user)
+	if err != nil {
+		return "", nil, fmt.Errorf("error create refresh_token: %w", err)
+	}
+	return accessToken, refreshToken, nil
 }
