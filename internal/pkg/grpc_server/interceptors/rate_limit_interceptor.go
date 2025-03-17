@@ -31,7 +31,7 @@ func NewRateLimitInterceptor(rdb *redis.Client) grpc.UnaryServerInterceptor {
 func RateLimitInterceptor(
 	ctx context.Context,
 	req interface{},
-	info *grpc.UnaryServerInfo,
+	_ *grpc.UnaryServerInfo,
 	handler grpc.UnaryHandler,
 ) (interface{}, error) {
 	rdb := ctx.Value("redisClient").(*redis.Client)
