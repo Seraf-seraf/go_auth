@@ -3,8 +3,6 @@ package auth
 import (
 	"context"
 	"fmt"
-	"strconv"
-
 	"github.com/sirupsen/logrus"
 	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
@@ -14,6 +12,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"strconv"
+	"sync"
 )
 
 type Service struct {
@@ -185,13 +185,16 @@ func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.
 	}, nil
 }
 
-func (s *Service) GetResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
-
-	return &a.ResetPasswordResponse{}, nil
+func (s *Service) GetResetPasswordToken(ctx context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+	return &a.ResetPasswordResponse{
+		Message: "unimplemented handler",
+	}, nil
 }
 
 func (s *Service) ResetPassword(_ context.Context, _ *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) {
-	return &a.ResetPasswordResponse{}, nil
+	return &a.ResetPasswordResponse{
+		Message: "unimplemented handler",
+	}, nil
 }
 
 // Helper functions
@@ -217,14 +220,31 @@ func (s *Service) generateTokenResponse(user *models.User) (*a.TokenResponse, er
 }
 
 func (s *Service) generateTokens(user *models.User) (string, *models.RefreshToken, error) {
-	accessToken, err := s.tokenSrv.CreateAccessToken(user)
-	if err != nil {
-		return "", nil, fmt.Errorf("error create access_token: %w", err)
+	var wg sync.WaitGroup
+	var refreshToken *models.RefreshToken
+	var accessToken string
+	var refreshErr, accessErr error
+
+	wg.Add(2)
+
+	go func() {
+		defer wg.Done()
+		refreshToken, refreshErr = s.tokenSrv.CreateRefreshToken(user)
+	}()
+
+	go func() {
+		defer wg.Done()
+		accessToken, accessErr = s.tokenSrv.CreateAccessToken(user)
+	}()
+
+	wg.Wait()
+
+	if refreshErr != nil {
+		return "", nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
+	}
+	if accessErr != nil {
+		return "", nil, fmt.Errorf("error create access_token: %w", accessErr)
 	}
 
-	refreshToken, err := s.tokenSrv.CreateRefreshToken(user)
-	if err != nil {
-		return "", nil, fmt.Errorf("error create refresh_token: %w", err)
-	}
 	return accessToken, refreshToken, nil
 }
