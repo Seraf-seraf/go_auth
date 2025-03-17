@@ -32,7 +32,7 @@ func newLogger(logLevel string) *logrus.Logger {
 	}
 	logger.SetLevel(level)
 
-	logFile, err := os.OpenFile("./internal/logs/app.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	logFile, err := os.OpenFile("./internal/storage/logs/app.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		logger.Fatal(err)
 		return nil
