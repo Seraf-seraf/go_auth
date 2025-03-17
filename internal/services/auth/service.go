@@ -45,7 +45,7 @@ func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenR
 	}
 
 	existingUser, err := s.userRepo.FindByEmail(req.Email)
-	if err == nil {
+	if err != nil {
 		return nil, fmt.Errorf("error during find user by email: %w", err)
 	}
 	if existingUser != nil {
@@ -186,6 +186,7 @@ func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.
 }
 
 func (s *Service) GetResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+
 	return &a.ResetPasswordResponse{}, nil
 }
 
