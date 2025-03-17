@@ -1,7 +1,6 @@
 package grpc_server
 
 import (
-	"crypto/tls"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
@@ -10,12 +9,12 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/сredentials"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials"
 	"net"
 )
 
@@ -42,7 +41,7 @@ func StartServer(
 		return err
 	}
 
-	creds, err := getCredentials(cfg)
+	creds, err := сredentials.NewCredentials(cfg)
 	if err != nil {
 		return err
 	}
@@ -62,20 +61,6 @@ func StartServer(
 
 	log.Printf("gRPC сервер запущен на адресе %s\n", addr)
 	return grpcServer.Serve(lis)
-}
-
-func getCredentials(cfg *config.Config) (credentials.TransportCredentials, error) {
-	serverCert, err := tls.LoadX509KeyPair(cfg.ServerCrtPath, cfg.ServerKeyPath)
-	if err != nil {
-		return nil, fmt.Errorf("ошибка при загрузке сертифкатов: %v", err)
-	}
-
-	tlsConfig := &tls.Config{
-		Certificates: []tls.Certificate{serverCert},
-		ClientAuth:   tls.NoClientCert,
-	}
-
-	return credentials.NewTLS(tlsConfig), nil
 }
 
 func createRepositories(
