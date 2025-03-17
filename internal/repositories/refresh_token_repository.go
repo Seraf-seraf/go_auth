@@ -10,7 +10,7 @@ import (
 
 type RefreshTokenRepository interface {
 	CreateRefreshToken(*models.RefreshToken) (*models.RefreshToken, error)
-	FindRefreshToken(token string) (*models.RefreshToken, error)
+	FindRefreshToken(string) (*models.RefreshToken, error)
 	DeleteRefreshToken(*models.RefreshToken) error
 	DeleteOldestUserToken(*models.User) error
 	DeleteUserTokens(*models.User) error

@@ -9,12 +9,12 @@ import (
 )
 
 type UserRepository interface {
-	FindByEmail(email string) (*models.User, error)
-	CreateUser(user *models.User) (*models.User, error)
-	UpdateUser(user *models.User) (*models.User, error)
-	SoftDeleteUser(user *models.User) error
-	ForceDeleteUser(user *models.User) error
-	FindById(id uint) (*models.User, error)
+	FindByEmail(string) (*models.User, error)
+	CreateUser(*models.User) (*models.User, error)
+	UpdateUser(*models.User) (*models.User, error)
+	SoftDeleteUser(*models.User) error
+	ForceDeleteUser(*models.User) error
+	FindById(uint) (*models.User, error)
 }
 
 type userRepository struct {

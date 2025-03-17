@@ -9,8 +9,8 @@ import (
 )
 
 type BlackListTokenRepository interface {
-	AddToken(token string) error
-	IsBlocked(token string) (bool, error)
+	AddToken(string) error
+	IsBlocked(string) (bool, error)
 }
 
 const (

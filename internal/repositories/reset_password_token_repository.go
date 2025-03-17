@@ -9,8 +9,8 @@ import (
 
 type ResetPasswordTokenRepository interface {
 	CreateResetPasswordToken(*models.ResetPasswordToken) (*models.ResetPasswordToken, error)
-	FindResetPasswordToken(token string) (*models.ResetPasswordToken, error)
-	DeleteResetPasswordToken(token string) error
+	FindResetPasswordToken(string) (*models.ResetPasswordToken, error)
+	DeleteResetPasswordToken(string) error
 	DeleteUserTokens(*models.User) error
 }
 
@@ -26,7 +26,7 @@ func NewResetPasswordTokenRepository(db *gorm.DB) (ResetPasswordTokenRepository,
 	return &resetPasswordTokenRepository{db: db}, nil
 }
 
-func (r *resetPasswordTokenRepository) CreateResetPasswordToken(*models.ResetPasswordToken) (*models.ResetPasswordToken, error) {
+func (r *resetPasswordTokenRepository) CreateResetPasswordToken(token *models.ResetPasswordToken) (*models.ResetPasswordToken, error) {
 	return &models.ResetPasswordToken{}, nil
 }
 
