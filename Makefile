@@ -13,3 +13,6 @@ sql_migration:
 go_migration:
 	@[ -n "$(MIGRATION_NAME)" ] || (echo "Ошибка: не заполнено имя миграции!" && exit 1)
 	migrate create -ext go -dir internal/database/migrations -seq $(MIGRATION_NAME)
+
+start_server:
+	go run cmd/app/main.go
