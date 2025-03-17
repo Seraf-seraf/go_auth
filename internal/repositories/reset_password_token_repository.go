@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -10,7 +11,7 @@ import (
 type ResetPasswordTokenRepository interface {
 	CreateResetPasswordToken(*models.ResetPasswordToken) (*models.ResetPasswordToken, error)
 	FindResetPasswordToken(string) (*models.ResetPasswordToken, error)
-	DeleteResetPasswordToken(string) error
+	DeleteResetPasswordToken(*models.ResetPasswordToken) error
 	DeleteUserTokens(*models.User) error
 }
 
@@ -27,14 +28,32 @@ func NewResetPasswordTokenRepository(db *gorm.DB) (ResetPasswordTokenRepository,
 }
 
 func (r *resetPasswordTokenRepository) CreateResetPasswordToken(token *models.ResetPasswordToken) (*models.ResetPasswordToken, error) {
-	return &models.ResetPasswordToken{}, nil
+	if result := r.db.Create(token); result.Error != nil {
+		return nil, result.Error
+	}
+
+	return token, nil
 }
 
 func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*models.ResetPasswordToken, error) {
-	return &models.ResetPasswordToken{}, nil
+	var resetPasswordToken *models.ResetPasswordToken
+
+	if result := r.db.Where(&models.ResetPasswordToken{Token: token}).First(&resetPasswordToken); result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+
+		return nil, result.Error
+	}
+
+	return resetPasswordToken, nil
 }
 
-func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(token string) error {
+func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(token *models.ResetPasswordToken) error {
+	if result := r.db.Delete(token); result.Error != nil {
+		return result.Error
+	}
+
 	return nil
 }
 
