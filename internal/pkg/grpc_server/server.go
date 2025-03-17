@@ -10,7 +10,7 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/credentials"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
@@ -31,15 +31,17 @@ func StartServer(
 		return err
 	}
 
-	refreshTokenRepo, resetPasswordTokenRepo, blackListTokenRepo, userRepo, err := createRepositories(db, rdb)
+	repositoryManager, err := repository_manager.NewRepositoryManager(db, rdb)
 	if err != nil {
 		return err
 	}
 
-	tokenSrv, err := token.NewTokenService(cfg, refreshTokenRepo, resetPasswordTokenRepo, blackListTokenRepo)
-	if err != nil {
-		return err
-	}
+	tokenSrv, err := token.NewTokenService(
+		cfg,
+		repositoryManager.RefreshTokenRepo,
+		repositoryManager.ResetPasswordTokenRepo,
+		repositoryManager.BlackListTokenRepo,
+	)
 
 	creds, err := credentials.NewCredentials(cfg)
 	if err != nil {
@@ -54,55 +56,18 @@ func StartServer(
 		),
 	)
 
-	err = registerServices(grpcServer, log, tokenSrv, userRepo)
-	if err != nil {
-		return err
-	}
+	registerServices(grpcServer, log, tokenSrv, repositoryManager)
 
 	log.Printf("gRPC сервер запущен на адресе %s\n", addr)
 	return grpcServer.Serve(lis)
-}
-
-func createRepositories(
-	db *database.DBClient,
-	rdb *redis.Client,
-) (
-	repositories.RefreshTokenRepository,
-	repositories.ResetPasswordTokenRepository,
-	repositories.BlackListTokenRepository,
-	repositories.UserRepository,
-	error,
-) {
-	refreshTokenRepo, err := repositories.NewRefreshTokenRepository(db.DB)
-	if err != nil {
-		return nil, nil, nil, nil, err
-	}
-
-	resetPasswordTokenRepo, err := repositories.NewResetPasswordTokenRepository(db.DB)
-	if err != nil {
-		return nil, nil, nil, nil, err
-	}
-
-	blackListTokenRepo, err := repositories.NewBlackListTokenRepository(rdb)
-	if err != nil {
-		return nil, nil, nil, nil, err
-	}
-
-	userRepo, err := repositories.NewUserRepository(db.DB)
-	if err != nil {
-		return nil, nil, nil, nil, err
-	}
-
-	return refreshTokenRepo, resetPasswordTokenRepo, blackListTokenRepo, userRepo, nil
 }
 
 func registerServices(
 	grpcServer *grpc.Server,
 	log logrus.FieldLogger,
 	tokenSrv *token.Service,
-	userRepo repositories.UserRepository,
-) error {
-	a.RegisterAuthServer(grpcServer, auth.NewAuthService(tokenSrv, userRepo, log))
+	repositoryManager *repository_manager.RepositoryManager,
+) {
+	a.RegisterAuthServer(grpcServer, auth.NewAuthService(tokenSrv, repositoryManager.UserRepo, log))
 	p.RegisterPingServer(grpcServer, &ping.HealthCheck{})
-	return nil
 }
