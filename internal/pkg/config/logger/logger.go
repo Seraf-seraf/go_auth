@@ -43,8 +43,6 @@ func newLogger(logLevel string) *logrus.Logger {
 
 	logger.SetFormatter(&CustomFormatter{})
 
-	logger.Println("Логгер создан")
-
 	return logger
 }
 

@@ -3,7 +3,6 @@ package database
 import (
 	"fmt"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -22,8 +21,6 @@ func NewDBClient(cfg *config.Config) (*DBClient, error) {
 }
 
 func (c *DBClient) connect(cfg *config.Config) error {
-	log := logger.GetLogger(cfg)
-
 	dsn := fmt.Sprintf(
 		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s",
 		cfg.DBUsername, cfg.DBPassword, cfg.DBDatabase, cfg.DBHost, cfg.DBPort, "disable",
@@ -42,8 +39,6 @@ func (c *DBClient) connect(cfg *config.Config) error {
 	if err := sqlDB.Ping(); err != nil {
 		return err
 	}
-
-	log.Println("Успешное подключение к базе данных")
 
 	c.DB = newDB
 	return nil

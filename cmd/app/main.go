@@ -15,16 +15,21 @@ import (
 
 func main() {
 	cfg := config.MustLoad()
+
 	log := logger.GetLogger(cfg)
+	log.Println("Логгер создан")
+
 	db, err := database.NewDBClient(cfg)
 	if err != nil {
 		log.Fatalf("ошибка при подключении к базе данных: %v", err)
 	}
+	log.Println("Успешное подключение к базе данных")
 
 	rdb, err := redis.NewClient(cfg)
 	if err != nil {
 		log.Fatalf("ошибка подключения к redis: %v", err)
 	}
+	log.Println("Успешное подключение к redis")
 
 	go func() {
 		err = grpc_server.StartServer(cfg, db, log, rdb)

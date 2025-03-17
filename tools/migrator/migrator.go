@@ -15,13 +15,20 @@ type AppMigrator struct {
 	migrator *migrate.Migrate
 }
 
-func NewMigrator(cfg *config.Config, dbClient *database.DBClient) (*AppMigrator, error) {
-	dbConnect, err := dbClient.DB.DB()
+func NewMigrator() (*AppMigrator, error) {
+	cfg := config.MustLoad()
+
+	dbClient, err := database.NewDBClient(cfg)
 	if err != nil {
 		return nil, err
 	}
 
-	driver, err := postgres.WithInstance(dbConnect, &postgres.Config{})
+	db, err := dbClient.DB.DB()
+	if err != nil {
+		return nil, err
+	}
+
+	driver, err := postgres.WithInstance(db, &postgres.Config{})
 	if err != nil {
 		return nil, err
 	}
