@@ -57,10 +57,8 @@ func (m *AppMigrator) RunDownMigrations() error {
 }
 
 func (m *AppMigrator) RunDownNMigrations(n int) error {
-	for i := 0; i < n; i++ {
-		if err := m.migrator.Steps(-1); err != nil && !errors.Is(err, migrate.ErrNoChange) {
-			return err
-		}
+	if err := m.migrator.Steps(-n); err != nil && !errors.Is(err, migrate.ErrNoChange) {
+		return err
 	}
 	return nil
 }
