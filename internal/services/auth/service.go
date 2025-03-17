@@ -166,7 +166,7 @@ func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResp
 		return nil, InternalServerErr
 	}
 
-	if err = s.tokenSrv.AddTokenToBlacklist(parsedToken); err != nil {
+	if err = s.tokenSrv.AddTokenToBlacklist(parsedToken.Raw); err != nil {
 		s.log.WithError(err).Error("Ошибка добавления токена в черный список")
 		return nil, InternalServerErr
 	}
@@ -177,7 +177,7 @@ func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResp
 func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) {
 	refreshToken, ok := ctx.Value("token").(string)
 	if !ok {
-		return nil, token.ErrInvalidToken
+		return nil, models.ErrUnauthenticated
 	}
 
 	validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)

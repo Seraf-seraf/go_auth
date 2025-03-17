@@ -2,6 +2,7 @@ package interceptors
 
 import (
 	"context"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	token2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -41,12 +42,12 @@ func AuthInterceptor(
 
 	md, ok := metadata.FromIncomingContext(ctx)
 	if !ok {
-		return nil, status.Error(codes.Unauthenticated, "metadata отсутствует")
+		return nil, models.ErrUnauthenticated
 	}
 
 	authHeaders, exist := md["authorization"]
 	if !exist || len(authHeaders) == 0 {
-		return nil, token2.ErrInvalidToken
+		return nil, models.ErrUnauthenticated
 	}
 
 	token := authHeaders[0]
@@ -56,7 +57,7 @@ func AuthInterceptor(
 		token = strings.TrimPrefix(token, prefix)
 		ctx = context.WithValue(ctx, "token", token)
 	} else {
-		return nil, token2.ErrInvalidToken
+		return nil, models.ErrUnauthenticated
 	}
 
 	tokenSrv, ok := ctx.Value("tokenSrv").(*token2.Service)
@@ -70,7 +71,7 @@ func AuthInterceptor(
 	}
 
 	if blocked {
-		return nil, token2.ErrInvalidToken
+		return nil, models.ErrUnauthenticated
 	}
 
 	return handler(ctx, req)

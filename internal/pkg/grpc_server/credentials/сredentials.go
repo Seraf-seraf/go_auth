@@ -1,4 +1,4 @@
-package сredentials
+package credentials
 
 import (
 	"crypto/tls"

@@ -8,8 +8,8 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/credentials"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/сredentials"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
@@ -41,7 +41,7 @@ func StartServer(
 		return err
 	}
 
-	creds, err := сredentials.NewCredentials(cfg)
+	creds, err := credentials.NewCredentials(cfg)
 	if err != nil {
 		return err
 	}
