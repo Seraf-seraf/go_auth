@@ -16,4 +16,5 @@ var (
 	ErrUserNotFound       = status.Error(codes.NotFound, "пользователь не найден")
 	ErrEmailAlreadyExists = status.Error(codes.AlreadyExists, "пользователь с таким email уже зарегистрирован")
 	ErrInvalidCredentials = status.Error(codes.InvalidArgument, "неверный email или пароль")
+	ErrUnauthenticated    = status.Error(codes.Unauthenticated, "требуется авторизация")
 )
