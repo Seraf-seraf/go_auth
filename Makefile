@@ -1,8 +1,10 @@
 # note: call scripts from /scripts
 
-.PHONY: build
-build:
+up:
 	docker-compose up -d --build
+
+down:
+	docker-compose down
 
 #Команды для создания миграций на go или sql
 MIGRATION_NAME := $(wordlist 2, 2, $(MAKECMDGOALS))
