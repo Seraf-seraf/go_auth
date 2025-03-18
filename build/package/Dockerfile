@@ -1,6 +1,17 @@
 FROM golang:1.24
 
+ARG user
+ARG uid
+
+RUN useradd -G root -u $uid -d /home/$user $user \
+    && mkdir -p /home/$user \
+    && chown -R $user:$user /home/$user
+
 WORKDIR /app
+
+COPY . .
+
+RUN chown -R $user:$user /app
 
 RUN apt-get update  \
     && apt-get install -y protobuf-compiler openssh-client git \
@@ -15,4 +26,6 @@ RUN go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
 RUN go install github.com/fullstorydev/grpcurl/cmd/grpcurl@latest
 RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 
-ENTRYPOINT ["tail", "-f", "/dev/null"]
+USER $user
+
+ENTRYPOINT ["bash", "-c", "bash /app/scripts/compile-programs.sh && tail -f /dev/null"]
