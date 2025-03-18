@@ -14,6 +14,8 @@ var (
 	once sync.Once
 )
 
+const ContextKey = "Config"
+
 type Config struct {
 	App     AppConfig
 	DB      DBConfig
@@ -52,7 +54,6 @@ type RedisConfig struct {
 }
 
 type RequestConfig struct {
-	AuthFail     int
 	ReqPerMinute int
 }
 
