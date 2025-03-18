@@ -14,7 +14,7 @@ const (
 
 func (s *Service) CreateAccessToken(user *models.User) (string, error) {
 	claims := jwt.MapClaims{
-		"iss":        s.cfg.AppHost,
+		"iss":        s.cfg.App.Host,
 		"sub":        fmt.Sprintf("%v", user.ID),
 		"iat":        time.Now().Unix(),
 		"exp":        time.Now().Add(AccessTokenTtl).Unix(),

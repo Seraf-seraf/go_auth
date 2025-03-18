@@ -43,7 +43,7 @@ func NewTokenService(
 }
 
 func parseKeys(cfg *config.Config) (*rsa.PrivateKey, *rsa.PublicKey, error) {
-	privateKeyData, err := os.ReadFile(cfg.JWTPrivateKeyPath)
+	privateKeyData, err := os.ReadFile(cfg.Keys.JWTPrivateKeyPath)
 	if err != nil {
 		return nil, nil, fmt.Errorf("невозможно прочитать приватный ключ: %w", err)
 	}
@@ -53,7 +53,7 @@ func parseKeys(cfg *config.Config) (*rsa.PrivateKey, *rsa.PublicKey, error) {
 		return nil, nil, fmt.Errorf("невозможно спарсить приватный ключ: %w", err)
 	}
 
-	publicKeyData, err := os.ReadFile(cfg.JWTPublicKeyPath)
+	publicKeyData, err := os.ReadFile(cfg.Keys.JWTPublicKeyPath)
 	if err != nil {
 		return nil, nil, fmt.Errorf("невозможно прочитать публичный ключ: %w", err)
 	}

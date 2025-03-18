@@ -17,7 +17,7 @@ var (
 
 func GetLogger(cfg *config.Config) *logrus.Logger {
 	once.Do(func() {
-		instance = newLogger(cfg.LogLevel)
+		instance = newLogger(cfg.App.LogLevel)
 	})
 
 	return instance

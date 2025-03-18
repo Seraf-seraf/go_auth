@@ -9,7 +9,7 @@ import (
 )
 
 func NewCredentials(cfg *config.Config) (credentials.TransportCredentials, error) {
-	serverCert, err := tls.LoadX509KeyPair(cfg.ServerCrtPath, cfg.ServerKeyPath)
+	serverCert, err := tls.LoadX509KeyPair(cfg.Keys.ServerCrtPath, cfg.Keys.ServerKeyPath)
 	if err != nil {
 		return nil, status.Errorf(codes.ResourceExhausted, "ошибка при загрузке сертифкатов: %v", err)
 	}

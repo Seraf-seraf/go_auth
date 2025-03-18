@@ -1,4 +1,4 @@
-package interceptors
+package rate_limiter
 
 import (
 	"context"
@@ -15,6 +15,10 @@ import (
 const (
 	ReqPerMinute = 200
 )
+
+type Limiter interface {
+	Allow(ctx context.Context, key string)
+}
 
 func NewRateLimitInterceptor(rdb *redis.Client) grpc.UnaryServerInterceptor {
 	return func(
@@ -37,7 +41,7 @@ func RateLimitInterceptor(
 	rdb := ctx.Value("redisClient").(*redis.Client)
 
 	clientIP := getIP(ctx)
-	key := fmt.Sprintf("rate_limit:%s", clientIP)
+	key := fmt.Sprintf("rate_limiter:%s", clientIP)
 
 	count, err := rdb.RDB.Incr(ctx, key).Result()
 	if err != nil {

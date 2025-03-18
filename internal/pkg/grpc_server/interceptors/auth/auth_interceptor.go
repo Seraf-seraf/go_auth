@@ -1,4 +1,4 @@
-package interceptors
+package auth
 
 import (
 	"context"
@@ -25,11 +25,11 @@ func NewAuthInterceptor(tokenSrv *token2.Service) grpc.UnaryServerInterceptor {
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
 		ctx = context.WithValue(ctx, "tokenSrv", tokenSrv)
-		return AuthInterceptor(ctx, req, info, handler)
+		return Interceptor(ctx, req, info, handler)
 	}
 }
 
-func AuthInterceptor(
+func Interceptor(
 	ctx context.Context,
 	req interface{},
 	info *grpc.UnaryServerInfo,

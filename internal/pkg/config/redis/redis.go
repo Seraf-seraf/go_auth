@@ -12,11 +12,11 @@ type Client struct {
 }
 
 func NewClient(cfg *config.Config) (*Client, error) {
-	addr := fmt.Sprintf("%s:%s", cfg.RedisHost, cfg.RedisPort)
+	addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.Port)
 
 	rdb := redis.NewClient(&redis.Options{
 		Addr:     addr,
-		Password: cfg.RedisPassword,
+		Password: cfg.Redis.Password,
 		DB:       0,
 		Protocol: 3,
 	})

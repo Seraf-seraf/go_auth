@@ -9,7 +9,8 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/credentials"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
+	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/rate_limiter"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
@@ -25,7 +26,7 @@ func StartServer(
 	log *logrus.Logger,
 	rdb *redis.Client,
 ) error {
-	addr := fmt.Sprintf(":%s", cfg.AppPort)
+	addr := fmt.Sprintf(":%s", cfg.App.Port)
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
@@ -51,8 +52,8 @@ func StartServer(
 	grpcServer := grpc.NewServer(
 		grpc.Creds(creds),
 		grpc.ChainUnaryInterceptor(
-			interceptors.NewRateLimitInterceptor(rdb),
-			interceptors.NewAuthInterceptor(tokenSrv),
+			rate_limiter.NewRateLimitInterceptor(rdb),
+			auth2.NewAuthInterceptor(tokenSrv),
 		),
 	)
 

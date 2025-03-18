@@ -4,32 +4,62 @@ import (
 	"fmt"
 	"github.com/joho/godotenv"
 	"os"
+	"strconv"
 	"sync"
+	"time"
 )
-
-type Config struct {
-	AppEnv            string
-	AppHost           string
-	AppPort           string
-	DBHost            string
-	DBPort            string
-	DBDatabase        string
-	DBUsername        string
-	DBPassword        string
-	LogLevel          string
-	ServerCrtPath     string
-	ServerKeyPath     string
-	JWTPrivateKeyPath string
-	JWTPublicKeyPath  string
-	RedisHost         string
-	RedisPort         string
-	RedisPassword     string
-}
 
 var (
 	Cfg  *Config
 	once sync.Once
 )
+
+type Config struct {
+	App     AppConfig
+	DB      DBConfig
+	Keys    KeysConfig
+	Redis   RedisConfig
+	Request RequestConfig
+	Auth    AuthLimitConfig
+}
+
+type AppConfig struct {
+	Env      string
+	Host     string
+	Port     string
+	LogLevel string
+}
+
+type DBConfig struct {
+	Host     string
+	Port     string
+	Database string
+	Username string
+	Password string
+}
+
+type KeysConfig struct {
+	ServerCrtPath     string
+	ServerKeyPath     string
+	JWTPrivateKeyPath string
+	JWTPublicKeyPath  string
+}
+
+type RedisConfig struct {
+	Host     string
+	Port     string
+	Password string
+}
+
+type RequestConfig struct {
+	AuthFail     int
+	ReqPerMinute int
+}
+
+type AuthLimitConfig struct {
+	MaxAttempts     int
+	LockoutDuration time.Duration
+}
 
 func MustLoad() *Config {
 	once.Do(func() {
@@ -39,31 +69,56 @@ func MustLoad() *Config {
 		}
 
 		Cfg = &Config{
-			AppEnv:            getEnv("APP_ENV", "dev"),
-			AppHost:           getEnv("APP_HOST", "localhost"),
-			AppPort:           getEnv("APP_PORT", "50051"),
-			DBHost:            getEnv("DB_HOST", "localhost"),
-			DBPort:            getEnv("DB_PORT", "5432"),
-			DBDatabase:        getEnv("DB_DATABASE", "postgres"),
-			DBUsername:        getEnv("DB_USERNAME", "postgres"),
-			DBPassword:        getEnv("DB_PASSWORD", "postgres"),
-			LogLevel:          getEnv("LOG_LEVEL", "Info"),
-			ServerCrtPath:     getEnv("SERVER_CRT_PATH", ""),
-			ServerKeyPath:     getEnv("SERVER_KEY_PATH", ""),
-			JWTPrivateKeyPath: getEnv("JWT_SECRET_KEY", ""),
-			JWTPublicKeyPath:  getEnv("JWT_PUBLIC_KEY", ""),
-			RedisHost:         getEnv("REDIS_HOST", "localhost"),
-			RedisPort:         getEnv("REDIS_PORT", "6379"),
-			RedisPassword:     getEnv("REDIS_PASSWORD", ""),
+			App: AppConfig{
+				Env:      getEnvString("APP_ENV", "dev"),
+				Host:     getEnvString("APP_HOST", "localhost"),
+				Port:     getEnvString("APP_PORT", "50001"),
+				LogLevel: getEnvString("LOG_LEVEL", "Info"),
+			},
+			DB: DBConfig{
+				Host:     getEnvString("DB_HOST", "localhost"),
+				Port:     getEnvString("DB_PORT", "5432"),
+				Database: getEnvString("DB_DATABASE", "postgres"),
+				Username: getEnvString("DB_USERNAME", "postgres"),
+				Password: getEnvString("DB_PASSWORD", "postgres"),
+			},
+			Keys: KeysConfig{
+				ServerCrtPath:     getEnvString("SERVER_CRT_PATH", ""),
+				ServerKeyPath:     getEnvString("SERVER_KEY_PATH", ""),
+				JWTPrivateKeyPath: getEnvString("JWT_SECRET_KEY", ""),
+				JWTPublicKeyPath:  getEnvString("JWT_PUBLIC_KEY", ""),
+			},
+			Redis: RedisConfig{
+				Host:     getEnvString("REDIS_HOST", "localhost"),
+				Port:     getEnvString("REDIS_PORT", "6379"),
+				Password: getEnvString("REDIS_PASSWORD", ""),
+			},
+			Request: RequestConfig{
+				ReqPerMinute: getEnvInt("REQUEST_PER_MIN", 50),
+			},
+			Auth: AuthLimitConfig{
+				MaxAttempts:     getEnvInt("AUTH_MAX_ATTEMPTS", 5),
+				LockoutDuration: time.Duration(getEnvInt("AUTH_LOCKOUT_DURATION_MIN", 10)) * time.Minute,
+			},
 		}
 	})
 
 	return Cfg
 }
 
-func getEnv(key string, defaultValue string) string {
+func getEnvString(key string, defaultValue string) string {
 	if value, exists := os.LookupEnv(key); exists {
 		return value
+	}
+
+	return defaultValue
+}
+
+func getEnvInt(key string, defaultValue int) int {
+	if value, exists := os.LookupEnv(key); exists {
+		if intValue, err := strconv.Atoi(value); err == nil {
+			return intValue
+		}
 	}
 
 	return defaultValue
