@@ -8,6 +8,7 @@ import (
 	"os"
 	"strconv"
 	"sync"
+	"testing"
 	"time"
 )
 
@@ -66,9 +67,13 @@ type AuthLimitConfig struct {
 
 func MustLoad() *Config {
 	once.Do(func() {
-		err := godotenv.Load()
-		if err != nil {
-			panic(fmt.Errorf("ошибка загрузки .env: %v", err))
+		envFile := ".env"
+		if testing.Testing() {
+			envFile = ".env.testing"
+		}
+
+		if err := godotenv.Load(envFile); err != nil {
+			panic(fmt.Errorf("ошибка загрузки %s: %v", envFile, err))
 		}
 
 		cfg = &Config{
