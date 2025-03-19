@@ -27,6 +27,4 @@ func NewClient(cfg *config.Config) (*Client, error) {
 	}, nil
 }
 
-const ContextKey = "redisClient"
-
 var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")

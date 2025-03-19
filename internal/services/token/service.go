@@ -107,6 +107,4 @@ func (s *Service) generateSecureToken(length int) (string, error) {
 	return base64.URLEncoding.EncodeToString(bytes), nil
 }
 
-const ContextKey = "tokenService"
-
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")
