@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"github.com/spf13/cobra"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/tools/migrator"
 	"log"
 	"strconv"
@@ -13,26 +14,26 @@ var (
 	ErrCreatingMigrator = errors.New("ошибка создания мигратора")
 )
 
-func NewMigrateCmd() *cobra.Command {
+func NewMigrateCmd(cfg *config.Config) *cobra.Command {
 	migrateCmd := &cobra.Command{
 		Use:   "migrate",
 		Short: "migrate CLI",
 	}
 
-	migrateCmd.AddCommand(newMigrateUpCmd())
-	migrateCmd.AddCommand(newMigrateDownCmd())
-	migrateCmd.AddCommand(newMigrateDownNCmd())
-	migrateCmd.AddCommand(newMigrateForceVersionCmd())
+	migrateCmd.AddCommand(newMigrateUpCmd(cfg))
+	migrateCmd.AddCommand(newMigrateDownCmd(cfg))
+	migrateCmd.AddCommand(newMigrateDownNCmd(cfg))
+	migrateCmd.AddCommand(newMigrateForceVersionCmd(cfg))
 
 	return migrateCmd
 }
 
-func newMigrateUpCmd() *cobra.Command {
+func newMigrateUpCmd(cfg *config.Config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "up",
 		Short: "Применить все миграции",
 		Run: func(cmd *cobra.Command, args []string) {
-			m, err := migrator.NewMigrator()
+			m, err := migrator.NewMigrator(cfg)
 			if err != nil {
 				log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
 			}
@@ -46,12 +47,12 @@ func newMigrateUpCmd() *cobra.Command {
 	}
 }
 
-func newMigrateDownCmd() *cobra.Command {
+func newMigrateDownCmd(cfg *config.Config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "down",
 		Short: "Откатить все миграции",
 		Run: func(cmd *cobra.Command, args []string) {
-			m, err := migrator.NewMigrator()
+			m, err := migrator.NewMigrator(cfg)
 			if err != nil {
 				log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
 			}
@@ -65,7 +66,7 @@ func newMigrateDownCmd() *cobra.Command {
 	}
 }
 
-func newMigrateDownNCmd() *cobra.Command {
+func newMigrateDownNCmd(cfg *config.Config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "down-n <steps>",
 		Short: "Откатить миграции на заданное количество шагов",
@@ -76,7 +77,7 @@ func newMigrateDownNCmd() *cobra.Command {
 				log.Fatal("error: ", errors.Join(errors.New("неверное число миграций для отката"), err))
 			}
 
-			m, err := migrator.NewMigrator()
+			m, err := migrator.NewMigrator(cfg)
 			if err != nil {
 				log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
 			}
@@ -90,7 +91,7 @@ func newMigrateDownNCmd() *cobra.Command {
 	}
 }
 
-func newMigrateForceVersionCmd() *cobra.Command {
+func newMigrateForceVersionCmd(cfg *config.Config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "force <version>",
 		Short: "Установить определённую версию миграций",
@@ -101,7 +102,7 @@ func newMigrateForceVersionCmd() *cobra.Command {
 				log.Fatal("error:", errors.Join(errors.New("неверная версия"), err))
 			}
 
-			m, err := migrator.NewMigrator()
+			m, err := migrator.NewMigrator(cfg)
 			if err != nil {
 				log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
 			}

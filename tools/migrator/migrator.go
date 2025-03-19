@@ -15,9 +15,7 @@ type AppMigrator struct {
 	migrator *migrate.Migrate
 }
 
-func NewMigrator() (*AppMigrator, error) {
-	cfg := config.MustLoad()
-
+func NewMigrator(cfg *config.Config) (*AppMigrator, error) {
 	dbClient, err := database.NewDBClient(cfg)
 	if err != nil {
 		return nil, err
@@ -35,7 +33,7 @@ func NewMigrator() (*AppMigrator, error) {
 
 	mig, err := migrate.NewWithDatabaseInstance(
 		"file://internal/database/migrations",
-		cfg.DBDatabase,
+		cfg.DB.Database,
 		driver,
 	)
 	if err != nil {
