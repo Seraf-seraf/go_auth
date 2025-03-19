@@ -3,8 +3,9 @@ package redis
 import (
 	"fmt"
 	"github.com/redis/go-redis/v9"
-	_ "github.com/redis/go-redis/v9"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type Client struct {
@@ -21,5 +22,11 @@ func NewClient(cfg *config.Config) (*Client, error) {
 		Protocol: 3,
 	})
 
-	return &Client{rdb}, nil
+	return &Client{
+		RDB: rdb,
+	}, nil
 }
+
+const ContextKey = "redisClient"
+
+var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")

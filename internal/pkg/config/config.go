@@ -3,6 +3,8 @@ package config
 import (
 	"fmt"
 	"github.com/joho/godotenv"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"os"
 	"strconv"
 	"sync"
@@ -10,7 +12,7 @@ import (
 )
 
 var (
-	Cfg  *Config
+	cfg  *Config
 	once sync.Once
 )
 
@@ -69,7 +71,7 @@ func MustLoad() *Config {
 			panic(fmt.Errorf("ошибка загрузки .env: %v", err))
 		}
 
-		Cfg = &Config{
+		cfg = &Config{
 			App: AppConfig{
 				Env:      getEnvString("APP_ENV", "dev"),
 				Host:     getEnvString("APP_HOST", "localhost"),
@@ -104,7 +106,7 @@ func MustLoad() *Config {
 		}
 	})
 
-	return Cfg
+	return cfg
 }
 
 func getEnvString(key string, defaultValue string) string {
@@ -124,3 +126,5 @@ func getEnvInt(key string, defaultValue int) int {
 
 	return defaultValue
 }
+
+var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")

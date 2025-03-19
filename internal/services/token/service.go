@@ -9,6 +9,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"os"
 )
 
@@ -104,3 +106,7 @@ func (s *Service) generateSecureToken(length int) (string, error) {
 
 	return base64.URLEncoding.EncodeToString(bytes), nil
 }
+
+const ContextKey = "tokenService"
+
+var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")
