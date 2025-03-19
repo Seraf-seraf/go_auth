@@ -3,8 +3,6 @@ package repositories
 import (
 	"context"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"time"
 )
 
@@ -22,13 +20,13 @@ type blackListTokenRepository struct {
 	redisClient *redis.Client
 }
 
-func NewBlackListTokenRepository(redis *redis.Client) (BlackListTokenRepository, error) {
-	if redis == nil {
-		return nil, status.Error(codes.Unimplemented, "не инициализирован клиент redis")
+func NewBlackListTokenRepository(redisClient *redis.Client) (BlackListTokenRepository, error) {
+	if redisClient == nil {
+		return nil, redis.ErrRedisClientIsNil
 	}
 
 	return &blackListTokenRepository{
-		redisClient: redis,
+		redisClient: redisClient,
 	}, nil
 }
 

@@ -3,8 +3,7 @@ package repositories
 import (
 	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	"gorm.io/gorm"
 )
 
@@ -24,7 +23,7 @@ type refreshTokenRepository struct {
 
 func NewRefreshTokenRepository(db *gorm.DB) (RefreshTokenRepository, error) {
 	if db == nil {
-		return nil, status.Error(codes.Unimplemented, "не инициализирован клиент gorm")
+		return nil, database.ErrGormIsNil
 	}
 
 	return &refreshTokenRepository{db: db}, nil

@@ -3,6 +3,8 @@ package database
 import (
 	"fmt"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -43,3 +45,5 @@ func (c *DBClient) connect(cfg *config.Config) error {
 	c.DB = newDB
 	return nil
 }
+
+var ErrGormIsNil = status.Error(codes.Internal, "не инициализирован клиент gorm")
