@@ -49,11 +49,21 @@ func StartServer(
 		return err
 	}
 
+	throttleInterceptor, err := throttle.NewInterceptor(redisClient, cfg)
+	if err != nil {
+		return err
+	}
+
+	authInterceptor, err := auth2.NewInterceptor(cfg, redisClient, tokenService)
+	if err != nil {
+		return err
+	}
+
 	grpcServer := grpc.NewServer(
 		grpc.Creds(creds),
 		grpc.ChainUnaryInterceptor(
-			throttle.NewInterceptor(redisClient, cfg),
-			auth2.NewInterceptor(cfg, redisClient, tokenService),
+			throttleInterceptor,
+			authInterceptor,
 		),
 	)
 

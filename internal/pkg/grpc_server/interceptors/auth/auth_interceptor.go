@@ -20,16 +20,28 @@ var closedMethods = map[string]bool{
 func NewInterceptor(
 	cfg *config.Config,
 	redisClient *redis.Client,
-	tokenSrv *token2.Service,
-) grpc.UnaryServerInterceptor {
+	tokenService *token2.Service,
+) (grpc.UnaryServerInterceptor, error) {
+	if redisClient == nil {
+		return nil, redis.ErrRedisClientIsNil
+	}
+
+	if tokenService == nil {
+		return nil, token2.ErrTokenServiceIsNil
+	}
+
+	if cfg == nil {
+		return nil, config.ErrConfigIsNil
+	}
+
 	return func(
 		ctx context.Context,
 		req interface{},
 		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
-		return Interceptor(ctx, req, info, handler, cfg, tokenSrv, redisClient)
-	}
+		return Interceptor(ctx, req, info, handler, cfg, tokenService, redisClient)
+	}, nil
 }
 
 func Interceptor(

@@ -11,15 +11,20 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func NewInterceptor(redisClient *redis.Client, cfg *config.Config) grpc.UnaryServerInterceptor {
+func NewInterceptor(redisClient *redis.Client, cfg *config.Config) (grpc.UnaryServerInterceptor, error) {
+	if redisClient == nil {
+		return nil, redis.ErrRedisClientIsNil
+	}
+
 	return func(
 		ctx context.Context,
 		req interface{},
 		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
+
 		return Interceptor(ctx, req, info, handler, redisClient, cfg)
-	}
+	}, nil
 }
 
 func Interceptor(
