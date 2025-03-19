@@ -17,9 +17,9 @@ var closedMethods = map[string]bool{
 }
 
 func NewInterceptor(
-	tokenSrv *token2.Service,
-	redisClient *redis.Client,
 	cfg *config.Config,
+	redisClient *redis.Client,
+	tokenSrv *token2.Service,
 ) grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
@@ -27,10 +27,7 @@ func NewInterceptor(
 		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
-		ctx = context.WithValue(ctx, token2.ContextKey, tokenSrv)
-		ctx = context.WithValue(ctx, config.ContextKey, cfg)
-		ctx = context.WithValue(ctx, redis.ContextKey, redisClient)
-		return Interceptor(ctx, req, info, handler)
+		return Interceptor(ctx, req, info, handler, cfg, tokenSrv, redisClient)
 	}
 }
 
@@ -39,20 +36,18 @@ func Interceptor(
 	req interface{},
 	info *grpc.UnaryServerInfo,
 	handler grpc.UnaryHandler,
+	cfg *config.Config,
+	tokenService *token2.Service,
+	redisClient *redis.Client,
 ) (interface{}, error) {
+	_, exist := closedMethods[info.FullMethod]
+	if !exist {
+		return handler(ctx, req)
+	}
+
 	clientIP := interceptors.GetIP(ctx)
 	if clientIP == interceptors.UnknownIP {
 		return nil, models.ErrUnauthenticated
-	}
-
-	redisClient, ok := ctx.Value(redis.ContextKey).(*redis.Client)
-	if !ok {
-		return nil, redis.ErrRedisClientIsNil
-	}
-
-	cfg, ok := ctx.Value(config.ContextKey).(*config.Config)
-	if !ok {
-		return nil, config.ErrConfigIsNil
 	}
 
 	authFailLimiter, err := NewtLimiter(redisClient, cfg)
@@ -60,28 +55,9 @@ func Interceptor(
 		return nil, err
 	}
 
-	allow, err := authFailLimiter.Allow(ctx, clientIP)
-	if err != nil {
-		return nil, err
-	}
-
-	if !allow {
-		return nil, ErrExceededLimit
-	}
-
-	_, exist := closedMethods[info.FullMethod]
-	if !exist {
-		return handler(ctx, req)
-	}
-
 	token, ok := Extract(ctx)
 	if !ok {
-		return nil, models.ErrUnauthenticated
-	}
-
-	tokenService, ok := ctx.Value(token2.ContextKey).(*token2.Service)
-	if !ok {
-		return nil, token2.ErrTokenServiceIsNil
+		return checkAuthLimitAndReturn(authFailLimiter, ctx, clientIP)
 	}
 
 	blocked, err := tokenService.IsBlocked(token)
@@ -90,8 +66,23 @@ func Interceptor(
 	}
 
 	if blocked {
-		return nil, models.ErrUnauthenticated
+		return checkAuthLimitAndReturn(authFailLimiter, ctx, clientIP)
 	}
 
 	return handler(ctx, req)
+}
+
+func checkAuthLimitAndReturn(
+	authFailLimiter interceptors.Limiter,
+	ctx context.Context,
+	clientIP string,
+) (interface{}, error) {
+	allow, err := authFailLimiter.Allow(ctx, clientIP)
+	if err != nil {
+		return nil, err
+	}
+	if !allow {
+		return nil, ErrExceededLimit
+	}
+	return nil, models.ErrUnauthenticated
 }

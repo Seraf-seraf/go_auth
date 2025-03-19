@@ -11,16 +11,14 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-func NewInterceptor(rdb *redis.Client, cfg *config.Config) grpc.UnaryServerInterceptor {
+func NewInterceptor(redisClient *redis.Client, cfg *config.Config) grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
 		req interface{},
 		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
-		ctx = context.WithValue(ctx, redis.ContextKey, rdb)
-		ctx = context.WithValue(ctx, config.ContextKey, cfg)
-		return Interceptor(ctx, req, info, handler)
+		return Interceptor(ctx, req, info, handler, redisClient, cfg)
 	}
 }
 
@@ -29,19 +27,11 @@ func Interceptor(
 	req interface{},
 	_ *grpc.UnaryServerInfo,
 	handler grpc.UnaryHandler,
+	redisClient *redis.Client,
+	cfg *config.Config,
 ) (interface{}, error) {
 	clientIP := interceptors.GetIP(ctx)
 	key := fmt.Sprintf("throttle:%s", clientIP)
-
-	redisClient, ok := ctx.Value(redis.ContextKey).(*redis.Client)
-	if !ok {
-		return nil, redis.ErrRedisClientIsNil
-	}
-
-	cfg, ok := ctx.Value(config.ContextKey).(*config.Config)
-	if !ok {
-		return nil, config.ErrConfigIsNil
-	}
 
 	reqLimiter, err := NewLimiter(redisClient, cfg)
 	if err != nil {

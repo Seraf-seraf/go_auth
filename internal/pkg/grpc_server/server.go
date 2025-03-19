@@ -37,7 +37,7 @@ func StartServer(
 		return err
 	}
 
-	tokenSrv, err := token.NewTokenService(
+	tokenService, err := token.NewTokenService(
 		cfg,
 		repositoryManager.RefreshTokenRepo,
 		repositoryManager.ResetPasswordTokenRepo,
@@ -53,11 +53,11 @@ func StartServer(
 		grpc.Creds(creds),
 		grpc.ChainUnaryInterceptor(
 			throttle.NewInterceptor(redisClient, cfg),
-			auth2.NewInterceptor(tokenSrv, redisClient, cfg),
+			auth2.NewInterceptor(cfg, redisClient, tokenService),
 		),
 	)
 
-	registerServices(grpcServer, log, tokenSrv, repositoryManager)
+	registerServices(grpcServer, log, tokenService, repositoryManager)
 
 	log.Printf("gRPC сервер запущен на адресе %s\n", addr)
 	return grpcServer.Serve(lis)
