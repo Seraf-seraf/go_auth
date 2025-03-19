@@ -71,7 +71,8 @@ func parseKeys(cfg *config.Config) (*rsa.PrivateKey, *rsa.PublicKey, error) {
 func (s *Service) createSignedToken(
 	method jwt.SigningMethod,
 	claims jwt.Claims,
-	opts ...jwt.TokenOption) (string, error) {
+	opts ...jwt.TokenOption,
+) (string, error) {
 
 	token := jwt.NewWithClaims(method, claims, opts...)
 	signedToken, err := token.SignedString(s.privateKey)
