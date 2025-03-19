@@ -55,4 +55,4 @@ func (l *Limiter) Allow(ctx context.Context, key string) (bool, error) {
 	return true, nil
 }
 
-var ErrExceededLimit = status.Error(codes.ResourceExhausted, "превышено кол-во попыток идентификации")
+var ErrExceededLimit = status.Error(codes.ResourceExhausted, "превышено кол-во попыток идентификации/регистрации")

@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
@@ -40,24 +41,35 @@ func Interceptor(
 	tokenService *token2.Service,
 	redisClient *redis.Client,
 ) (interface{}, error) {
-	_, exist := closedMethods[info.FullMethod]
-	if !exist {
-		return handler(ctx, req)
-	}
-
 	clientIP := interceptors.GetIP(ctx)
 	if clientIP == interceptors.UnknownIP {
 		return nil, models.ErrUnauthenticated
 	}
 
-	authFailLimiter, err := NewtLimiter(redisClient, cfg)
-	if err != nil {
-		return nil, err
+	if info.FullMethod == auth.Auth_Register_FullMethodName || info.FullMethod == auth.Auth_Login_FullMethodName {
+		authFailLimiter, err := NewtLimiter(redisClient, cfg)
+		if err != nil {
+			return nil, err
+		}
+
+		allow, err := authFailLimiter.Allow(ctx, clientIP)
+		if err != nil {
+			return nil, err
+		}
+
+		if !allow {
+			return nil, ErrExceededLimit
+		}
+	}
+
+	_, exist := closedMethods[info.FullMethod]
+	if !exist {
+		return handler(ctx, req)
 	}
 
 	token, ok := Extract(ctx)
 	if !ok {
-		return checkAuthLimitAndReturn(authFailLimiter, ctx, clientIP)
+		return nil, models.ErrUnauthenticated
 	}
 
 	blocked, err := tokenService.IsBlocked(token)
@@ -66,23 +78,8 @@ func Interceptor(
 	}
 
 	if blocked {
-		return checkAuthLimitAndReturn(authFailLimiter, ctx, clientIP)
+		return nil, models.ErrUnauthenticated
 	}
 
 	return handler(ctx, req)
-}
-
-func checkAuthLimitAndReturn(
-	authFailLimiter interceptors.Limiter,
-	ctx context.Context,
-	clientIP string,
-) (interface{}, error) {
-	allow, err := authFailLimiter.Allow(ctx, clientIP)
-	if err != nil {
-		return nil, err
-	}
-	if !allow {
-		return nil, ErrExceededLimit
-	}
-	return nil, models.ErrUnauthenticated
 }
