@@ -20,6 +20,7 @@ vendor/
 *.csr
 *.key
 *.pem
+*.srl
 
 .env
 
