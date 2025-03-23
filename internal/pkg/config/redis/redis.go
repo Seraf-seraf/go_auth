@@ -1,14 +1,12 @@
 package redis
 
 import (
-	"context"
 	"crypto/tls"
 	"fmt"
 	"github.com/redis/go-redis/v9"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"log"
 )
 
 type Client struct {
@@ -38,13 +36,6 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 			InsecureSkipVerify: insecureSkipVerify,
 		},
 	})
-
-	pong, err := rdb.Ping(context.Background()).Result()
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	log.Println(pong)
 
 	return &Client{
 		RDB: rdb,

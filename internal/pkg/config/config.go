@@ -101,7 +101,7 @@ func MustLoad() *Config {
 				Host:                 getEnvString("REDIS_HOST", "localhost"),
 				Port:                 getEnvString("REDIS_PORT", "0"),
 				TlsPort:              getEnvString("REDIS_TLS_PORT", "6379"),
-				Password:             getEnvString("REDIS_PASSWORD", ""),
+				Password:             getEnvString("REDISCLI_AUTH", ""),
 				ClientPrivateKeyPath: getEnvString("REDIS_CLIENT_PRIVATE_KEY_PATH", ""),
 				ClientCrtPath:        getEnvString("REDIS_CLIENT_CRT_PATH", ""),
 			},
