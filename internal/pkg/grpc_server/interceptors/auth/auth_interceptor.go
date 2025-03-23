@@ -93,5 +93,6 @@ func Interceptor(
 		return nil, models.ErrUnauthenticated
 	}
 
+	ctx = context.WithValue(ctx, "token", token)
 	return handler(ctx, req)
 }
