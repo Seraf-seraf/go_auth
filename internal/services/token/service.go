@@ -1,6 +1,7 @@
 package token
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/base64"
@@ -106,6 +107,14 @@ func (s *Service) generateSecureToken(length int) (string, error) {
 	}
 
 	return base64.URLEncoding.EncodeToString(bytes), nil
+}
+
+func (s *Service) ExtractTokenFromContext(ctx context.Context) (string, error) {
+	t, ok := ctx.Value("token").(string)
+	if !ok {
+		return "", status.Error(codes.NotFound, "token not found")
+	}
+	return t, nil
 }
 
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")

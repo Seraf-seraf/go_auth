@@ -91,9 +91,9 @@ func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenRespons
 }
 
 func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResponse, error) {
-	authToken, err := s.extractTokenFromContext(ctx)
+	authToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
-		return nil, err
+		return nil, models.ErrUnauthenticated
 	}
 
 	parsedToken, err := s.tokenSrv.ParseToken(authToken)
@@ -131,9 +131,9 @@ func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResp
 }
 
 func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) {
-	refreshToken, err := s.extractTokenFromContext(ctx)
+	refreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
-		return nil, err
+		return nil, models.ErrUnauthenticated
 	}
 
 	validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
@@ -142,6 +142,7 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 	}
 
 	if validRefreshToken == nil {
+		s.log.Println("токен не найден")
 		return nil, models.ErrUnauthenticated
 	}
 
@@ -198,15 +199,6 @@ func (s *Service) ResetPassword(_ context.Context, _ *a.ResetPasswordRequest) (*
 }
 
 // Helper functions
-
-func (s *Service) extractTokenFromContext(ctx context.Context) (string, error) {
-	t, ok := ctx.Value("token").(string)
-	if !ok {
-		return "", models.ErrUnauthenticated
-	}
-	return t, nil
-}
-
 func (s *Service) generateTokenResponse(user *models.User) (*a.TokenResponse, error) {
 	accessToken, refreshToken, err := s.generateTokens(user)
 	if err != nil {
