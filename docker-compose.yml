@@ -4,8 +4,8 @@ services:
       context: .
       dockerfile: ./build/package/Dockerfile
       args:
-        user: app
-        uid: 1000
+        user: "${USERNAME}"
+        uid: "${UID}"
     env_file:
       - .env
     ports:
@@ -20,8 +20,10 @@ services:
       - pgsql
 
   pgsql:
-    image: postgres:latest
     restart: unless-stopped
+    build:
+      context: .
+      dockerfile: build/package/Dockerfile_postgres
     env_file:
       - .env
     environment:
