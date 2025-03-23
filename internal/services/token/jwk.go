@@ -8,10 +8,6 @@ import (
 	"math/big"
 )
 
-const (
-	AppKid = "ritm_sso_service"
-)
-
 type JWK struct {
 	Kty       string `json:"kty"`
 	N         string `json:"n"`
@@ -29,15 +25,15 @@ func (s *Service) GenerateJWK() (*JWK, error) {
 	if err != nil {
 		return nil, fmt.Errorf("ошибка при маршалинге публичного ключа: %w", err)
 	}
-	pubPEM := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubASN1})
+	pubKey := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubASN1})
 
 	jwk := &JWK{
 		Kty:       "RSA",
 		N:         n,
 		E:         e,
 		Alg:       "RS256",
-		Kid:       AppKid,
-		PublicKey: string(pubPEM),
+		Kid:       s.cfg.App.Host,
+		PublicKey: string(pubKey),
 	}
 
 	return jwk, nil
