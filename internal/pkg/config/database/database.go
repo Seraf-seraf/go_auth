@@ -24,8 +24,15 @@ func NewDBClient(cfg *config.Config) (*DBClient, error) {
 
 func (c *DBClient) connect(cfg *config.Config) error {
 	dsn := fmt.Sprintf(
-		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s",
-		cfg.DB.Username, cfg.DB.Password, cfg.DB.Database, cfg.DB.Host, cfg.DB.Port, "disable",
+		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s sslkey=%s sslcert=%s",
+		cfg.DB.Username,
+		cfg.DB.Password,
+		cfg.DB.Database,
+		cfg.DB.Host,
+		cfg.DB.Port,
+		cfg.DB.SslMode,
+		cfg.DB.ClientPrivateKeyPath,
+		cfg.DB.ClientCrtPath,
 	)
 
 	newDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})

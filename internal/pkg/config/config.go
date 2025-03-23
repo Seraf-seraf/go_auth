@@ -34,11 +34,14 @@ type AppConfig struct {
 }
 
 type DBConfig struct {
-	Host     string
-	Port     string
-	Database string
-	Username string
-	Password string
+	Host                 string
+	Port                 string
+	Database             string
+	Username             string
+	Password             string
+	ClientPrivateKeyPath string
+	ClientCrtPath        string
+	SslMode              string
 }
 
 type KeysConfig struct {
@@ -82,11 +85,14 @@ func MustLoad() *Config {
 				LogLevel: getEnvString("LOG_LEVEL", "Info"),
 			},
 			DB: DBConfig{
-				Host:     getEnvString("DB_HOST", "localhost"),
-				Port:     getEnvString("DB_PORT", "5432"),
-				Database: getEnvString("DB_DATABASE", "postgres"),
-				Username: getEnvString("DB_USERNAME", "postgres"),
-				Password: getEnvString("DB_PASSWORD", "postgres"),
+				Host:                 getEnvString("DB_HOST", "localhost"),
+				Port:                 getEnvString("DB_PORT", "5432"),
+				Database:             getEnvString("DB_DATABASE", "postgres"),
+				Username:             getEnvString("DB_USERNAME", "postgres"),
+				Password:             getEnvString("DB_PASSWORD", "postgres"),
+				ClientPrivateKeyPath: getEnvString("DB_CLIENT_PRIVATE_KEY_PATH", ""),
+				ClientCrtPath:        getEnvString("DB_CLIENT_CRT_PATH", ""),
+				SslMode:              getEnvString("DB_SSL_MODE", "disable"),
 			},
 			Keys: KeysConfig{
 				ServerCrtPath:     getEnvString("SERVER_CRT_PATH", ""),
