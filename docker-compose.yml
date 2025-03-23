@@ -4,8 +4,8 @@ services:
       context: .
       dockerfile: ./build/package/Dockerfile
       args:
-        user: "${USERNAME}"
-        uid: "${UID}"
+        user: "$USERNAME"
+        uid: "$UID"
     env_file:
       - .env
     ports:
@@ -18,19 +18,20 @@ services:
       - sso
     depends_on:
       - pgsql
+      - redis
 
   pgsql:
     restart: unless-stopped
     build:
       context: .
-      dockerfile: build/package/Dockerfile_postgres
+      dockerfile: build/package/local/Dockerfile_postgres
     env_file:
       - .env
     environment:
       TZ: "Europe/Moscow"
       PGPASSWORD: "${DB_PASSWORD:-secret}"
-      POSTGRES_DB: "${DB_DATABASE}"
-      POSTGRES_USER: "${DB_USERNAME}"
+      POSTGRES_DB: "$DB_DATABASE"
+      POSTGRES_USER: "$DB_USERNAME"
       POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
     volumes:
       - "pgsql:/var/lib/postgresql/data"
@@ -44,18 +45,29 @@ services:
         ["CMD", "pg_isready", "-q", "-d", "${DB_DATABASE}", "-U", "${DB_USERNAME}",]
       retries: 3
       timeout: 5s
+
   redis:
-    image: redis:latest
+    build:
+      context: .
+      dockerfile: build/package/local/Dockerfile_redis
+      args:
+        - REDISCLI_AUTH=${REDISCLI_AUTH:-redis}
     restart: unless-stopped
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "$REDIS_TLS_PORT:$REDIS_TLS_PORT"
     volumes:
       - "redis:/data"
-    command: "redis-server --requirepass ${REDIS_PASSWORD}"
     networks:
       - sso
     healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
+      test: [
+        "CMD",
+        "redis-cli",
+        "--tls",
+        "--cert", "/usr/local/etc/redis/secrets/client.crt",
+        "--key", "/usr/local/etc/redis/secrets/client.key",
+        "ping"
+      ]
       retries: 3
       timeout: 5s
 

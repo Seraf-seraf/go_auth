@@ -51,9 +51,12 @@ type KeysConfig struct {
 }
 
 type RedisConfig struct {
-	Host     string
-	Port     string
-	Password string
+	Host                 string
+	Port                 string
+	TlsPort              string
+	Password             string
+	ClientPrivateKeyPath string
+	ClientCrtPath        string
 }
 
 type RequestConfig struct {
@@ -95,9 +98,12 @@ func MustLoad() *Config {
 				JWTPublicKeyPath:  getEnvString("JWT_PUBLIC_KEY", ""),
 			},
 			Redis: RedisConfig{
-				Host:     getEnvString("REDIS_HOST", "localhost"),
-				Port:     getEnvString("REDIS_PORT", "6379"),
-				Password: getEnvString("REDIS_PASSWORD", ""),
+				Host:                 getEnvString("REDIS_HOST", "localhost"),
+				Port:                 getEnvString("REDIS_PORT", "0"),
+				TlsPort:              getEnvString("REDIS_TLS_PORT", "6379"),
+				Password:             getEnvString("REDIS_PASSWORD", ""),
+				ClientPrivateKeyPath: getEnvString("REDIS_CLIENT_PRIVATE_KEY_PATH", ""),
+				ClientCrtPath:        getEnvString("REDIS_CLIENT_CRT_PATH", ""),
 			},
 			Request: RequestConfig{
 				ReqPerMinute: getEnvInt("REQUEST_PER_MIN", 50),

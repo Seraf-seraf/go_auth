@@ -26,7 +26,7 @@ func main() {
 	}
 	log.Println("Успешное подключение к базе данных")
 
-	redisClient, err := redis.NewClient(cfg)
+	redisClient, err := redis.NewTlsClient(cfg)
 	if err != nil {
 		log.Fatalf("ошибка подключения к redis: %v", err)
 	}

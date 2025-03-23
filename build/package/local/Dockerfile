@@ -9,7 +9,7 @@ RUN useradd -G root -u $uid -d /home/$user $user \
 
 WORKDIR /app
 
-COPY . .
+COPY .. .
 
 RUN chown -R $user:$user /app
 

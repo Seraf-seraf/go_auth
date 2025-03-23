@@ -8,15 +8,15 @@ RUN apt-get update  \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-COPY ./internal/storage/postgres_certs/ /etc/postgresql/certs/
+COPY ./internal/storage/postgres_secrets/ /etc/postgresql/secrets/
 COPY ./scripts/init_test_db.sh /docker-entrypoint-initdb.d/init_test_db.sh
 
-RUN chmod -R 755 /etc/postgresql/certs/ \
-    && chmod 600 /etc/postgresql/certs/server.crt /etc/postgresql/certs/server.key \
-    && chown -R postgres:postgres /etc/postgresql/certs/
+RUN chmod -R 755 /etc/postgresql/secrets/ \
+    && chmod 600 /etc/postgresql/secrets/server.crt /etc/postgresql/secrets/server.key \
+    && chown -R postgres:postgres /etc/postgresql/secrets/
 
 # Для самоподписных сертификатов добавляем сертификат CA в список доверенных сертификатов
-COPY ./internal/storage/postgres_certs/ca.crt /usr/local/share/ca-certificates/ca.crt
+COPY ./internal/storage/postgres_secrets/ca.crt /usr/local/share/ca-certificates/ca.crt
 RUN update-ca-certificates
 
 COPY ./configs/postgres/local/postgresql.conf /etc/postgresql/postgresql.conf
