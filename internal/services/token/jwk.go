@@ -9,12 +9,12 @@ import (
 )
 
 type JWK struct {
-	Kty       string `json:"kty"`
-	N         string `json:"n"`
-	E         string `json:"e"`
-	Alg       string `json:"alg"`
-	Kid       string `json:"kid"`
-	PublicKey string `json:"public_key"`
+	Kty       string
+	N         string
+	E         string
+	Alg       string
+	Kid       string
+	PublicKey string
 }
 
 func (s *Service) GenerateJWK() (*JWK, error) {
