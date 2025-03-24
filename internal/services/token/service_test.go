@@ -2,52 +2,37 @@ package token
 
 import (
 	"context"
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
-	"os"
 	"testing"
 )
 
-var (
-	refreshTokenRepo         repositories.RefreshTokenRepository
-	blackListTokenRepository repositories.BlackListTokenRepository
-	resetPasswordToken       repositories.ResetPasswordTokenRepository
-	mockCfg                  *config.Config
-)
+func TestNewTokenService(t *testing.T) {
+	s := SetupTestTokenService()
 
-func TestMain(m *testing.M) {
-	if _, err := os.Stat("./testdata/key.test"); os.IsNotExist(err) {
-		panic(err)
-	}
+	assert.IsType(t, &Service{}, s, "Токен сервис не был создан")
+}
 
-	if _, err := os.Stat("./testdata/crt.test"); os.IsNotExist(err) {
-		panic(err)
-	}
+func TestNewTokenService_whenInvalidConfig(t *testing.T) {
+	refreshTokenRepo := &repositories.MockRefreshTokenRepository{}
+	blackListTokenRepository := &repositories.MockBlackListTokenRepository{}
+	resetPasswordToken := &repositories.MockResetPasswordTokenRepository{}
 
-	refreshTokenRepo = &repositories.MockRefreshTokenRepository{}
-	blackListTokenRepository = &repositories.MockBlackListTokenRepository{}
-	resetPasswordToken = &repositories.MockResetPasswordTokenRepository{}
-	mockCfg = &config.Config{
+	mockCfg := &config.Config{
 		App: config.AppConfig{
 			Host: "localhost_test",
 		},
-		Keys: config.KeysConfig{
-			JWTPrivateKeyPath: "./testdata/key.test",
-			JWTPublicKeyPath:  "./testdata/crt.test",
-		},
 	}
 
-	os.Exit(m.Run())
+	s, err := NewTokenService(mockCfg, refreshTokenRepo, resetPasswordToken, blackListTokenRepository)
+
+	assert.Nil(t, s, "Токен сервис не должен был создаться")
+	assert.Error(t, err, "Не вернулась ошибка, токен сервис не создан")
 }
 
-func TestNewTokenService(t *testing.T) {
-	_, err := NewTokenService(mockCfg, refreshTokenRepo, resetPasswordToken, blackListTokenRepository)
-	if err != nil {
-		t.Fatalf("Токен сервис не был создан %v", err)
-	}
-}
-
-func TestService_ExtractTokenFromContext(t *testing.T) {
+func TestExtractTokenFromContext(t *testing.T) {
 	tests := []struct {
 		name      string
 		want      string
@@ -57,7 +42,7 @@ func TestService_ExtractTokenFromContext(t *testing.T) {
 		{"Ошибка извлечения токена", "token", true},
 	}
 
-	s, _ := NewTokenService(mockCfg, refreshTokenRepo, resetPasswordToken, blackListTokenRepository)
+	s := SetupTestTokenService()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -68,28 +53,45 @@ func TestService_ExtractTokenFromContext(t *testing.T) {
 			}
 
 			v, err := s.ExtractTokenFromContext(ctx)
-			if (err != nil) != tt.expectErr {
-				t.Errorf("ExtractTokenFromContext() error = %v, expectErr %v", err, tt.expectErr)
-			}
 
-			if err == nil && v != tt.want {
-				t.Errorf("ExtractTokenFromContext() got = %v, want %v", v, tt.want)
-			}
-
-			if err != nil && !tt.expectErr {
-				t.Errorf("ExtractTokenFromContext() error = %v, expectErr %v", err, tt.expectErr)
+			if tt.expectErr {
+				assert.Error(t, err, "Ожидалась ошибка, но её нет")
+			} else {
+				assert.NoError(t, err, "Ошибка при извлечении токена из контекста")
+				assert.Equal(t, tt.want, v, "Извлечённый токен не совпадает")
 			}
 		})
 	}
+}
 
-	ctx := context.WithValue(context.Background(), "token", "token")
+func TestParseToken(t *testing.T) {
+	s := SetupTestTokenService()
+	signedToken, _ := s.createSignedToken(jwt.SigningMethodRS256, jwt.MapClaims{
+		"some_field": "value",
+	})
 
-	v, err := s.ExtractTokenFromContext(ctx)
-	if err != nil {
-		t.Errorf("токен не найден %v", err)
-	}
+	parsedToken, err := s.ParseToken(signedToken)
+	claims, ok := parsedToken.Claims.(jwt.MapClaims)
 
-	if v != "token" {
-		t.Errorf("неправильно извлечен токен: %s", v)
-	}
+	assert.IsType(t, parsedToken, &jwt.Token{})
+	assert.Equal(t, "value", claims["some_field"])
+	assert.NoError(t, err, "Ошибка парсинга токена")
+	assert.True(t, parsedToken.Valid, "Невалидный токен")
+	assert.True(t, ok)
+}
+
+func Test_generateSecureToken(t *testing.T) {
+	s := SetupTestTokenService()
+	token, err := s.generateSecureToken(32)
+
+	assert.NoError(t, err, "Ошибка генерации токена")
+	assert.NotEmpty(t, token, "Пустой токен")
+}
+
+func Test_createSignedToken(t *testing.T) {
+	s := SetupTestTokenService()
+	signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, jwt.MapClaims{})
+
+	assert.NoError(t, err, "Ошибка при создании подписанного токена")
+	assert.NotEmpty(t, signedToken, "Пустой токен")
 }
