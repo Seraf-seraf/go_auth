@@ -55,6 +55,7 @@ services:
     restart: unless-stopped
     ports:
       - "$REDIS_TLS_PORT:$REDIS_TLS_PORT"
+#      - "$REDIS_PORT:$REDIS_PORT" disabled by redis.conf
     volumes:
       - "redis:/data"
     networks:
