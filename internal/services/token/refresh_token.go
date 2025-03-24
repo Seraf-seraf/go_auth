@@ -12,7 +12,7 @@ const (
 
 func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, error) {
 	now := time.Now()
-	token, err := s.createToken()
+	token, err := s.createSecureStringToken(32)
 	if err != nil {
 		return nil, err
 	}
@@ -31,15 +31,6 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 	}
 
 	return tokenModel, s.refreshTokenRepo.DeleteOldestUserToken(user)
-}
-
-func (s *Service) createToken() (string, error) {
-	signedToken, err := s.generateSecureToken(32)
-	if err != nil {
-		return "", fmt.Errorf("ошибка при генерации токена: %w", err)
-	}
-
-	return signedToken, nil
 }
 
 func (s *Service) DeleteUserTokens(user *models.User) error {

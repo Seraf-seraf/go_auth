@@ -80,9 +80,9 @@ func TestParseToken(t *testing.T) {
 	assert.True(t, ok)
 }
 
-func Test_generateSecureToken(t *testing.T) {
+func Test_createSecureStringToken(t *testing.T) {
 	s := SetupTestTokenService()
-	token, err := s.generateSecureToken(32)
+	token, err := s.createSecureStringToken(32)
 
 	assert.NoError(t, err, "Ошибка генерации токена")
 	assert.NotEmpty(t, token, "Пустой токен")

@@ -11,7 +11,7 @@ const (
 
 func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPasswordToken, error) {
 	now := time.Now()
-	token, err := s.createToken()
+	token, err := s.createSecureStringToken(32)
 	if err != nil {
 		return nil, err
 	}

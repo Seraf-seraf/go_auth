@@ -83,6 +83,7 @@ func (s *Service) createSignedToken(
 
 	return signedToken, nil
 }
+
 func (s *Service) ParseToken(signedToken string) (*jwt.Token, error) {
 	token, err := jwt.Parse(signedToken, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
@@ -99,7 +100,7 @@ func (s *Service) ParseToken(signedToken string) (*jwt.Token, error) {
 	return token, nil
 }
 
-func (s *Service) generateSecureToken(length int) (string, error) {
+func (s *Service) createSecureStringToken(length int) (string, error) {
 	bytes := make([]byte, length)
 
 	if _, err := rand.Read(bytes); err != nil {
