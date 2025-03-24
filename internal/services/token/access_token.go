@@ -12,7 +12,11 @@ const (
 	AccessTokenTtl = time.Minute * 15
 )
 
-func (s *Service) CreateAccessToken(user *models.User) (string, error) {
+type AccessToken struct {
+	Token string
+}
+
+func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
 	claims := jwt.MapClaims{
 		"iss":        s.cfg.App.Host,
 		"sub":        fmt.Sprintf("%v", user.ID),
@@ -23,8 +27,10 @@ func (s *Service) CreateAccessToken(user *models.User) (string, error) {
 
 	signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, claims)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 
-	return signedToken, nil
+	return &AccessToken{
+		Token: signedToken,
+	}, nil
 }

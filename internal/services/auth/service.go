@@ -165,7 +165,7 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 	}
 
 	return &a.TokenResponse{
-		AccessToken:  newAccessToken,
+		AccessToken:  newAccessToken.Token,
 		RefreshToken: newRefreshToken.Token,
 	}, nil
 }
@@ -186,7 +186,7 @@ func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.
 	}, nil
 }
 
-func (s *Service) GetResetPasswordToken(ctx context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+func (s *Service) GetResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
 	return &a.ResetPasswordResponse{
 		Message: "unimplemented handler",
 	}, nil
@@ -206,15 +206,15 @@ func (s *Service) generateTokenResponse(user *models.User) (*a.TokenResponse, er
 	}
 
 	return &a.TokenResponse{
-		AccessToken:  accessToken,
+		AccessToken:  accessToken.Token,
 		RefreshToken: refreshToken.Token,
 	}, nil
 }
 
-func (s *Service) generateTokens(user *models.User) (string, *models.RefreshToken, error) {
+func (s *Service) generateTokens(user *models.User) (*token.AccessToken, *models.RefreshToken, error) {
 	var wg sync.WaitGroup
 	var refreshToken *models.RefreshToken
-	var accessToken string
+	var accessToken *token.AccessToken
 	var refreshErr, accessErr error
 
 	wg.Add(2)
@@ -232,10 +232,10 @@ func (s *Service) generateTokens(user *models.User) (string, *models.RefreshToke
 	wg.Wait()
 
 	if refreshErr != nil {
-		return "", nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
+		return nil, nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
 	}
 	if accessErr != nil {
-		return "", nil, fmt.Errorf("error create access_token: %w", accessErr)
+		return nil, nil, fmt.Errorf("error create access_token: %w", accessErr)
 	}
 
 	return accessToken, refreshToken, nil
