@@ -11,7 +11,7 @@ const (
 
 func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, error) {
 	now := time.Now()
-	stringToken, err := s.createSecureStringToken(32)
+	stringToken, err := s.createSecureStringToken(512)
 	if err != nil {
 		return nil, err
 	}
