@@ -18,6 +18,6 @@ func TestCreateAccessToken(t *testing.T) {
 
 	accessToken, err := s.CreateAccessToken(someUser)
 
-	assert.Nil(t, err, "Ошибка создания accessToken")
+	assert.NoError(t, err, "Ошибка создания accessToken")
 	assert.IsType(t, &AccessToken{}, accessToken, "Неверный тип accessToken")
 }
