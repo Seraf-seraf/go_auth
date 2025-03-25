@@ -3,18 +3,13 @@ package token
 import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gorm.io/gorm"
 	"testing"
 )
 
 func TestCreateAccessToken(t *testing.T) {
 	s := SetupTestTokenService()
 
-	someUser := &models.User{
-		Model: gorm.Model{
-			ID: 1,
-		},
-	}
+	someUser := &models.User{}
 
 	accessToken, err := s.CreateAccessToken(someUser)
 
