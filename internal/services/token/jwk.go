@@ -4,7 +4,6 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
-	"fmt"
 	"math/big"
 )
 
@@ -23,7 +22,7 @@ func (s *Service) GenerateJWK() (*JWK, error) {
 
 	pubASN1, err := x509.MarshalPKIXPublicKey(s.publicKey)
 	if err != nil {
-		return nil, fmt.Errorf("ошибка при маршалинге публичного ключа: %w", err)
+		return nil, err
 	}
 	pubKey := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubASN1})
 

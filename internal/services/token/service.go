@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/base64"
-	"errors"
 	"fmt"
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
@@ -87,7 +86,7 @@ func (s *Service) createSignedToken(
 func (s *Service) ParseToken(signedToken string) (*jwt.Token, error) {
 	token, err := jwt.Parse(signedToken, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
-			return nil, errors.New("неверный метод подписи")
+			return nil, status.Error(codes.FailedPrecondition, "неверный метод подписи")
 		}
 
 		return s.publicKey, nil
