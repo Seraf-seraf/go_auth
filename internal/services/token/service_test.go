@@ -6,11 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils"
 	"testing"
 )
 
 func TestNewTokenService(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 
 	assert.IsType(t, &Service{}, s, "Токен сервис не был создан")
 }
@@ -42,7 +43,7 @@ func TestExtractTokenFromContext(t *testing.T) {
 		{"Ошибка извлечения токена", "token", true},
 	}
 
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -65,7 +66,7 @@ func TestExtractTokenFromContext(t *testing.T) {
 }
 
 func TestParseToken(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 	signedToken, _ := s.createSignedToken(jwt.SigningMethodRS256, jwt.MapClaims{
 		"some_field": "value",
 	})
@@ -81,7 +82,7 @@ func TestParseToken(t *testing.T) {
 }
 
 func Test_createSecureStringToken(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 	token, err := s.createSecureStringToken(32)
 
 	assert.NoError(t, err, "Ошибка генерации токена")
@@ -89,7 +90,7 @@ func Test_createSecureStringToken(t *testing.T) {
 }
 
 func Test_createSignedToken(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 	signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, jwt.MapClaims{})
 
 	assert.NoError(t, err, "Ошибка при создании подписанного токена")

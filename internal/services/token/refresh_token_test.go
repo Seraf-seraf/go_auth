@@ -3,11 +3,12 @@ package token
 import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils"
 	"testing"
 )
 
 func TestCreateRefreshToken(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 
 	someUser := &models.User{}
 
@@ -18,7 +19,7 @@ func TestCreateRefreshToken(t *testing.T) {
 }
 
 func TestDeleteUserTokens(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 
 	someUser := &models.User{}
 
@@ -38,7 +39,7 @@ func TestDeleteUserTokens(t *testing.T) {
 }
 
 func TestDeleteRefreshToken(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
@@ -48,7 +49,7 @@ func TestDeleteRefreshToken(t *testing.T) {
 }
 
 func TestGetValidRefreshToken(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
@@ -59,7 +60,7 @@ func TestGetValidRefreshToken(t *testing.T) {
 }
 
 func TestGetValidRefreshToken_whenTokenNotFound(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)

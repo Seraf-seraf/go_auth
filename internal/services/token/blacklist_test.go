@@ -2,11 +2,12 @@ package token
 
 import (
 	"github.com/stretchr/testify/assert"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils"
 	"testing"
 )
 
 func TestAddTokenToBlacklist(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 	token, _ := s.createSecureStringToken(100)
 
 	err := s.AddTokenToBlacklist(token)

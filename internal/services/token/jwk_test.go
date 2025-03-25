@@ -5,12 +5,13 @@ import (
 	"encoding/base64"
 	"encoding/pem"
 	"github.com/stretchr/testify/assert"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils"
 	"math/big"
 	"testing"
 )
 
 func TestGenerateJWK(t *testing.T) {
-	s := SetupTestTokenService()
+	s := test_utils.NewTestTokenService()
 
 	n := base64.RawURLEncoding.EncodeToString(s.publicKey.N.Bytes())
 	e := base64.RawURLEncoding.EncodeToString(big.NewInt(int64(s.publicKey.E)).Bytes())
