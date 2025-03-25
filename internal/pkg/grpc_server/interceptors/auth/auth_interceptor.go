@@ -12,9 +12,9 @@ import (
 )
 
 var closedMethods = map[string]bool{
-	"/SingleSignOn.Auth/Logout":             true,
-	"/SingleSignOn.Auth/RefreshAccessToken": true,
-	"/SingleSignOn.Auth/ResetPassword":      true,
+	auth.Auth_Logout_FullMethodName:             true,
+	auth.Auth_RefreshAccessToken_FullMethodName: true,
+	auth.Auth_ResetPassword_FullMethodName:      true,
 }
 
 func NewInterceptor(
