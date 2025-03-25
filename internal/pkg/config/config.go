@@ -39,15 +39,15 @@ type DBConfig struct {
 	Username             string
 	Password             string
 	ClientPrivateKeyPath string
-	ClientCrtPath        string
+	ClientPublicKeyPath  string
 	SslMode              string
 }
 
 type KeysConfig struct {
-	ServerCrtPath     string
-	ServerKeyPath     string
-	JWTPrivateKeyPath string
-	JWTPublicKeyPath  string
+	ServerPublicKeyPath  string
+	ServerPrivateKeyPath string
+	JWTPrivateKeyPath    string
+	JWTPublicKeyPath     string
 }
 
 type RedisConfig struct {
@@ -56,7 +56,7 @@ type RedisConfig struct {
 	TlsPort              string
 	Password             string
 	ClientPrivateKeyPath string
-	ClientCrtPath        string
+	ClientPublicKeyPath  string
 }
 
 type RequestConfig struct {
@@ -68,10 +68,12 @@ type AuthLimitConfig struct {
 	LockoutDuration time.Duration
 }
 
+var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
+
 func MustLoad() *Config {
 	once.Do(func() {
 		if err := godotenv.Load(); err != nil {
-			panic(fmt.Errorf("ошибка загрузки .env %v", err))
+			panic(fmt.Errorf("ошибка загрузки .env: %v", err))
 		}
 
 		cfg = &Config{
@@ -88,14 +90,14 @@ func MustLoad() *Config {
 				Username:             getEnvString("DB_USERNAME", "postgres"),
 				Password:             getEnvString("DB_PASSWORD", "postgres"),
 				ClientPrivateKeyPath: getEnvString("DB_CLIENT_PRIVATE_KEY_PATH", ""),
-				ClientCrtPath:        getEnvString("DB_CLIENT_CRT_PATH", ""),
+				ClientPublicKeyPath:  getEnvString("DB_CLIENT_PUBLIC_KEY_PATH", ""),
 				SslMode:              getEnvString("DB_SSL_MODE", "disable"),
 			},
 			Keys: KeysConfig{
-				ServerCrtPath:     getEnvString("SERVER_CRT_PATH", ""),
-				ServerKeyPath:     getEnvString("SERVER_KEY_PATH", ""),
-				JWTPrivateKeyPath: getEnvString("JWT_SECRET_KEY", ""),
-				JWTPublicKeyPath:  getEnvString("JWT_PUBLIC_KEY", ""),
+				ServerPublicKeyPath:  getEnvString("SERVER_PUBLIC_KEY_PATH", ""),
+				ServerPrivateKeyPath: getEnvString("SERVER_PRIVATE_KEY_PATH", ""),
+				JWTPrivateKeyPath:    getEnvString("JWT_PRIVATE_KEY", ""),
+				JWTPublicKeyPath:     getEnvString("JWT_PUBLIC_KEY", ""),
 			},
 			Redis: RedisConfig{
 				Host:                 getEnvString("REDIS_HOST", "localhost"),
@@ -103,14 +105,14 @@ func MustLoad() *Config {
 				TlsPort:              getEnvString("REDIS_TLS_PORT", "6379"),
 				Password:             getEnvString("REDISCLI_AUTH", ""),
 				ClientPrivateKeyPath: getEnvString("REDIS_CLIENT_PRIVATE_KEY_PATH", ""),
-				ClientCrtPath:        getEnvString("REDIS_CLIENT_CRT_PATH", ""),
+				ClientPublicKeyPath:  getEnvString("REDIS_CLIENT_PUBLIC_KEY_PATH", ""),
 			},
 			Request: RequestConfig{
 				ReqPerMinute: getEnvInt("REQUEST_PER_MIN", 50),
 			},
 			Auth: AuthLimitConfig{
 				MaxAttempts:     getEnvInt("AUTH_MAX_ATTEMPTS", 5),
-				LockoutDuration: time.Duration(getEnvInt("AUTH_LOCKOUT_DURATION_MIN", 10)) * time.Minute,
+				LockoutDuration: time.Duration(getEnvInt("AUTH_LOCKAUT_DURATION_MIN", 10)) * time.Minute,
 			},
 		}
 	})
@@ -135,5 +137,3 @@ func getEnvInt(key string, defaultValue int) int {
 
 	return defaultValue
 }
-
-var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")

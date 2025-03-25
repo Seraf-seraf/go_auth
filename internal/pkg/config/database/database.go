@@ -32,7 +32,7 @@ func (c *DBClient) connect(cfg *config.Config) error {
 		cfg.DB.Port,
 		cfg.DB.SslMode,
 		cfg.DB.ClientPrivateKeyPath,
-		cfg.DB.ClientCrtPath,
+		cfg.DB.ClientPublicKeyPath,
 	)
 
 	newDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})

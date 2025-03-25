@@ -16,7 +16,7 @@ type Client struct {
 func NewTlsClient(cfg *config.Config) (*Client, error) {
 	addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.TlsPort)
 
-	clientCert, err := tls.LoadX509KeyPair(cfg.Redis.ClientCrtPath, cfg.Redis.ClientPrivateKeyPath)
+	clientCert, err := tls.LoadX509KeyPair(cfg.Redis.ClientPublicKeyPath, cfg.Redis.ClientPrivateKeyPath)
 	if err != nil {
 		return nil, err
 	}
