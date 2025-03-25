@@ -1,4 +1,4 @@
-package repositories
+package mock
 
 import (
 	"errors"
@@ -6,7 +6,7 @@ import (
 	"sync"
 )
 
-type MockRefreshTokenRepository struct{}
+type RefreshTokenRepository struct{}
 
 var tokenStore = struct {
 	mu     sync.RWMutex
@@ -15,14 +15,14 @@ var tokenStore = struct {
 	tokens: make(map[string]*models.RefreshToken),
 }
 
-func (r *MockRefreshTokenRepository) CreateRefreshToken(token *models.RefreshToken) (*models.RefreshToken, error) {
+func (r *RefreshTokenRepository) CreateRefreshToken(token *models.RefreshToken) (*models.RefreshToken, error) {
 	tokenStore.mu.Lock()
 	defer tokenStore.mu.Unlock()
 	tokenStore.tokens[token.Token] = token
 	return token, nil
 }
 
-func (r *MockRefreshTokenRepository) FindRefreshToken(token string) (*models.RefreshToken, error) {
+func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.RefreshToken, error) {
 	tokenStore.mu.RLock()
 	defer tokenStore.mu.RUnlock()
 
@@ -33,7 +33,7 @@ func (r *MockRefreshTokenRepository) FindRefreshToken(token string) (*models.Ref
 	return nil, errors.New("refresh token not found")
 }
 
-func (r *MockRefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
+func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
 	tokenStore.mu.Lock()
 	defer tokenStore.mu.Unlock()
 
@@ -41,7 +41,7 @@ func (r *MockRefreshTokenRepository) DeleteRefreshToken(token *models.RefreshTok
 	return nil
 }
 
-func (r *MockRefreshTokenRepository) DeleteOldestUserToken(user *models.User) error {
+func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error {
 	tokenStore.mu.Lock()
 	defer tokenStore.mu.Unlock()
 
@@ -62,7 +62,7 @@ func (r *MockRefreshTokenRepository) DeleteOldestUserToken(user *models.User) er
 	return nil
 }
 
-func (r *MockRefreshTokenRepository) DeleteUserTokens(user *models.User) error {
+func (r *RefreshTokenRepository) DeleteUserTokens(user *models.User) error {
 	tokenStore.mu.Lock()
 	defer tokenStore.mu.Unlock()
 
