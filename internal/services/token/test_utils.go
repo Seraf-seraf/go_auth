@@ -2,7 +2,7 @@ package token
 
 import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
 	"os"
 )
 
@@ -25,9 +25,9 @@ func SetupTestTokenService() *Service {
 		},
 	}
 
-	refreshTokenRepo := &repositories.MockRefreshTokenRepository{}
-	blackListTokenRepository := &repositories.MockBlackListTokenRepository{}
-	resetPasswordToken := &repositories.MockResetPasswordTokenRepository{}
+	refreshTokenRepo := &mock.RefreshTokenRepository{}
+	blackListTokenRepository := &mock.BlackListTokenRepository{}
+	resetPasswordToken := &mock.ResetPasswordTokenRepository{}
 
 	s, err := NewTokenService(mockCfg, refreshTokenRepo, resetPasswordToken, blackListTokenRepository)
 	if err != nil {

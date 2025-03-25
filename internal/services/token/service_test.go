@@ -5,7 +5,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
 	"testing"
 )
 
@@ -16,9 +16,9 @@ func TestNewTokenService(t *testing.T) {
 }
 
 func TestNewTokenService_whenInvalidConfig(t *testing.T) {
-	refreshTokenRepo := &repositories.MockRefreshTokenRepository{}
-	blackListTokenRepository := &repositories.MockBlackListTokenRepository{}
-	resetPasswordToken := &repositories.MockResetPasswordTokenRepository{}
+	refreshTokenRepo := &mock.RefreshTokenRepository{}
+	blackListTokenRepository := &mock.BlackListTokenRepository{}
+	resetPasswordToken := &mock.ResetPasswordTokenRepository{}
 
 	mockCfg := &config.Config{
 		App: config.AppConfig{
