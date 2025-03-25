@@ -11,25 +11,25 @@ const (
 
 func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, error) {
 	now := time.Now()
-	token, err := s.createSecureStringToken(32)
+	stringToken, err := s.createSecureStringToken(32)
 	if err != nil {
 		return nil, err
 	}
 
-	tokenModel := &models.RefreshToken{
+	modelToken := &models.RefreshToken{
 		UserID:    user.ID,
-		Token:     token,
+		Token:     stringToken,
 		ExpiresAt: now.Add(RefreshTokenTtl),
 		CreatedAt: &now,
 		User:      user,
 	}
 
-	tokenModel, err = s.refreshTokenRepo.CreateRefreshToken(tokenModel)
+	modelToken, err = s.refreshTokenRepo.CreateRefreshToken(modelToken)
 	if err != nil {
 		return nil, err
 	}
 
-	return tokenModel, s.refreshTokenRepo.DeleteOldestUserToken(user)
+	return modelToken, s.refreshTokenRepo.DeleteOldestUserToken(user)
 }
 
 func (s *Service) DeleteUserTokens(user *models.User) error {
@@ -56,11 +56,7 @@ func (s *Service) GetValidRefreshToken(token string) (*models.RefreshToken, erro
 		return nil, err
 	}
 
-	if refreshToken == nil {
-		return nil, nil
-	}
-
-	if refreshToken.ExpiresAt.Before(time.Now()) {
+	if refreshToken == nil || refreshToken.ExpiresAt.Before(time.Now()) {
 		return nil, nil
 	}
 
