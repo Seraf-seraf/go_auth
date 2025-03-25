@@ -40,7 +40,7 @@ func NewServer(
 		return nil, err
 	}
 
-	throttleInterceptor, err := throttle.NewInterceptor(redisClient, cfg)
+	throttleInterceptor, err := throttle.NewInterceptor(cfg, redisClient)
 	if err != nil {
 		return nil, err
 	}
