@@ -28,11 +28,18 @@ func NewServer(
 		return nil, err
 	}
 
+	privateKey, publicKey, err := token.ParsePemKeys(cfg)
+	if err != nil {
+		return nil, err
+	}
+
 	tokenService, err := token.NewTokenService(
 		cfg,
 		repositoryManager.RefreshTokenRepo,
 		repositoryManager.ResetPasswordTokenRepo,
 		repositoryManager.BlackListTokenRepo,
+		privateKey,
+		publicKey,
 	)
 
 	creds, err := credentials.NewCredentials(cfg)

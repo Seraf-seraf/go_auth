@@ -28,12 +28,9 @@ func NewTokenService(
 	refreshTokenRepo repositories.RefreshTokenRepository,
 	resetPasswordTokenRepo repositories.ResetPasswordTokenRepository,
 	blackListTokenRepository repositories.BlackListTokenRepository,
+	privateKey *rsa.PrivateKey,
+	publicKey *rsa.PublicKey,
 ) (*Service, error) {
-	privateKey, publicKey, err := parseKeys(cfg)
-	if err != nil {
-		return nil, err
-	}
-
 	return &Service{
 		blackListTokenRepository: blackListTokenRepository,
 		refreshTokenRepo:         refreshTokenRepo,
@@ -44,7 +41,7 @@ func NewTokenService(
 	}, nil
 }
 
-func parseKeys(cfg *config.Config) (*rsa.PrivateKey, *rsa.PublicKey, error) {
+func ParsePemKeys(cfg *config.Config) (*rsa.PrivateKey, *rsa.PublicKey, error) {
 	privateKeyData, err := os.ReadFile(cfg.Keys.JWTPrivateKeyPath)
 	if err != nil {
 		return nil, nil, fmt.Errorf("невозможно прочитать приватный ключ: %w", err)
