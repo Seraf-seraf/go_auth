@@ -80,7 +80,7 @@ func (s *Service) createSignedToken(
 	return signedToken, nil
 }
 
-func (s *Service) ParseToken(signedToken string) (*jwt.Token, error) {
+func (s *Service) ParseSignedToken(signedToken string) (*jwt.Token, error) {
 	token, err := jwt.Parse(signedToken, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
 			return nil, status.Error(codes.FailedPrecondition, "неверный метод подписи")

@@ -96,7 +96,7 @@ func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResp
 		return nil, models.ErrUnauthenticated
 	}
 
-	parsedToken, err := s.tokenSrv.ParseToken(authToken)
+	parsedToken, err := s.tokenSrv.ParseSignedToken(authToken)
 	if err != nil || !parsedToken.Valid {
 		return nil, models.ErrUnauthenticated
 	}
