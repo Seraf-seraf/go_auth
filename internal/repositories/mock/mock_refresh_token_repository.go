@@ -1,76 +1,99 @@
 package mock
 
 import (
-	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"sort"
 	"sync"
 )
 
-type RefreshTokenRepository struct{}
+type RefreshTokenRepository struct {
+	tokenStore struct {
+		mu     sync.RWMutex
+		tokens map[string]*models.RefreshToken
+	}
+}
 
-var tokenStore = struct {
-	mu     sync.RWMutex
-	tokens map[string]*models.RefreshToken
-}{
-	tokens: make(map[string]*models.RefreshToken),
+func NewRefreshTokenRepository() *RefreshTokenRepository {
+	return &RefreshTokenRepository{
+		tokenStore: struct {
+			mu     sync.RWMutex
+			tokens map[string]*models.RefreshToken
+		}{
+			tokens: make(map[string]*models.RefreshToken),
+		},
+	}
 }
 
 func (r *RefreshTokenRepository) CreateRefreshToken(token *models.RefreshToken) (*models.RefreshToken, error) {
-	tokenStore.mu.Lock()
-	defer tokenStore.mu.Unlock()
-	tokenStore.tokens[token.Token] = token
+	r.tokenStore.mu.Lock()
+	defer r.tokenStore.mu.Unlock()
+	r.tokenStore.tokens[token.Token] = token
 	return token, nil
 }
 
 func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.RefreshToken, error) {
-	tokenStore.mu.RLock()
-	defer tokenStore.mu.RUnlock()
+	r.tokenStore.mu.RLock()
+	defer r.tokenStore.mu.RUnlock()
 
-	if t, exists := tokenStore.tokens[token]; exists {
+	if t, exists := r.tokenStore.tokens[token]; exists {
 		return t, nil
 	}
 
-	return nil, errors.New("refresh token not found")
+	return nil, nil
 }
 
 func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
-	tokenStore.mu.Lock()
-	defer tokenStore.mu.Unlock()
+	r.tokenStore.mu.Lock()
+	defer r.tokenStore.mu.Unlock()
 
-	delete(tokenStore.tokens, token.Token)
+	delete(r.tokenStore.tokens, token.Token)
 	return nil
 }
 
 func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error {
-	tokenStore.mu.Lock()
-	defer tokenStore.mu.Unlock()
+	r.tokenStore.mu.Lock()
+	defer r.tokenStore.mu.Unlock()
 
-	var oldest *models.RefreshToken
-	for _, t := range tokenStore.tokens {
-		if t.UserID == user.ID {
-			if oldest == nil ||
-				(t.CreatedAt != nil && oldest.CreatedAt != nil && t.CreatedAt.Before(*oldest.CreatedAt)) {
-				oldest = t
-			}
+	var userTokens []*models.RefreshToken
+	for _, token := range r.tokenStore.tokens {
+		if token.UserID == user.ID {
+			userTokens = append(userTokens, token)
 		}
 	}
 
-	if oldest != nil {
-		delete(tokenStore.tokens, oldest.Token)
+	if len(userTokens) <= repositories.LimitRefreshTokens {
+		return nil
+	}
+
+	sort.Slice(userTokens, func(i, j int) bool {
+		if userTokens[i].CreatedAt == nil {
+			return true
+		}
+
+		if userTokens[j].CreatedAt == nil {
+			return false
+		}
+
+		return userTokens[i].CreatedAt.Before(*userTokens[j].CreatedAt)
+	})
+
+	tokensToDelete := userTokens[:len(userTokens)-repositories.LimitRefreshTokens]
+	for _, token := range tokensToDelete {
+		delete(r.tokenStore.tokens, token.Token)
 	}
 
 	return nil
 }
 
 func (r *RefreshTokenRepository) DeleteUserTokens(user *models.User) error {
-	tokenStore.mu.Lock()
-	defer tokenStore.mu.Unlock()
+	r.tokenStore.mu.Lock()
+	defer r.tokenStore.mu.Unlock()
 
-	for token, t := range tokenStore.tokens {
+	for token, t := range r.tokenStore.tokens {
 		if t.UserID == user.ID {
-			delete(tokenStore.tokens, token)
+			delete(r.tokenStore.tokens, token)
 		}
 	}
-
 	return nil
 }

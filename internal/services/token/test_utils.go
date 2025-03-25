@@ -25,9 +25,9 @@ func SetupTestTokenService() *Service {
 		},
 	}
 
-	refreshTokenRepo := &mock.RefreshTokenRepository{}
-	blackListTokenRepository := &mock.BlackListTokenRepository{}
-	resetPasswordToken := &mock.ResetPasswordTokenRepository{}
+	refreshTokenRepo := mock.NewRefreshTokenRepository()
+	blackListTokenRepository := mock.NewBlackListTokenRepository()
+	resetPasswordToken := mock.ResetPasswordTokenRepository{}
 
 	s, err := NewTokenService(mockCfg, refreshTokenRepo, resetPasswordToken, blackListTokenRepository)
 	if err != nil {
