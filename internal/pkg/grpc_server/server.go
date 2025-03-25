@@ -1,7 +1,6 @@
 package grpc_server
 
 import (
-	"fmt"
 	"github.com/sirupsen/logrus"
 	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
 	p "gitlab.event-horizon.systems/serafim/gen-go/ping"
@@ -16,25 +15,17 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"google.golang.org/grpc"
-	"net"
 )
 
-// StartServer Нужны сертификаты для подключения по tls
-func StartServer(
+func NewServer(
 	cfg *config.Config,
 	db *database.DBClient,
 	log *logrus.Logger,
 	redisClient *redis.Client,
-) error {
-	addr := fmt.Sprintf(":%s", cfg.App.Port)
-	lis, err := net.Listen("tcp", addr)
-	if err != nil {
-		return err
-	}
-
+) (*grpc.Server, error) {
 	repositoryManager, err := repository_manager.NewRepositoryManager(db, redisClient)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	tokenService, err := token.NewTokenService(
@@ -46,17 +37,17 @@ func StartServer(
 
 	creds, err := credentials.NewCredentials(cfg)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	throttleInterceptor, err := throttle.NewInterceptor(redisClient, cfg)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	authInterceptor, err := auth2.NewInterceptor(cfg, redisClient, tokenService)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	grpcServer := grpc.NewServer(
@@ -69,8 +60,7 @@ func StartServer(
 
 	registerServices(grpcServer, log, tokenService, repositoryManager)
 
-	log.Printf("gRPC сервер запущен на адресе %s\n", addr)
-	return grpcServer.Serve(lis)
+	return grpcServer, nil
 }
 
 func registerServices(

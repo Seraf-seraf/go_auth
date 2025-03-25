@@ -2,12 +2,17 @@ package main
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	redis2 "github.com/redis/go-redis/v9"
+	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server"
+	"google.golang.org/grpc"
+	"net"
 	"os"
 	"os/signal"
 	"syscall"
@@ -16,13 +21,11 @@ import (
 
 func main() {
 	cfg := config.MustLoad()
-
 	log := logger.GetLogger(cfg)
-	log.Println("Логгер создан")
 
 	db, err := database.NewDBClient(cfg)
 	if err != nil {
-		log.Fatalf("ошибка при подключении к базе данных: %v", err)
+		log.Fatalf("ошибка при подключении к базе данных %v", err)
 	}
 	log.Println("Успешное подключение к базе данных")
 
@@ -30,40 +33,56 @@ func main() {
 	if err != nil {
 		log.Fatalf("ошибка подключения к redis: %v", err)
 	}
-
 	defer func(RDB *redis2.Client) {
 		err := RDB.Close()
 		if err != nil {
-			log.Fatalf("ошибка при закрытии соединения redis: %v", err)
+			log.Fatalf("ошибка при закрытии соединения redis %v", err)
 		}
 	}(redisClient.RDB)
 
 	log.Println("Успешное подключение к redis")
 
+	addr := fmt.Sprintf(":%s", cfg.App.Port)
+	lis, err := net.Listen("tcp", addr)
+	if err != nil {
+		log.Fatal("ошибка создания сетевого слушателя %v", err)
+	}
+
+	server, err := grpc_server.NewServer(cfg, db, log, redisClient)
+	if err != nil {
+		log.Fatalf("ошибка создания сервера %v", err)
+	}
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+
 	go func() {
-		err = grpc_server.StartServer(cfg, db, log, redisClient)
-		if err != nil {
-			log.Fatal(err)
+		log.Printf("gRPC сервер запущен на адресе %s\n", addr)
+		if err := server.Serve(lis); err != nil && !errors.Is(err, grpc.ErrServerStopped) {
+			log.Fatalf("Ошибка запуска gRPC сервера: %v", err)
 		}
 	}()
 
-	gracefulShutdown(cfg)
+	<-stop
+	gracefulShutdown(log, server)
 }
 
-func gracefulShutdown(cfg *config.Config) {
-	log := logger.GetLogger(cfg)
-
-	ch := make(chan os.Signal, 1)
-	signal.Notify(ch, syscall.SIGINT, syscall.SIGTERM)
-
-	<-ch
-	log.Printf("Завершение работы...")
+func gracefulShutdown(log *logrus.Logger, server *grpc.Server) {
+	log.Println("Завершение работы...")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
+	stopped := make(chan struct{})
+	go func() {
+		server.GracefulStop()
+		close(stopped)
+	}()
+
 	select {
-	case <-ctx.Done():
+	case <-stopped:
 		log.Println("Работа сервера завершена")
+	case <-ctx.Done():
+		log.Println("Работа сервера завершена принудительно")
 	}
 }
