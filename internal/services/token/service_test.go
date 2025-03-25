@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils"
 	"testing"
@@ -21,13 +20,14 @@ func TestNewTokenService_whenInvalidConfig(t *testing.T) {
 	blackListTokenRepository := &mock.BlackListTokenRepository{}
 	resetPasswordToken := &mock.ResetPasswordTokenRepository{}
 
-	mockCfg := &config.Config{
-		App: config.AppConfig{
-			Host: "localhost_test",
-		},
-	}
-
-	s, err := NewTokenService(mockCfg, refreshTokenRepo, resetPasswordToken, blackListTokenRepository)
+	s, err := NewTokenService(
+		nil,
+		refreshTokenRepo,
+		resetPasswordToken,
+		blackListTokenRepository,
+		nil,
+		nil,
+	)
 
 	assert.Nil(t, s, "Токен сервис не должен был создаться")
 	assert.Error(t, err, "Не вернулась ошибка, токен сервис не создан")
@@ -71,7 +71,7 @@ func TestParseToken(t *testing.T) {
 		"some_field": "value",
 	})
 
-	parsedToken, err := s.ParseToken(signedToken)
+	parsedToken, err := s.ParseSignedToken(signedToken)
 	claims, ok := parsedToken.Claims.(jwt.MapClaims)
 
 	assert.IsType(t, parsedToken, &jwt.Token{})
@@ -83,7 +83,7 @@ func TestParseToken(t *testing.T) {
 
 func Test_createSecureStringToken(t *testing.T) {
 	s := test_utils.NewTestTokenService()
-	token, err := s.createSecureStringToken(32)
+	token, err := s.createSecureStringToken(512)
 
 	assert.NoError(t, err, "Ошибка генерации токена")
 	assert.NotEmpty(t, token, "Пустой токен")
