@@ -1,7 +1,6 @@
 package token
 
 import (
-	"fmt"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"time"
 )
@@ -27,7 +26,7 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 
 	tokenModel, err = s.refreshTokenRepo.CreateRefreshToken(tokenModel)
 	if err != nil {
-		return nil, fmt.Errorf("ошибка при создании токена: %w", err)
+		return nil, err
 	}
 
 	return tokenModel, s.refreshTokenRepo.DeleteOldestUserToken(user)
@@ -36,7 +35,7 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 func (s *Service) DeleteUserTokens(user *models.User) error {
 	err := s.refreshTokenRepo.DeleteUserTokens(user)
 	if err != nil {
-		return fmt.Errorf("ошибка при удалении токенов: %w", err)
+		return err
 	}
 
 	return nil
@@ -45,7 +44,7 @@ func (s *Service) DeleteUserTokens(user *models.User) error {
 func (s *Service) DeleteRefreshToken(token *models.RefreshToken) error {
 	err := s.refreshTokenRepo.DeleteRefreshToken(token)
 	if err != nil {
-		return fmt.Errorf("ошибка при удалении токена: %w", err)
+		return err
 	}
 
 	return nil
@@ -54,7 +53,7 @@ func (s *Service) DeleteRefreshToken(token *models.RefreshToken) error {
 func (s *Service) GetValidRefreshToken(token string) (*models.RefreshToken, error) {
 	refreshToken, err := s.refreshTokenRepo.FindRefreshToken(token)
 	if err != nil {
-		return nil, fmt.Errorf("ошибка при получении токена: %w", err)
+		return nil, err
 	}
 
 	if refreshToken == nil {
