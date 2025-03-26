@@ -9,7 +9,6 @@ RUN apt-get update  \
     && rm -rf /var/lib/apt/lists/*
 
 COPY ./internal/storage/postgres_secrets/ /etc/postgresql/secrets/
-COPY ./scripts/init_test_db.sh /docker-entrypoint-initdb.d/init_test_db.sh
 
 RUN chmod -R 755 /etc/postgresql/secrets/ \
     && chmod 600 /etc/postgresql/secrets/server.crt /etc/postgresql/secrets/server.key \
