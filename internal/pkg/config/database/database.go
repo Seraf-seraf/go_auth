@@ -36,13 +36,22 @@ func NewDBClient(cfg *config.Config) (*DBClient, error) {
 		return nil, err
 	}
 
-	if err = sqlDB.Ping(); err != nil {
+	if err = sqlDB.Close(); err != nil {
 		return nil, err
 	}
 
 	return &DBClient{
 		DB: newDB,
 	}, nil
+}
+
+func (db *DBClient) Close() error {
+	sqlDB, err := db.DB.DB()
+	if err != nil {
+		return err
+	}
+
+	return sqlDB.Close()
 }
 
 var ErrGormIsNil = status.Error(codes.Internal, "не инициализирован клиент gorm")

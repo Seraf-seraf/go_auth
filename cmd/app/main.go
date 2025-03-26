@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	redis2 "github.com/redis/go-redis/v9"
 	"github.com/sirupsen/logrus"
@@ -27,6 +26,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("ошибка при подключении к базе данных %v", err)
 	}
+	defer func(db *database.DBClient) {
+		if err := db.Close(); err != nil {
+			log.Fatalf("ошибка при закрытии соединения redis %v", err)
+		}
+	}(db)
 	log.Println("Успешное подключение к базе данных")
 
 	redisClient, err := redis.NewTlsClient(cfg)
@@ -34,8 +38,7 @@ func main() {
 		log.Fatalf("ошибка подключения к redis: %v", err)
 	}
 	defer func(RDB *redis2.Client) {
-		err := RDB.Close()
-		if err != nil {
+		if err := RDB.Close(); err != nil {
 			log.Fatalf("ошибка при закрытии соединения redis %v", err)
 		}
 	}(redisClient.RDB)
@@ -58,7 +61,7 @@ func main() {
 
 	go func() {
 		log.Printf("gRPC сервер запущен на адресе %s\n", addr)
-		if err := server.Serve(lis); err != nil && !errors.Is(err, grpc.ErrServerStopped) {
+		if err := server.Serve(lis); err != nil {
 			log.Fatalf("Ошибка запуска gRPC сервера: %v", err)
 		}
 	}()
