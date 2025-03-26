@@ -42,11 +42,10 @@ func NewTestRedisContainer(t *testing.T) *TestRedisContainer {
 	}
 }
 
-func (c *TestRedisContainer) Close() error {
+func (c *TestRedisContainer) Close(t *testing.T) {
 	err := c.Client.Close()
-	if err != nil {
-		return err
-	}
+	require.NoError(t, err)
 
-	return testcontainers.TerminateContainer(c.instance)
+	err = testcontainers.TerminateContainer(c.instance)
+	require.NoError(t, err)
 }
