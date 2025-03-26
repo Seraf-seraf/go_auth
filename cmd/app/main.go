@@ -25,7 +25,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("ошибка при подключении к базе данных %v", err)
 	}
-	defer func(db *database.DBClient) {
+	defer func(db *database.Client) {
 		if err := db.Close(); err != nil {
 			log.Fatalf("ошибка при закрытии соединения redis %v", err)
 		}

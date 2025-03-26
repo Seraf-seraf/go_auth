@@ -10,7 +10,7 @@ import (
 )
 
 type AppMigrator struct {
-	dbClient *database.DBClient
+	dbClient *database.Client
 	cfg      *config.Config
 	migrator *migrate.Migrate
 }

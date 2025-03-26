@@ -20,7 +20,7 @@ import (
 
 func NewServer(
 	cfg *config.Config,
-	db *database.DBClient,
+	db *database.Client,
 	log *logrus.Logger,
 	redisClient *redis.Client,
 ) (*grpc.Server, error) {

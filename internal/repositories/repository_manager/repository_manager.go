@@ -14,7 +14,7 @@ type RepositoryManager struct {
 	UserRepo               repositories.UserRepository
 }
 
-func NewRepositoryManager(db *database.DBClient, rdb *redis.Client) (*RepositoryManager, error) {
+func NewRepositoryManager(db *database.Client, rdb *redis.Client) (*RepositoryManager, error) {
 	refreshTokenRepo, err := repositories.NewRefreshTokenRepository(db.DB)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create refresh token repository: %w", err)

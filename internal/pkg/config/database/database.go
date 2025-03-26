@@ -9,11 +9,11 @@ import (
 	"gorm.io/gorm"
 )
 
-type DBClient struct {
+type Client struct {
 	DB *gorm.DB
 }
 
-func NewDBClient(cfg *config.Config) (*DBClient, error) {
+func NewDBClient(cfg *config.Config) (*Client, error) {
 	dsn := fmt.Sprintf(
 		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s sslkey=%s sslcert=%s",
 		cfg.DB.Username,
@@ -40,12 +40,12 @@ func NewDBClient(cfg *config.Config) (*DBClient, error) {
 		return nil, err
 	}
 
-	return &DBClient{
+	return &Client{
 		DB: newDB,
 	}, nil
 }
 
-func (db *DBClient) Close() error {
+func (db *Client) Close() error {
 	sqlDB, err := db.DB.DB()
 	if err != nil {
 		return err
