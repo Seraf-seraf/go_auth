@@ -1,6 +1,7 @@
 package redis
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"github.com/redis/go-redis/v9"
@@ -37,20 +38,9 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		},
 	})
 
-	return &Client{
-		RDB: rdb,
-	}, nil
-}
-
-func NewClient(cfg *config.Config) (*Client, error) {
-	addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.Port)
-
-	rdb := redis.NewClient(&redis.Options{
-		Addr:     addr,
-		Password: cfg.Redis.Password,
-		DB:       0,
-		Protocol: 3,
-	})
+	if _, err = rdb.Ping(context.Background()).Result(); err != nil {
+		return nil, err
+	}
 
 	return &Client{
 		RDB: rdb,
