@@ -1,8 +1,8 @@
-package test_utils
+package unit
 
 import (
-	"github.com/alicebob/miniredis/v2"
-	"github.com/redis/go-redis/v9"
+	"crypto/rand"
+	"crypto/rsa"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	redis2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
@@ -10,25 +10,9 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"google.golang.org/grpc"
-	"os"
 )
 
-func NewTestServer() *grpc.Server {
-	tokenService := NewTestTokenService()
-	mockCfg := &config.Config{}
-
-	mr, err := miniredis.Run()
-	if err != nil {
-		panic(err)
-	}
-	defer mr.Close()
-
-	redisClient := &redis2.Client{
-		RDB: redis.NewClient(&redis.Options{
-			Addr: mr.Addr(),
-		}),
-	}
-
+func NewTestServer(mockCfg *config.Config, tokenService *token.Service, redisClient *redis2.Client) *grpc.Server {
 	throttleInterceptor, err := throttle.NewInterceptor(mockCfg, redisClient)
 	if err != nil {
 		panic(err)
@@ -49,30 +33,25 @@ func NewTestServer() *grpc.Server {
 	return grpcServer
 }
 
-func NewTestTokenService() *token.Service {
-	if _, err := os.Stat("./testdata/key.test"); os.IsNotExist(err) {
-		panic(err)
-	}
-
-	if _, err := os.Stat("./testdata/crt.test"); os.IsNotExist(err) {
-		panic(err)
-	}
-
-	mockCfg := &config.Config{
-		App: config.AppConfig{
-			Host: "localhost_test",
-		},
-		Keys: config.KeysConfig{
-			JWTPrivateKeyPath: "./testdata/key.test",
-			JWTPublicKeyPath:  "./testdata/crt.test",
-		},
-	}
-
+func NewTestTokenService(mockCfg *config.Config) *token.Service {
 	refreshTokenRepo := mock.NewRefreshTokenRepository()
 	blackListTokenRepository := mock.NewBlackListTokenRepository()
 	resetPasswordToken := mock.ResetPasswordTokenRepository{}
 
-	s, err := token.NewTokenService(mockCfg, refreshTokenRepo, resetPasswordToken, blackListTokenRepository)
+	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		panic(err)
+	}
+	publicKey := &privateKey.PublicKey
+
+	s, err := token.NewTokenService(
+		mockCfg,
+		refreshTokenRepo,
+		resetPasswordToken,
+		blackListTokenRepository,
+		privateKey,
+		publicKey,
+	)
 	if err != nil {
 		panic(err)
 	}
