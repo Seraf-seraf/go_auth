@@ -32,15 +32,6 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 	return modelToken, s.refreshTokenRepo.DeleteOldestUserToken(user)
 }
 
-func (s *Service) DeleteUserTokens(user *models.User) error {
-	err := s.refreshTokenRepo.DeleteUserTokens(user)
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
-
 func (s *Service) DeleteRefreshToken(token *models.RefreshToken) error {
 	err := s.refreshTokenRepo.DeleteRefreshToken(token)
 	if err != nil {
