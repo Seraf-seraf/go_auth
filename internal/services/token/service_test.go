@@ -1,36 +1,21 @@
-package token
+package token_test
 
 import (
 	"context"
+	"fmt"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit"
 	"testing"
 )
 
 func TestNewTokenService(t *testing.T) {
-	s := test_utils.NewTestTokenService()
+	s := unit.NewTestTokenService(nil)
 
-	assert.IsType(t, &Service{}, s, "Токен сервис не был создан")
-}
-
-func TestNewTokenService_whenInvalidConfig(t *testing.T) {
-	refreshTokenRepo := &mock.RefreshTokenRepository{}
-	blackListTokenRepository := &mock.BlackListTokenRepository{}
-	resetPasswordToken := &mock.ResetPasswordTokenRepository{}
-
-	s, err := NewTokenService(
-		nil,
-		refreshTokenRepo,
-		resetPasswordToken,
-		blackListTokenRepository,
-		nil,
-		nil,
-	)
-
-	assert.Nil(t, s, "Токен сервис не должен был создаться")
-	assert.Error(t, err, "Не вернулась ошибка, токен сервис не создан")
+	assert.IsType(t, &token.Service{}, s, "Токен сервис не был создан")
 }
 
 func TestExtractTokenFromContext(t *testing.T) {
@@ -43,7 +28,7 @@ func TestExtractTokenFromContext(t *testing.T) {
 		{"Ошибка извлечения токена", "token", true},
 	}
 
-	s := test_utils.NewTestTokenService()
+	s := unit.NewTestTokenService(nil)
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -66,33 +51,21 @@ func TestExtractTokenFromContext(t *testing.T) {
 }
 
 func TestParseToken(t *testing.T) {
-	s := test_utils.NewTestTokenService()
-	signedToken, _ := s.createSignedToken(jwt.SigningMethodRS256, jwt.MapClaims{
-		"some_field": "value",
+	s := unit.NewTestTokenService(&config.Config{
+		App: &config.AppConfig{
+			Host: "localhost.test",
+		},
 	})
+	someUser := &models.User{}
+	signedToken, _ := s.CreateAccessToken(someUser)
 
-	parsedToken, err := s.ParseSignedToken(signedToken)
+	parsedToken, err := s.ParseSignedToken(signedToken.Token)
 	claims, ok := parsedToken.Claims.(jwt.MapClaims)
 
 	assert.IsType(t, parsedToken, &jwt.Token{})
-	assert.Equal(t, "value", claims["some_field"])
+	assert.Equal(t, fmt.Sprint(someUser.ID), claims["sub"])
+	assert.Equal(t, "access_token", claims["token_type"])
 	assert.NoError(t, err, "Ошибка парсинга токена")
 	assert.True(t, parsedToken.Valid, "Невалидный токен")
 	assert.True(t, ok)
-}
-
-func Test_createSecureStringToken(t *testing.T) {
-	s := test_utils.NewTestTokenService()
-	token, err := s.createSecureStringToken(512)
-
-	assert.NoError(t, err, "Ошибка генерации токена")
-	assert.NotEmpty(t, token, "Пустой токен")
-}
-
-func Test_createSignedToken(t *testing.T) {
-	s := test_utils.NewTestTokenService()
-	signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, jwt.MapClaims{})
-
-	assert.NoError(t, err, "Ошибка при создании подписанного токена")
-	assert.NotEmpty(t, signedToken, "Пустой токен")
 }

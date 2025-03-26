@@ -1,15 +1,19 @@
-package token
+package token_test
 
 import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit"
 	"testing"
 )
 
 func TestCreateRefreshToken(t *testing.T) {
-	s := test_utils.NewTestTokenService()
-
+	s := unit.NewTestTokenService(&config.Config{
+		App: &config.AppConfig{
+			Host: "localhost.test",
+		},
+	})
 	someUser := &models.User{}
 
 	token, err := s.CreateRefreshToken(someUser)
@@ -19,7 +23,7 @@ func TestCreateRefreshToken(t *testing.T) {
 }
 
 func TestDeleteRefreshToken(t *testing.T) {
-	s := test_utils.NewTestTokenService()
+	s := unit.NewTestTokenService(nil)
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
@@ -29,7 +33,7 @@ func TestDeleteRefreshToken(t *testing.T) {
 }
 
 func TestGetValidRefreshToken(t *testing.T) {
-	s := test_utils.NewTestTokenService()
+	s := unit.NewTestTokenService(nil)
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
@@ -40,7 +44,7 @@ func TestGetValidRefreshToken(t *testing.T) {
 }
 
 func TestGetValidRefreshToken_whenTokenNotFound(t *testing.T) {
-	s := test_utils.NewTestTokenService()
+	s := unit.NewTestTokenService(nil)
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
