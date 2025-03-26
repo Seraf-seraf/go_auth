@@ -17,7 +17,7 @@ const (
 )
 
 type blackListTokenRepository struct {
-	redisClient *redis.Client
+	client *redis.Client
 }
 
 func NewBlackListTokenRepository(redisClient *redis.Client) (BlackListTokenRepository, error) {
@@ -26,19 +26,19 @@ func NewBlackListTokenRepository(redisClient *redis.Client) (BlackListTokenRepos
 	}
 
 	return &blackListTokenRepository{
-		redisClient: redisClient,
+		client: redisClient,
 	}, nil
 }
 
 func (r *blackListTokenRepository) AddToken(token string) error {
 	ctx := context.Background()
 
-	result := r.redisClient.RDB.SAdd(ctx, blacklistedTokenKey, token)
+	result := r.client.Redis.SAdd(ctx, blacklistedTokenKey, token)
 	if result.Err() != nil {
 		return result.Err()
 	}
 
-	expireResult := r.redisClient.RDB.Expire(ctx, blacklistedTokenKey, blackListTokenTTl)
+	expireResult := r.client.Redis.Expire(ctx, blacklistedTokenKey, blackListTokenTTl)
 	if expireResult.Err() != nil {
 		return expireResult.Err()
 	}
@@ -49,7 +49,7 @@ func (r *blackListTokenRepository) AddToken(token string) error {
 func (r *blackListTokenRepository) IsBlocked(token string) (bool, error) {
 	ctx := context.Background()
 
-	result := r.redisClient.RDB.SIsMember(ctx, blacklistedTokenKey, token)
+	result := r.client.Redis.SIsMember(ctx, blacklistedTokenKey, token)
 	if result.Err() != nil {
 		return false, result.Err()
 	}

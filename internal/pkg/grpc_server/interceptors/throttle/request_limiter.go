@@ -27,13 +27,13 @@ func NewLimiter(client *redis.Client, cfg *config.Config) (interceptors.Limiter,
 }
 
 func (l *Limiter) Allow(ctx context.Context, key string) (bool, error) {
-	count, err := l.client.RDB.Incr(ctx, key).Result()
+	count, err := l.client.Redis.Incr(ctx, key).Result()
 	if err != nil {
 		return false, status.Error(codes.Internal, err.Error())
 	}
 
 	if count == 1 {
-		l.client.RDB.Expire(ctx, key, time.Minute)
+		l.client.Redis.Expire(ctx, key, time.Minute)
 	}
 
 	if int(count) > l.cfg.Request.ReqPerMinute {

@@ -11,7 +11,7 @@ import (
 )
 
 type Client struct {
-	RDB *redis.Client
+	Redis *redis.Client
 }
 
 func NewTlsClient(cfg *config.Config) (*Client, error) {
@@ -27,7 +27,7 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		insecureSkipVerify = true
 	}
 
-	rdb := redis.NewClient(&redis.Options{
+	r := redis.NewClient(&redis.Options{
 		Addr:     addr,
 		Password: cfg.Redis.Password,
 		DB:       0,
@@ -38,17 +38,17 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		},
 	})
 
-	if _, err = rdb.Ping(context.Background()).Result(); err != nil {
+	if _, err = r.Ping(context.Background()).Result(); err != nil {
 		return nil, err
 	}
 
 	return &Client{
-		RDB: rdb,
+		Redis: r,
 	}, nil
 }
 
 func (c *Client) Close() error {
-	return c.RDB.Close()
+	return c.Redis.Close()
 }
 
 var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")
