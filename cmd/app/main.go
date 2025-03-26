@@ -45,7 +45,7 @@ func main() {
 	addr := fmt.Sprintf(":%s", cfg.App.Port)
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
-		log.Fatal("ошибка создания сетевого слушателя %v", err)
+		log.Fatalf("ошибка создания сетевого слушателя %v", err)
 	}
 
 	server, err := grpc_server.NewServer(cfg, db, log, redisClient)
