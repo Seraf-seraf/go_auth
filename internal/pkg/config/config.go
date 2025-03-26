@@ -17,12 +17,12 @@ var (
 )
 
 type Config struct {
-	App     AppConfig
-	DB      DBConfig
-	Keys    KeysConfig
-	Redis   RedisConfig
-	Request RequestConfig
-	Auth    AuthLimitConfig
+	App     *AppConfig
+	DB      *DBConfig
+	Keys    *KeysConfig
+	Redis   *RedisConfig
+	Request *RequestConfig
+	Auth    *AuthLimitConfig
 }
 
 type AppConfig struct {
@@ -77,13 +77,13 @@ func MustLoad() *Config {
 		}
 
 		cfg = &Config{
-			App: AppConfig{
+			App: &AppConfig{
 				Env:      getEnvString("APP_ENV", "dev"),
 				Host:     getEnvString("APP_HOST", "localhost"),
 				Port:     getEnvString("APP_PORT", "50001"),
 				LogLevel: getEnvString("LOG_LEVEL", "Info"),
 			},
-			DB: DBConfig{
+			DB: &DBConfig{
 				Host:                 getEnvString("DB_HOST", "localhost"),
 				Port:                 getEnvString("DB_PORT", "5432"),
 				Database:             getEnvString("DB_DATABASE", "postgres"),
@@ -93,13 +93,13 @@ func MustLoad() *Config {
 				ClientPublicKeyPath:  getEnvString("DB_CLIENT_PUBLIC_KEY_PATH", ""),
 				SslMode:              getEnvString("DB_SSL_MODE", "disable"),
 			},
-			Keys: KeysConfig{
+			Keys: &KeysConfig{
 				ServerPublicKeyPath:  getEnvString("SERVER_PUBLIC_KEY_PATH", ""),
 				ServerPrivateKeyPath: getEnvString("SERVER_PRIVATE_KEY_PATH", ""),
 				JWTPrivateKeyPath:    getEnvString("JWT_PRIVATE_KEY", ""),
 				JWTPublicKeyPath:     getEnvString("JWT_PUBLIC_KEY", ""),
 			},
-			Redis: RedisConfig{
+			Redis: &RedisConfig{
 				Host:                 getEnvString("REDIS_HOST", "localhost"),
 				Port:                 getEnvString("REDIS_PORT", "0"),
 				TlsPort:              getEnvString("REDIS_TLS_PORT", "6379"),
@@ -107,10 +107,10 @@ func MustLoad() *Config {
 				ClientPrivateKeyPath: getEnvString("REDIS_CLIENT_PRIVATE_KEY_PATH", ""),
 				ClientPublicKeyPath:  getEnvString("REDIS_CLIENT_PUBLIC_KEY_PATH", ""),
 			},
-			Request: RequestConfig{
+			Request: &RequestConfig{
 				ReqPerMinute: getEnvInt("REQUEST_PER_MIN", 50),
 			},
-			Auth: AuthLimitConfig{
+			Auth: &AuthLimitConfig{
 				MaxAttempts:     getEnvInt("AUTH_MAX_ATTEMPTS", 5),
 				LockoutDuration: time.Duration(getEnvInt("AUTH_LOCKAUT_DURATION_MIN", 10)) * time.Minute,
 			},
