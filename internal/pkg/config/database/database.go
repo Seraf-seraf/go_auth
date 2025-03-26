@@ -14,15 +14,6 @@ type DBClient struct {
 }
 
 func NewDBClient(cfg *config.Config) (*DBClient, error) {
-	client := &DBClient{}
-	err := client.connect(cfg)
-	if err != nil {
-		return nil, err
-	}
-	return client, nil
-}
-
-func (c *DBClient) connect(cfg *config.Config) error {
 	dsn := fmt.Sprintf(
 		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s sslkey=%s sslcert=%s",
 		cfg.DB.Username,
@@ -37,20 +28,21 @@ func (c *DBClient) connect(cfg *config.Config) error {
 
 	newDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	sqlDB, err := newDB.DB()
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	if err := sqlDB.Ping(); err != nil {
-		return err
+	if err = sqlDB.Ping(); err != nil {
+		return nil, err
 	}
 
-	c.DB = newDB
-	return nil
+	return &DBClient{
+		DB: newDB,
+	}, nil
 }
 
 var ErrGormIsNil = status.Error(codes.Internal, "не инициализирован клиент gorm")
