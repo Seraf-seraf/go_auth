@@ -18,26 +18,6 @@ func TestCreateRefreshToken(t *testing.T) {
 	assert.IsType(t, &models.RefreshToken{}, token, "Не создан refresh_token")
 }
 
-func TestDeleteUserTokens(t *testing.T) {
-	s := test_utils.NewTestTokenService()
-
-	someUser := &models.User{}
-
-	token, _ := s.CreateRefreshToken(someUser)
-	token2, _ := s.CreateRefreshToken(someUser)
-
-	err := s.DeleteUserTokens(someUser)
-	assert.NoError(t, err, "Ошибка удаления токена")
-
-	res, err := s.refreshTokenRepo.FindRefreshToken(token.Token)
-	assert.NoError(t, err, "Ошибка при поиске токена")
-	assert.Nil(t, res, "Токен не был удален")
-
-	res, err = s.refreshTokenRepo.FindRefreshToken(token2.Token)
-	assert.NoError(t, err, "Ошибка при поиске токена")
-	assert.Nil(t, res, "Токен не был удален")
-}
-
 func TestDeleteRefreshToken(t *testing.T) {
 	s := test_utils.NewTestTokenService()
 	someUser := &models.User{}

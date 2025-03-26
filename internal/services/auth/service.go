@@ -12,7 +12,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"strconv"
 	"sync"
 )
 
@@ -91,40 +90,19 @@ func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenRespons
 }
 
 func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResponse, error) {
-	authToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
+	stringRefreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
 
-	parsedToken, err := s.tokenSrv.ParseSignedToken(authToken)
-	if err != nil || !parsedToken.Valid {
+	refreshToken, err := s.tokenSrv.GetValidRefreshToken(stringRefreshToken)
+	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
 
-	userID, err := parsedToken.Claims.GetSubject()
+	err = s.tokenSrv.DeleteRefreshToken(refreshToken)
 	if err != nil {
-		return nil, fmt.Errorf("error get subject from token: %w", err)
-	}
-	parsedID, err := strconv.ParseUint(userID, 10, 64)
-	if err != nil {
-		return nil, fmt.Errorf("error convert subject to uint: %w", err)
-	}
-
-	user, err := s.userRepo.FindById(uint(parsedID))
-	if err != nil {
-		return nil, fmt.Errorf("error find user by id: %w", err)
-	}
-
-	if user == nil {
-		return nil, models.ErrUserNotFound
-	}
-
-	if err = s.tokenSrv.DeleteUserTokens(user); err != nil {
-		return nil, fmt.Errorf("error delete user tokens: %w", err)
-	}
-
-	if err = s.tokenSrv.AddTokenToBlacklist(parsedToken.Raw); err != nil {
-		return nil, fmt.Errorf("error add token to blacklist: %w", err)
+		return nil, status.Errorf(codes.Internal, "error deleting refresh token: %v", err)
 	}
 
 	return &a.LogoutResponse{Message: "Выход выполнен"}, nil
