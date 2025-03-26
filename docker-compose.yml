@@ -35,7 +35,6 @@ services:
       POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
     volumes:
       - "pgsql:/var/lib/postgresql/data"
-      - "./scripts/init_test_db.sh:/docker-entrypoint-initdb.d/init_test_db.sh"
     networks:
       - sso
     ports:

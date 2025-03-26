@@ -22,8 +22,6 @@ RUN update-ca-certificates
 COPY ./configs/postgres/local/postgresql.conf /etc/postgresql/postgresql.conf
 COPY ./configs/postgres/local/pg_hba.conf /etc/postgresql/pg_hba.conf
 
-RUN chmod +x /docker-entrypoint-initdb.d/init_test_db.sh
-
 USER postgres
 
 ENTRYPOINT ["docker-entrypoint.sh"]

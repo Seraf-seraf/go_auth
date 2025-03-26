@@ -22,6 +22,9 @@ RUN git config --global url."ssh://git@${GOPRIVATE}/".insteadOf "https://${GOPRI
 
 RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 
+RUN chmod +x ./scripts/generate-self-signed-certificates.sh
+RUN chmod +x ./scripts/compile-programs.sh
+
 USER $user
 
 ENTRYPOINT ["bash", "-c", "bash /app/scripts/compile-programs.sh && tail -f /dev/null"]
