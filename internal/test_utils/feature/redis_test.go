@@ -9,9 +9,7 @@ import (
 
 func TestNewTestRedisContainer(t *testing.T) {
 	container := NewTestRedisContainer(t)
-	defer t.Cleanup(func() {
-		container.Close(t)
-	})
+	defer container.Close(t)
 
 	client := container.Client
 
