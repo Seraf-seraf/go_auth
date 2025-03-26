@@ -10,6 +10,7 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/credentials"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
@@ -28,7 +29,7 @@ func NewServer(
 		return nil, err
 	}
 
-	privateKey, publicKey, err := token.ParsePemKeys(cfg)
+	privateKey, publicKey, err := utils.ParsePemKeys(cfg.Keys.JWTPrivateKeyPath, cfg.Keys.JWTPublicKeyPath)
 	if err != nil {
 		return nil, err
 	}

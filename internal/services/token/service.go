@@ -5,13 +5,11 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/base64"
-	"fmt"
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"os"
 )
 
 type Service struct {
@@ -39,30 +37,6 @@ func NewTokenService(
 		publicKey:                publicKey,
 		cfg:                      cfg,
 	}, nil
-}
-
-func ParsePemKeys(cfg *config.Config) (*rsa.PrivateKey, *rsa.PublicKey, error) {
-	privateKeyData, err := os.ReadFile(cfg.Keys.JWTPrivateKeyPath)
-	if err != nil {
-		return nil, nil, fmt.Errorf("невозможно прочитать приватный ключ: %w", err)
-	}
-
-	privateKey, err := jwt.ParseRSAPrivateKeyFromPEM(privateKeyData)
-	if err != nil {
-		return nil, nil, fmt.Errorf("невозможно спарсить приватный ключ: %w", err)
-	}
-
-	publicKeyData, err := os.ReadFile(cfg.Keys.JWTPublicKeyPath)
-	if err != nil {
-		return nil, nil, fmt.Errorf("невозможно прочитать публичный ключ: %w", err)
-	}
-
-	publicKey, err := jwt.ParseRSAPublicKeyFromPEM(publicKeyData)
-	if err != nil {
-		return nil, nil, fmt.Errorf("невозможно спарсить публичный ключ: %w", err)
-	}
-
-	return privateKey, publicKey, nil
 }
 
 func (s *Service) createSignedToken(
