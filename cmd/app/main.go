@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	redis2 "github.com/redis/go-redis/v9"
 	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
@@ -37,11 +36,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("ошибка подключения к redis: %v", err)
 	}
-	defer func(RDB *redis2.Client) {
+	defer func(RDB *redis.Client) {
 		if err := RDB.Close(); err != nil {
 			log.Fatalf("ошибка при закрытии соединения redis %v", err)
 		}
-	}(redisClient.RDB)
+	}(redisClient)
 
 	log.Println("Успешное подключение к redis")
 

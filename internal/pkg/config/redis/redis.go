@@ -47,4 +47,8 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 	}, nil
 }
 
+func (c *Client) Close() error {
+	return c.RDB.Close()
+}
+
 var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")
