@@ -4,12 +4,16 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
+	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
+	"gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/gen-go/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
+	auth3 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	ping2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"google.golang.org/grpc"
@@ -34,6 +38,9 @@ type TestServer struct {
 	server                *grpc.Server
 	testPostgresContainer *TestPostgresContainer
 	testRedisContainer    *TestRedisContainer
+	repositoryManager     *repository_manager.RepositoryManager
+	tokenService          *token.Service
+	log                   logrus.FieldLogger
 }
 
 func NewTestServer(t *testing.T) *TestServer {
@@ -89,10 +96,16 @@ func NewTestServer(t *testing.T) *TestServer {
 	)
 	require.IsType(t, &grpc.Server{}, grpcServer)
 
+	log, err := logger.GetLogger(cfg)
+	require.NoError(t, err)
+
 	return &TestServer{
 		server:                grpcServer,
 		testPostgresContainer: testPostgresContainer,
 		testRedisContainer:    testRedisContainer,
+		tokenService:          tokenService,
+		repositoryManager:     repositoryManager,
+		log:                   log,
 	}
 }
 
@@ -105,7 +118,9 @@ func (s *TestServer) Close(t *testing.T) {
 func (s *TestServer) Serve(t *testing.T) {
 	server := s.server
 	resolver.SetDefaultScheme("passthrough")
-	ping.RegisterPingServer(server, &ping2.HealthCheck{})
+
+	ping.RegisterPingServer(server, &ping2.Service{})
+	auth.RegisterAuthServer(server, auth3.NewService(s.tokenService, s.repositoryManager.UserRepo, s.log))
 
 	go func() {
 		err := server.Serve(lis)
