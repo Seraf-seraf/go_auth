@@ -103,7 +103,7 @@
 				
 				<option value="file23">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/reset_password_token_repository.go (0.0%)</option>
 				
-				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (0.0%)</option>
+				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (81.5%)</option>
 				
 				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (79.2%)</option>
 				
@@ -1625,72 +1625,72 @@ type userRepository struct {
         db *gorm.DB
 }
 
-func NewUserRepository(db *gorm.DB) (UserRepository, error) <span class="cov0" title="0">{
-        if db == nil </span><span class="cov0" title="0">{
+func NewUserRepository(db *gorm.DB) (UserRepository, error) <span class="cov8" title="1">{
+        if db == nil </span><span class="cov8" title="1">{
                 return nil, database.ErrGormIsNil
         }</span>
 
-        <span class="cov0" title="0">return &amp;userRepository{db: db}, nil</span>
+        <span class="cov8" title="1">return &amp;userRepository{db: db}, nil</span>
 }
 
-func (r *userRepository) FindByEmail(email string) (*models.User, error) <span class="cov0" title="0">{
+func (r *userRepository) FindByEmail(email string) (*models.User, error) <span class="cov8" title="1">{
         var user *models.User
 
-        if result := r.db.Where(&amp;models.User{Email: email}).First(&amp;user); result.Error != nil </span><span class="cov0" title="0">{
-                if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
+        if result := r.db.Where(&amp;models.User{Email: email}).First(&amp;user); result.Error != nil </span><span class="cov8" title="1">{
+                if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov8" title="1">{
                         return nil, models.ErrUserNotFound
                 }</span>
 
                 <span class="cov0" title="0">return nil, result.Error</span>
         }
 
-        <span class="cov0" title="0">return user, nil</span>
+        <span class="cov8" title="1">return user, nil</span>
 }
 
-func (r *userRepository) CreateUser(user *models.User) (*models.User, error) <span class="cov0" title="0">{
-        if result := r.db.Create(user); result.Error != nil </span><span class="cov0" title="0">{
+func (r *userRepository) CreateUser(user *models.User) (*models.User, error) <span class="cov8" title="1">{
+        if result := r.db.Create(user); result.Error != nil </span><span class="cov8" title="1">{
                 return nil, result.Error
         }</span>
 
-        <span class="cov0" title="0">return user, nil</span>
+        <span class="cov8" title="1">return user, nil</span>
 }
 
-func (r *userRepository) UpdateUser(user *models.User) (*models.User, error) <span class="cov0" title="0">{
+func (r *userRepository) UpdateUser(user *models.User) (*models.User, error) <span class="cov8" title="1">{
         if result := r.db.Save(user); result.Error != nil </span><span class="cov0" title="0">{
                 return nil, result.Error
         }</span>
 
-        <span class="cov0" title="0">return user, nil</span>
+        <span class="cov8" title="1">return user, nil</span>
 }
 
-func (r *userRepository) SoftDeleteUser(user *models.User) error <span class="cov0" title="0">{
+func (r *userRepository) SoftDeleteUser(user *models.User) error <span class="cov8" title="1">{
         if result := r.db.Delete(user); result.Error != nil </span><span class="cov0" title="0">{
                 return result.Error
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (r *userRepository) ForceDeleteUser(user *models.User) error <span class="cov0" title="0">{
+func (r *userRepository) ForceDeleteUser(user *models.User) error <span class="cov8" title="1">{
         if result := r.db.Unscoped().Delete(user); result.Error != nil </span><span class="cov0" title="0">{
                 return result.Error
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (r *userRepository) FindById(id uint) (*models.User, error) <span class="cov0" title="0">{
+func (r *userRepository) FindById(id uint) (*models.User, error) <span class="cov8" title="1">{
         var user *models.User
 
-        if result := r.db.Where("id = ?", id).First(&amp;user); result.Error != nil </span><span class="cov0" title="0">{
-                if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
+        if result := r.db.Where("id = ?", id).First(&amp;user); result.Error != nil </span><span class="cov8" title="1">{
+                if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov8" title="1">{
                         return nil, models.ErrUserNotFound
                 }</span>
 
                 <span class="cov0" title="0">return nil, result.Error</span>
         }
 
-        <span class="cov0" title="0">return user, nil</span>
+        <span class="cov8" title="1">return user, nil</span>
 }
 </pre>
 		
@@ -2219,6 +2219,8 @@ import (
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
         postgres2 "gorm.io/driver/postgres"
         "gorm.io/gorm"
+        "path/filepath"
+        "runtime"
         "testing"
         "time"
 )
@@ -2253,7 +2255,7 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer <span class="
         require.NoError(t, err)
 
         m, err := migrate.New(
-                "file://../../database/migrations",
+                getMigrationsPath(),
                 dsn,
         )
         require.NoError(t, err)
@@ -2272,6 +2274,12 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer <span class="
 func (c *TestPostgresContainer) Close(t *testing.T) <span class="cov8" title="1">{
         require.NoError(t, c.Client.Close())
         require.NoError(t, TerminateContainerWithTimeoutCtx(time.Minute, c.instance.Terminate))
+}</span>
+
+func getMigrationsPath() string <span class="cov8" title="1">{
+        _, b, _, _ := runtime.Caller(0)
+        basePath := filepath.Dir(b)
+        return "file://" + filepath.Join(basePath, "../../../internal/database/migrations")
 }</span>
 </pre>
 		
