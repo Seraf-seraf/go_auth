@@ -12,9 +12,10 @@ import (
 )
 
 var closedMethods = map[string]bool{
-	auth.Auth_Logout_FullMethodName:             true,
-	auth.Auth_RefreshAccessToken_FullMethodName: true,
-	auth.Auth_ResetPassword_FullMethodName:      true,
+	auth.Auth_Logout_FullMethodName:                     true,
+	auth.Auth_RefreshAccessToken_FullMethodName:         true,
+	auth.Auth_ResetPassword_FullMethodName:              true,
+	auth.Auth_GenerateResetPasswordToken_FullMethodName: true,
 }
 
 func NewInterceptor(
