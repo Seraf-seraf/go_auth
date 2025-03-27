@@ -9,7 +9,6 @@ import (
 	"gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/gen-go/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/logger"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
@@ -96,8 +95,7 @@ func NewTestServer(t *testing.T) *TestServer {
 	)
 	require.IsType(t, &grpc.Server{}, grpcServer)
 
-	log, err := logger.GetLogger(cfg)
-	require.NoError(t, err)
+	log := logrus.New()
 
 	return &TestServer{
 		server:                grpcServer,
