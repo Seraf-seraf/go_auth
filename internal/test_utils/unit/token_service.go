@@ -3,7 +3,7 @@ package unit
 import (
 	"crypto/rand"
 	"crypto/rsa"
-	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
@@ -22,7 +22,7 @@ func NewTestTokenService(t *testing.T) *token.Service {
 	resetPasswordToken := mock.ResetPasswordTokenRepository{}
 
 	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	publicKey := &privateKey.PublicKey
 
 	s, err := token.NewTokenService(
@@ -33,7 +33,7 @@ func NewTestTokenService(t *testing.T) *token.Service {
 		privateKey,
 		publicKey,
 	)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	return s
 }
