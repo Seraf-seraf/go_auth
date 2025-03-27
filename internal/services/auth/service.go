@@ -135,13 +135,13 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 	}, nil
 }
 
-func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) {
+func (s *Service) GetJWK(context.Context, *a.GetJWKRequest) (*a.GetJWKResponse, error) {
 	jwk, err := s.tokenSrv.GenerateJWK()
 	if err != nil {
 		return nil, err
 	}
 
-	return &a.GetPublicKeyResponse{
+	return &a.GetJWKResponse{
 		Kty:       jwk.Kty,
 		N:         jwk.N,
 		E:         jwk.E,
