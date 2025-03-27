@@ -97,41 +97,43 @@
 				
 				<option value="file20">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock/mock_refresh_token_repository.go (0.0%)</option>
 				
-				<option value="file21">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/refresh_token_repository.go (0.0%)</option>
+				<option value="file21">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock/mock_reset_password_token_repository.go (0.0%)</option>
 				
-				<option value="file22">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager/repository_manager.go (0.0%)</option>
+				<option value="file22">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/refresh_token_repository.go (0.0%)</option>
 				
-				<option value="file23">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/reset_password_token_repository.go (0.0%)</option>
+				<option value="file23">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager/repository_manager.go (0.0%)</option>
 				
-				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (81.5%)</option>
+				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/reset_password_token_repository.go (0.0%)</option>
 				
-				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (79.2%)</option>
+				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (81.5%)</option>
 				
-				<option value="file26">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping/service.go (100.0%)</option>
+				<option value="file26">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (79.2%)</option>
 				
-				<option value="file27">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/access_token.go (80.0%)</option>
+				<option value="file27">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping/service.go (100.0%)</option>
 				
-				<option value="file28">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/blacklist.go (75.0%)</option>
+				<option value="file28">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/access_token.go (80.0%)</option>
 				
-				<option value="file29">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/jwk.go (87.5%)</option>
+				<option value="file29">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/blacklist.go (75.0%)</option>
 				
-				<option value="file30">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/refresh_token.go (78.9%)</option>
+				<option value="file30">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/jwk.go (87.5%)</option>
 				
-				<option value="file31">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/reset_password_token.go (0.0%)</option>
+				<option value="file31">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/refresh_token.go (78.9%)</option>
 				
-				<option value="file32">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/service.go (81.0%)</option>
+				<option value="file32">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/reset_password_token.go (77.8%)</option>
 				
-				<option value="file33">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/database.go (100.0%)</option>
+				<option value="file33">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/service.go (81.0%)</option>
 				
-				<option value="file34">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/helper.go (50.0%)</option>
+				<option value="file34">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/database.go (100.0%)</option>
 				
-				<option value="file35">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/redis.go (100.0%)</option>
+				<option value="file35">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/helper.go (50.0%)</option>
 				
-				<option value="file36">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/server.go (75.0%)</option>
+				<option value="file36">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/redis.go (100.0%)</option>
 				
-				<option value="file37">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit/token_service.go (100.0%)</option>
+				<option value="file37">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/server.go (75.0%)</option>
 				
-				<option value="file38">gitlab.event-horizon.systems/serafim/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
+				<option value="file38">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit/token_service.go (100.0%)</option>
+				
+				<option value="file39">gitlab.event-horizon.systems/serafim/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
 				
 				</select>
 			</div>
@@ -1392,7 +1394,58 @@ func (r *RefreshTokenRepository) DeleteUserTokens(user *models.User) error <span
 }
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">package repositories
+		<pre class="file" id="file21" style="display: none">package mock
+
+import (
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+        "time"
+)
+
+type ResetPasswordTokenRepository struct {
+        repositories.ResetPasswordTokenRepository
+}
+
+func NewResetPasswordTokenRepository() repositories.ResetPasswordTokenRepository <span class="cov0" title="0">{
+        return &amp;ResetPasswordTokenRepository{}
+}</span>
+
+func (r *ResetPasswordTokenRepository) CreateResetPasswordToken(
+        t *models.ResetPasswordToken,
+) (*models.ResetPasswordToken, error) <span class="cov0" title="0">{
+        return t, nil
+}</span>
+
+func (r *ResetPasswordTokenRepository) FindResetPasswordToken(
+        t string,
+) (*models.ResetPasswordToken, error) <span class="cov0" title="0">{
+        someUser := &amp;models.User{}
+
+        return &amp;models.ResetPasswordToken{
+                ID:        5,
+                UserID:    someUser.ID,
+                Token:     t,
+                ExpiresAt: time.Now().Add(token.ResetPasswordTokenTtl),
+                CreatedAt: nil,
+                User:      someUser,
+        }, nil
+}</span>
+
+func (r *ResetPasswordTokenRepository) DeleteResetPasswordToken(
+        _ *models.ResetPasswordToken,
+) error <span class="cov0" title="0">{
+        return nil
+}</span>
+
+func (r *ResetPasswordTokenRepository) DeleteUserTokens(
+        _ *models.User,
+) error <span class="cov0" title="0">{
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file22" style="display: none">package repositories
 
 import (
         "errors"
@@ -1489,7 +1542,7 @@ func (r *refreshTokenRepository) DeleteUserTokens(user *models.User) error <span
 }
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package repository_manager
+		<pre class="file" id="file23" style="display: none">package repository_manager
 
 import (
         "fmt"
@@ -1535,7 +1588,7 @@ func NewRepositoryManager(db *database.Client, rdb *redis.Client) (*RepositoryMa
 }
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package repositories
+		<pre class="file" id="file24" style="display: none">package repositories
 
 import (
         "errors"
@@ -1603,7 +1656,7 @@ func (r *resetPasswordTokenRepository) DeleteUserTokens(user *models.User) error
 }
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package repositories
+		<pre class="file" id="file25" style="display: none">package repositories
 
 import (
         "errors"
@@ -1694,7 +1747,7 @@ func (r *userRepository) FindById(id uint) (*models.User, error) <span class="co
 }
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package auth
+		<pre class="file" id="file26" style="display: none">package auth
 
 import (
         "context"
@@ -1903,7 +1956,7 @@ func (s *Service) generateTokens(user *models.User) (*token.AccessToken, *models
 }
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package ping
+		<pre class="file" id="file27" style="display: none">package ping
 
 import (
         "context"
@@ -1919,7 +1972,7 @@ func (s *Service) Ping(context.Context, *p.PingRequest) (*p.PingResponse, error)
 }</span>
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package token
+		<pre class="file" id="file28" style="display: none">package token
 
 import (
         "fmt"
@@ -1957,7 +2010,7 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <sp
 }
 </pre>
 		
-		<pre class="file" id="file28" style="display: none">package token
+		<pre class="file" id="file29" style="display: none">package token
 
 func (s *Service) AddTokenToBlacklist(token string) error <span class="cov8" title="1">{
         err := s.blackListTokenRepository.AddToken(token)
@@ -1978,7 +2031,7 @@ func (s *Service) IsBlocked(token string) (bool, error) <span class="cov8" title
 }
 </pre>
 		
-		<pre class="file" id="file29" style="display: none">package token
+		<pre class="file" id="file30" style="display: none">package token
 
 import (
         "crypto/x509"
@@ -2019,7 +2072,7 @@ func (s *Service) GenerateJWK() (*JWK, error) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file30" style="display: none">package token
+		<pre class="file" id="file31" style="display: none">package token
 
 import (
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
@@ -2076,7 +2129,7 @@ func (s *Service) GetValidRefreshToken(token string) (*models.RefreshToken, erro
 }
 </pre>
 		
-		<pre class="file" id="file31" style="display: none">package token
+		<pre class="file" id="file32" style="display: none">package token
 
 import (
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
@@ -2087,14 +2140,14 @@ const (
         ResetPasswordTokenTtl = time.Minute * 10
 )
 
-func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPasswordToken, error) <span class="cov0" title="0">{
+func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPasswordToken, error) <span class="cov8" title="1">{
         now := time.Now()
         token, err := s.createSecureStringToken(512)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">tokenModel := &amp;models.ResetPasswordToken{
+        <span class="cov8" title="1">tokenModel := &amp;models.ResetPasswordToken{
                 UserID:    user.ID,
                 Token:     token,
                 ExpiresAt: now.Add(ResetPasswordTokenTtl),
@@ -2107,11 +2160,11 @@ func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPass
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">return tokenModel, nil</span>
+        <span class="cov8" title="1">return tokenModel, nil</span>
 }
 </pre>
 		
-		<pre class="file" id="file32" style="display: none">package token
+		<pre class="file" id="file33" style="display: none">package token
 
 import (
         "context"
@@ -2204,7 +2257,7 @@ func (s *Service) ExtractTokenFromContext(ctx context.Context) (string, error) <
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")
 </pre>
 		
-		<pre class="file" id="file33" style="display: none">package feature
+		<pre class="file" id="file34" style="display: none">package feature
 
 import (
         "context"
@@ -2283,7 +2336,7 @@ func getMigrationsPath() string <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file34" style="display: none">package feature
+		<pre class="file" id="file35" style="display: none">package feature
 
 import (
         "context"
@@ -2317,7 +2370,7 @@ func NewTestClientConn(t *testing.T) *grpc.ClientConn <span class="cov0" title="
 }</span>
 </pre>
 		
-		<pre class="file" id="file35" style="display: none">package feature
+		<pre class="file" id="file36" style="display: none">package feature
 
 import (
         "context"
@@ -2367,7 +2420,7 @@ func (c *TestRedisContainer) Close(t *testing.T) <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file36" style="display: none">package feature
+		<pre class="file" id="file37" style="display: none">package feature
 
 import (
         "context"
@@ -2496,7 +2549,7 @@ func (s *TestServer) Serve(t *testing.T) <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file37" style="display: none">package unit
+		<pre class="file" id="file38" style="display: none">package unit
 
 import (
         "crypto/rand"
@@ -2517,7 +2570,7 @@ func NewTestTokenService(t *testing.T) *token.Service <span class="cov8" title="
 
         refreshTokenRepo := mock.NewRefreshTokenRepository()
         blackListTokenRepository := mock.NewBlackListTokenRepository()
-        resetPasswordToken := mock.ResetPasswordTokenRepository{}
+        resetPasswordToken := mock.NewResetPasswordTokenRepository()
 
         privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
         require.NoError(t, err)
@@ -2537,7 +2590,7 @@ func NewTestTokenService(t *testing.T) *token.Service <span class="cov8" title="
 }</span>
 </pre>
 		
-		<pre class="file" id="file38" style="display: none">package migrator
+		<pre class="file" id="file39" style="display: none">package migrator
 
 import (
         "errors"

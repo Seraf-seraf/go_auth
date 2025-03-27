@@ -19,7 +19,7 @@ func NewTestTokenService(t *testing.T) *token.Service {
 
 	refreshTokenRepo := mock.NewRefreshTokenRepository()
 	blackListTokenRepository := mock.NewBlackListTokenRepository()
-	resetPasswordToken := mock.ResetPasswordTokenRepository{}
+	resetPasswordToken := mock.NewResetPasswordTokenRepository()
 
 	privateKey, err := rsa.GenerateKey(rand.Reader, 2048)
 	require.NoError(t, err)
