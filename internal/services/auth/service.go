@@ -151,7 +151,7 @@ func (s *Service) GetJWK(context.Context, *a.GetJWKRequest) (*a.GetJWKResponse, 
 	}, nil
 }
 
-func (s *Service) GetResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+func (s *Service) GenerateResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
 	return &a.ResetPasswordResponse{
 		Message: "unimplemented handler",
 	}, nil
