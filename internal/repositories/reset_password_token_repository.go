@@ -38,7 +38,7 @@ func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*mo
 
 	if result := r.db.Where(&models.ResetPasswordToken{Token: token}).First(&resetPasswordToken); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-			return nil, nil
+			return nil, models.ErrResetPasswordTokenNotFound
 		}
 
 		return nil, result.Error

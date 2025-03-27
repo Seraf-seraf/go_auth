@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
@@ -34,19 +35,16 @@ func NewAuthService(
 	}
 }
 
-var (
-	ErrNotFound = status.Error(codes.NotFound, "ресурс не найден")
-)
-
 func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) {
 	if !validator.ValidateEmail(req.Email) {
 		return nil, validator.ErrValidationEmail
 	}
 
 	existingUser, err := s.userRepo.FindByEmail(req.Email)
-	if err != nil {
+	if err != nil && !errors.Is(err, models.ErrUserNotFound) {
 		return nil, fmt.Errorf("error during find user by email: %w", err)
 	}
+
 	if existingUser != nil {
 		return nil, models.ErrEmailAlreadyExists
 	}
@@ -63,13 +61,15 @@ func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenR
 
 	createdUser, err := s.userRepo.CreateUser(user)
 	if err != nil {
-		return nil, fmt.Errorf("error create user: %w", err)
+		return nil, models.ErrUserNotFound
 	}
 
 	return s.generateTokenResponse(createdUser)
 }
 
 func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {
+	s.log.Printf("RAW REQUEST: %+v", req)
+
 	if !validator.ValidateEmail(req.Email) {
 		return nil, validator.ErrValidationEmail
 	}
@@ -116,20 +116,12 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 
 	validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
 	if err != nil {
-		return nil, fmt.Errorf("error get valid refresh token: %w", err)
-	}
-
-	if validRefreshToken == nil {
-		s.log.Println("токен не найден")
 		return nil, models.ErrUnauthenticated
 	}
 
 	user, err := s.userRepo.FindById(validRefreshToken.UserID)
 	if err != nil {
-		return nil, fmt.Errorf("error find user by id: %w", err)
-	}
-	if user == nil {
-		return nil, ErrNotFound
+		return nil, models.ErrUnauthenticated
 	}
 
 	newAccessToken, newRefreshToken, err := s.generateTokens(user)
@@ -151,7 +143,7 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) {
 	jwk, err := s.tokenSrv.GenerateJWK()
 	if err != nil {
-		return nil, fmt.Errorf("error generate jwk: %w", err)
+		return nil, err
 	}
 
 	return &a.GetPublicKeyResponse{

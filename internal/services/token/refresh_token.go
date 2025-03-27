@@ -47,8 +47,12 @@ func (s *Service) GetValidRefreshToken(token string) (*models.RefreshToken, erro
 		return nil, err
 	}
 
-	if refreshToken == nil || refreshToken.ExpiresAt.Before(time.Now()) {
-		return nil, nil
+	if refreshToken == nil {
+		return nil, models.ErrRefreshTokenNotFound
+	}
+
+	if refreshToken.ExpiresAt.Before(time.Now()) {
+		return nil, models.ErrRefreshTokenExpired
 	}
 
 	return refreshToken, nil

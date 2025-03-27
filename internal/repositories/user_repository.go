@@ -33,7 +33,7 @@ func (r *userRepository) FindByEmail(email string) (*models.User, error) {
 
 	if result := r.db.Where(&models.User{Email: email}).First(&user); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-			return nil, nil
+			return nil, models.ErrUserNotFound
 		}
 
 		return nil, result.Error
@@ -79,8 +79,9 @@ func (r *userRepository) FindById(id uint) (*models.User, error) {
 
 	if result := r.db.Where("id = ?", id).First(&user); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-			return nil, nil
+			return nil, models.ErrUserNotFound
 		}
+
 		return nil, result.Error
 	}
 

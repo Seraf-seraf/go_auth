@@ -42,7 +42,7 @@ func (r *refreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 
 	if result := r.db.Where(&models.RefreshToken{Token: token}).First(&refreshToken); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
-			return nil, nil
+			return nil, models.ErrRefreshTokenNotFound
 		}
 
 		return nil, result.Error
