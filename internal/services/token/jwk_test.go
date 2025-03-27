@@ -20,4 +20,6 @@ func TestGenerateJWK(t *testing.T) {
 	assert.NoError(t, err, "Ошибка получения jwk")
 	assert.IsType(t, &token.JWK{}, jwk)
 	assert.NotNil(t, jwk.PublicKey)
+	assert.Equal(t, "RSA", jwk.Kty)
+	assert.Equal(t, "RS256", jwk.Alg)
 }
