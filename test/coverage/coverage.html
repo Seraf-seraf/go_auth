@@ -105,7 +105,7 @@
 				
 				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (0.0%)</option>
 				
-				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (0.0%)</option>
+				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (79.2%)</option>
 				
 				<option value="file26">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping/service.go (100.0%)</option>
 				
@@ -123,11 +123,11 @@
 				
 				<option value="file33">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/database.go (100.0%)</option>
 				
-				<option value="file34">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/helper.go (100.0%)</option>
+				<option value="file34">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/helper.go (50.0%)</option>
 				
 				<option value="file35">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/redis.go (100.0%)</option>
 				
-				<option value="file36">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/server.go (76.7%)</option>
+				<option value="file36">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature/server.go (75.0%)</option>
 				
 				<option value="file37">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit/utils.go (0.0%)</option>
 				
@@ -166,9 +166,12 @@ import (
 
 func main() <span class="cov0" title="0">{
         cfg := config.MustLoad()
-        log := logger.GetLogger(cfg)
+        log, err := logger.GetLogger(cfg)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatalf("ошибка инициализации логгера %v", err)
+        }</span>
 
-        db, err := database.NewDBClient(cfg)
+        <span class="cov0" title="0">db, err := database.NewDBClient(cfg)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("ошибка при подключении к базе данных %v", err)
         }</span>
@@ -219,7 +222,7 @@ func main() <span class="cov0" title="0">{
 func gracefulShutdown(log logrus.FieldLogger, server *grpc.Server) <span class="cov0" title="0">{
         log.Println("Завершение работы...")
 
-        ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+        ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
         defer cancel()
 
         stopped := make(chan struct{})
@@ -601,39 +604,42 @@ import (
 )
 
 var (
-        instance *logrus.Logger
+        instance logrus.FieldLogger
         once     sync.Once
+        initErr  error
 )
 
-func GetLogger(cfg *config.Config) *logrus.Logger <span class="cov0" title="0">{
+func GetLogger(cfg *config.Config) (logrus.FieldLogger, error) <span class="cov0" title="0">{
         once.Do(func() </span><span class="cov0" title="0">{
-                instance = newLogger(cfg.App.LogLevel)
+                instance, initErr = newLogger(cfg.App.LogLevel)
         }</span>)
 
-        <span class="cov0" title="0">return instance</span>
+        <span class="cov0" title="0">if initErr != nil </span><span class="cov0" title="0">{
+                return nil, initErr
+        }</span>
+
+        <span class="cov0" title="0">return instance, nil</span>
 }
 
-func newLogger(logLevel string) *logrus.Logger <span class="cov0" title="0">{
-        logger := logrus.New()
+func newLogger(logLevel string) (logrus.FieldLogger, error) <span class="cov0" title="0">{
+        log := logrus.New()
 
         level, err := logrus.ParseLevel(strings.ToLower(logLevel))
         if err != nil </span><span class="cov0" title="0">{
                 level = logrus.InfoLevel
         }</span>
-        <span class="cov0" title="0">logger.SetLevel(level)
+        <span class="cov0" title="0">log.SetLevel(level)
 
         logFile, err := os.OpenFile("./internal/storage/logs/app.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
         if err != nil </span><span class="cov0" title="0">{
-                logger.Fatal(err)
-                return nil
+                return nil, err
         }</span>
 
         <span class="cov0" title="0">multiWriter := io.MultiWriter(os.Stdout, logFile)
-        logger.SetOutput(multiWriter)
+        log.SetOutput(multiWriter)
+        log.SetFormatter(&amp;CustomFormatter{})
 
-        logger.SetFormatter(&amp;CustomFormatter{})
-
-        return logger</span>
+        return log, nil</span>
 }
 
 type CustomFormatter struct{}
@@ -831,9 +837,10 @@ import (
 )
 
 var closedMethods = map[string]bool{
-        auth.Auth_Logout_FullMethodName:             true,
-        auth.Auth_RefreshAccessToken_FullMethodName: true,
-        auth.Auth_ResetPassword_FullMethodName:      true,
+        auth.Auth_Logout_FullMethodName:                     true,
+        auth.Auth_RefreshAccessToken_FullMethodName:         true,
+        auth.Auth_ResetPassword_FullMethodName:              true,
+        auth.Auth_GenerateResetPasswordToken_FullMethodName: true,
 }
 
 func NewInterceptor(
@@ -1075,7 +1082,7 @@ import (
 func NewServer(
         cfg *config.Config,
         db *database.Client,
-        log *logrus.Logger,
+        log logrus.FieldLogger,
         redisClient *redis.Client,
 ) (*grpc.Server, error) <span class="cov0" title="0">{
         repositoryManager, err := repository_manager.NewRepositoryManager(db, redisClient)
@@ -1128,11 +1135,11 @@ func NewServer(
 func registerServices(
         grpcServer *grpc.Server,
         log logrus.FieldLogger,
-        tokenSrv *token.Service,
+        tokenService *token.Service,
         repositoryManager *repository_manager.RepositoryManager,
 ) <span class="cov0" title="0">{
-        a.RegisterAuthServer(grpcServer, auth.NewAuthService(tokenSrv, repositoryManager.UserRepo, log))
-        p.RegisterPingServer(grpcServer, &amp;ping.HealthCheck{})
+        a.RegisterAuthServer(grpcServer, auth.NewService(tokenService, repositoryManager.UserRepo, log))
+        p.RegisterPingServer(grpcServer, &amp;ping.Service{})
 }</span>
 </pre>
 		
@@ -1712,11 +1719,11 @@ type Service struct {
         log      logrus.FieldLogger
 }
 
-func NewAuthService(
+func NewService(
         tokenSrv *token.Service,
         userRepo repositories.UserRepository,
         log logrus.FieldLogger,
-) a.AuthServer <span class="cov0" title="0">{
+) a.AuthServer <span class="cov8" title="1">{
         return &amp;Service{
                 userRepo: userRepo,
                 tokenSrv: tokenSrv,
@@ -1724,26 +1731,26 @@ func NewAuthService(
         }
 }</span>
 
-func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) <span class="cov0" title="0">{
-        if !validator.ValidateEmail(req.Email) </span><span class="cov0" title="0">{
+func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) <span class="cov8" title="1">{
+        if !validator.ValidateEmail(req.Email) </span><span class="cov8" title="1">{
                 return nil, validator.ErrValidationEmail
         }</span>
 
-        <span class="cov0" title="0">existingUser, err := s.userRepo.FindByEmail(req.Email)
+        <span class="cov8" title="1">existingUser, err := s.userRepo.FindByEmail(req.Email)
         if err != nil &amp;&amp; !errors.Is(err, models.ErrUserNotFound) </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("error during find user by email: %w", err)
         }</span>
 
-        <span class="cov0" title="0">if existingUser != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if existingUser != nil </span><span class="cov8" title="1">{
                 return nil, models.ErrEmailAlreadyExists
         }</span>
 
-        <span class="cov0" title="0">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+        <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("error hashing password: %w", err)
         }</span>
 
-        <span class="cov0" title="0">user := &amp;models.User{
+        <span class="cov8" title="1">user := &amp;models.User{
                 Email:    req.Email,
                 Password: string(hashedPassword),
         }
@@ -1753,89 +1760,84 @@ func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenR
                 return nil, models.ErrUserNotFound
         }</span>
 
-        <span class="cov0" title="0">return s.generateTokenResponse(createdUser)</span>
+        <span class="cov8" title="1">return s.generateTokenResponse(createdUser)</span>
 }
 
-func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) <span class="cov0" title="0">{
-        s.log.Printf("RAW REQUEST: %+v", req)
-
-        if !validator.ValidateEmail(req.Email) </span><span class="cov0" title="0">{
+func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) <span class="cov8" title="1">{
+        if !validator.ValidateEmail(req.Email) </span><span class="cov8" title="1">{
                 return nil, validator.ErrValidationEmail
         }</span>
 
-        <span class="cov0" title="0">user, err := s.userRepo.FindByEmail(req.Email)
+        <span class="cov8" title="1">user, err := s.userRepo.FindByEmail(req.Email)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("error during find user by email: %w", err)
-        }</span>
-        <span class="cov0" title="0">if user == nil </span><span class="cov0" title="0">{
                 return nil, models.ErrInvalidCredentials
         }</span>
 
-        <span class="cov0" title="0">if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrInvalidCredentials
         }</span>
 
-        <span class="cov0" title="0">return s.generateTokenResponse(user)</span>
+        <span class="cov8" title="1">return s.generateTokenResponse(user)</span>
 }
 
-func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResponse, error) <span class="cov0" title="0">{
+func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResponse, error) <span class="cov8" title="1">{
         stringRefreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrUnauthenticated
         }</span>
 
-        <span class="cov0" title="0">refreshToken, err := s.tokenSrv.GetValidRefreshToken(stringRefreshToken)
+        <span class="cov8" title="1">refreshToken, err := s.tokenSrv.GetValidRefreshToken(stringRefreshToken)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrUnauthenticated
         }</span>
 
-        <span class="cov0" title="0">err = s.tokenSrv.DeleteRefreshToken(refreshToken)
+        <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(refreshToken)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, status.Errorf(codes.Internal, "error deleting refresh token: %v", err)
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.LogoutResponse{Message: "Выход выполнен"}, nil</span>
+        <span class="cov8" title="1">return &amp;a.LogoutResponse{Message: "Выход выполнен"}, nil</span>
 }
 
-func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) <span class="cov0" title="0">{
+func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) <span class="cov8" title="1">{
         refreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrUnauthenticated
         }</span>
 
-        <span class="cov0" title="0">validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
+        <span class="cov8" title="1">validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, models.ErrUnauthenticated
+        }</span>
+
+        <span class="cov8" title="1">user, err := s.userRepo.FindById(validRefreshToken.UserID)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrUnauthenticated
         }</span>
 
-        <span class="cov0" title="0">user, err := s.userRepo.FindById(validRefreshToken.UserID)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, models.ErrUnauthenticated
-        }</span>
-
-        <span class="cov0" title="0">newAccessToken, newRefreshToken, err := s.generateTokens(user)
+        <span class="cov8" title="1">newAccessToken, newRefreshToken, err := s.generateTokens(user)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">err = s.tokenSrv.DeleteRefreshToken(validRefreshToken)
+        <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(validRefreshToken)
         if err != nil </span><span class="cov0" title="0">{
                 s.log.WithError(err).Error("Ошибка при удалении старого refresh токена")
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.TokenResponse{
+        <span class="cov8" title="1">return &amp;a.TokenResponse{
                 AccessToken:  newAccessToken.Token,
                 RefreshToken: newRefreshToken.Token,
         }, nil</span>
 }
 
-func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) <span class="cov0" title="0">{
+func (s *Service) GetJWK(context.Context, *a.GetJWKRequest) (*a.GetJWKResponse, error) <span class="cov8" title="1">{
         jwk, err := s.tokenSrv.GenerateJWK()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.GetPublicKeyResponse{
+        <span class="cov8" title="1">return &amp;a.GetJWKResponse{
                 Kty:       jwk.Kty,
                 N:         jwk.N,
                 E:         jwk.E,
@@ -1845,32 +1847,32 @@ func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.
         }, nil</span>
 }
 
-func (s *Service) GetResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) <span class="cov0" title="0">{
+func (s *Service) GenerateResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) <span class="cov8" title="1">{
         return &amp;a.ResetPasswordResponse{
                 Message: "unimplemented handler",
         }, nil
 }</span>
 
-func (s *Service) ResetPassword(_ context.Context, _ *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) <span class="cov0" title="0">{
+func (s *Service) ResetPassword(_ context.Context, _ *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) <span class="cov8" title="1">{
         return &amp;a.ResetPasswordResponse{
                 Message: "unimplemented handler",
         }, nil
 }</span>
 
 // Helper functions
-func (s *Service) generateTokenResponse(user *models.User) (*a.TokenResponse, error) <span class="cov0" title="0">{
+func (s *Service) generateTokenResponse(user *models.User) (*a.TokenResponse, error) <span class="cov8" title="1">{
         accessToken, refreshToken, err := s.generateTokens(user)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.TokenResponse{
+        <span class="cov8" title="1">return &amp;a.TokenResponse{
                 AccessToken:  accessToken.Token,
                 RefreshToken: refreshToken.Token,
         }, nil</span>
 }
 
-func (s *Service) generateTokens(user *models.User) (*token.AccessToken, *models.RefreshToken, error) <span class="cov0" title="0">{
+func (s *Service) generateTokens(user *models.User) (*token.AccessToken, *models.RefreshToken, error) <span class="cov8" title="1">{
         var wg sync.WaitGroup
         var refreshToken *models.RefreshToken
         var accessToken *token.AccessToken
@@ -1878,26 +1880,26 @@ func (s *Service) generateTokens(user *models.User) (*token.AccessToken, *models
 
         wg.Add(2)
 
-        go func() </span><span class="cov0" title="0">{
+        go func() </span><span class="cov8" title="1">{
                 defer wg.Done()
                 refreshToken, refreshErr = s.tokenSrv.CreateRefreshToken(user)
         }</span>()
 
-        <span class="cov0" title="0">go func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">go func() </span><span class="cov8" title="1">{
                 defer wg.Done()
                 accessToken, accessErr = s.tokenSrv.CreateAccessToken(user)
         }</span>()
 
-        <span class="cov0" title="0">wg.Wait()
+        <span class="cov8" title="1">wg.Wait()
 
         if refreshErr != nil </span><span class="cov0" title="0">{
                 return nil, nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
         }</span>
-        <span class="cov0" title="0">if accessErr != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if accessErr != nil </span><span class="cov0" title="0">{
                 return nil, nil, fmt.Errorf("error create access_token: %w", accessErr)
         }</span>
 
-        <span class="cov0" title="0">return accessToken, refreshToken, nil</span>
+        <span class="cov8" title="1">return accessToken, refreshToken, nil</span>
 }
 </pre>
 		
@@ -1908,11 +1910,11 @@ import (
         p "gitlab.event-horizon.systems/serafim/gen-go/ping"
 )
 
-type HealthCheck struct {
+type Service struct {
         p.PingServer
 }
 
-func (s *HealthCheck) Ping(context.Context, *p.PingRequest) (*p.PingResponse, error) <span class="cov8" title="1">{
+func (s *Service) Ping(context.Context, *p.PingRequest) (*p.PingResponse, error) <span class="cov8" title="1">{
         return &amp;p.PingResponse{Message: "pong"}, nil
 }</span>
 </pre>
@@ -2277,7 +2279,11 @@ func (c *TestPostgresContainer) Close(t *testing.T) <span class="cov8" title="1"
 
 import (
         "context"
+        "github.com/stretchr/testify/require"
         "github.com/testcontainers/testcontainers-go"
+        "google.golang.org/grpc"
+        "google.golang.org/grpc/credentials/insecure"
+        "testing"
         "time"
 )
 
@@ -2289,6 +2295,17 @@ func TerminateContainerWithTimeoutCtx(
         defer cancel()
 
         return closure(ctx)
+}</span>
+
+func NewTestClientConn(t *testing.T) *grpc.ClientConn <span class="cov0" title="0">{
+        clientConn, err := grpc.NewClient(
+                "bufnet",
+                grpc.WithContextDialer(BufDialer),
+                grpc.WithTransportCredentials(insecure.NewCredentials()),
+        )
+        require.NoError(t, err)
+
+        return clientConn
 }</span>
 </pre>
 		
@@ -2348,12 +2365,15 @@ import (
         "context"
         "crypto/rand"
         "crypto/rsa"
+        "github.com/sirupsen/logrus"
         "github.com/stretchr/testify/require"
+        "gitlab.event-horizon.systems/serafim/gen-go/auth"
         "gitlab.event-horizon.systems/serafim/gen-go/ping"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
         auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
+        auth3 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
         ping2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
         "google.golang.org/grpc"
@@ -2378,6 +2398,9 @@ type TestServer struct {
         server                *grpc.Server
         testPostgresContainer *TestPostgresContainer
         testRedisContainer    *TestRedisContainer
+        repositoryManager     *repository_manager.RepositoryManager
+        tokenService          *token.Service
+        log                   logrus.FieldLogger
 }
 
 func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
@@ -2390,7 +2413,7 @@ func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
                         ReqPerMinute: 50,
                 },
                 Auth: &amp;config.AuthConfig{
-                        MaxAttempts:     5,
+                        MaxAttempts:     50, //limit for feature tests
                         LockoutDuration: 5 * time.Minute,
                 },
         }
@@ -2433,10 +2456,15 @@ func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
         )
         require.IsType(t, &amp;grpc.Server{}, grpcServer)
 
+        log := logrus.New()
+
         return &amp;TestServer{
                 server:                grpcServer,
                 testPostgresContainer: testPostgresContainer,
                 testRedisContainer:    testRedisContainer,
+                tokenService:          tokenService,
+                repositoryManager:     repositoryManager,
+                log:                   log,
         }
 }</span>
 
@@ -2449,7 +2477,9 @@ func (s *TestServer) Close(t *testing.T) <span class="cov8" title="1">{
 func (s *TestServer) Serve(t *testing.T) <span class="cov0" title="0">{
         server := s.server
         resolver.SetDefaultScheme("passthrough")
-        ping.RegisterPingServer(server, &amp;ping2.HealthCheck{})
+
+        ping.RegisterPingServer(server, &amp;ping2.Service{})
+        auth.RegisterAuthServer(server, auth3.NewService(s.tokenService, s.repositoryManager.UserRepo, s.log))
 
         go func() </span><span class="cov0" title="0">{
                 err := server.Serve(lis)
@@ -2468,7 +2498,13 @@ import (
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 )
 
-func NewTestTokenService(mockCfg *config.Config) *token.Service <span class="cov0" title="0">{
+func NewTestTokenService() *token.Service <span class="cov0" title="0">{
+        mockCfg := &amp;config.Config{
+                App: &amp;config.AppConfig{
+                        Host: "localhost.test",
+                },
+        }
+
         refreshTokenRepo := mock.NewRefreshTokenRepository()
         blackListTokenRepository := mock.NewBlackListTokenRepository()
         resetPasswordToken := mock.ResetPasswordTokenRepository{}

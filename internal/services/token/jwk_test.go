@@ -2,18 +2,13 @@ package token_test
 
 import (
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit"
 	"testing"
 )
 
 func TestGenerateJWK(t *testing.T) {
-	s := unit.NewTestTokenService(&config.Config{
-		App: &config.AppConfig{
-			Host: "localhost.test",
-		},
-	})
+	s := unit.NewTestTokenService()
 
 	jwk, err := s.GenerateJWK()
 

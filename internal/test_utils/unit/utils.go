@@ -8,7 +8,13 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 )
 
-func NewTestTokenService(mockCfg *config.Config) *token.Service {
+func NewTestTokenService() *token.Service {
+	mockCfg := &config.Config{
+		App: &config.AppConfig{
+			Host: "localhost.test",
+		},
+	}
+
 	refreshTokenRepo := mock.NewRefreshTokenRepository()
 	blackListTokenRepository := mock.NewBlackListTokenRepository()
 	resetPasswordToken := mock.ResetPasswordTokenRepository{}

@@ -6,14 +6,13 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit"
 	"testing"
 )
 
 func TestNewTokenService(t *testing.T) {
-	s := unit.NewTestTokenService(nil)
+	s := unit.NewTestTokenService()
 
 	assert.IsType(t, &token.Service{}, s, "Токен сервис не был создан")
 }
@@ -28,7 +27,7 @@ func TestExtractTokenFromContext(t *testing.T) {
 		{"Ошибка извлечения токена", "token", true},
 	}
 
-	s := unit.NewTestTokenService(nil)
+	s := unit.NewTestTokenService()
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -51,11 +50,7 @@ func TestExtractTokenFromContext(t *testing.T) {
 }
 
 func TestParseToken(t *testing.T) {
-	s := unit.NewTestTokenService(&config.Config{
-		App: &config.AppConfig{
-			Host: "localhost.test",
-		},
-	})
+	s := unit.NewTestTokenService()
 	someUser := &models.User{}
 	signedToken, _ := s.CreateAccessToken(someUser)
 

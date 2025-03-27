@@ -3,17 +3,12 @@ package token_test
 import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit"
 	"testing"
 )
 
 func TestAddTokenToBlacklist(t *testing.T) {
-	s := unit.NewTestTokenService(&config.Config{
-		App: &config.AppConfig{
-			Host: "localhost.test",
-		},
-	})
+	s := unit.NewTestTokenService()
 	someUser := &models.User{}
 	token, _ := s.CreateRefreshToken(someUser)
 
