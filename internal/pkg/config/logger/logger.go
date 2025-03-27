@@ -11,39 +11,42 @@ import (
 )
 
 var (
-	instance *logrus.Logger
+	instance logrus.FieldLogger
 	once     sync.Once
+	initErr  error
 )
 
-func GetLogger(cfg *config.Config) *logrus.Logger {
+func GetLogger(cfg *config.Config) (logrus.FieldLogger, error) {
 	once.Do(func() {
-		instance = newLogger(cfg.App.LogLevel)
+		instance, initErr = newLogger(cfg.App.LogLevel)
 	})
 
-	return instance
+	if initErr != nil {
+		return nil, initErr
+	}
+
+	return instance, nil
 }
 
-func newLogger(logLevel string) *logrus.Logger {
-	logger := logrus.New()
+func newLogger(logLevel string) (logrus.FieldLogger, error) {
+	log := logrus.New()
 
 	level, err := logrus.ParseLevel(strings.ToLower(logLevel))
 	if err != nil {
 		level = logrus.InfoLevel
 	}
-	logger.SetLevel(level)
+	log.SetLevel(level)
 
 	logFile, err := os.OpenFile("./internal/storage/logs/app.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
-		logger.Fatal(err)
-		return nil
+		return nil, err
 	}
 
 	multiWriter := io.MultiWriter(os.Stdout, logFile)
-	logger.SetOutput(multiWriter)
+	log.SetOutput(multiWriter)
+	log.SetFormatter(&CustomFormatter{})
 
-	logger.SetFormatter(&CustomFormatter{})
-
-	return logger
+	return log, nil
 }
 
 type CustomFormatter struct{}

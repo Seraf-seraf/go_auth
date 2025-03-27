@@ -21,7 +21,7 @@ import (
 func NewServer(
 	cfg *config.Config,
 	db *database.Client,
-	log *logrus.Logger,
+	log logrus.FieldLogger,
 	redisClient *redis.Client,
 ) (*grpc.Server, error) {
 	repositoryManager, err := repository_manager.NewRepositoryManager(db, redisClient)

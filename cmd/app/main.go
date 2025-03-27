@@ -19,7 +19,10 @@ import (
 
 func main() {
 	cfg := config.MustLoad()
-	log := logger.GetLogger(cfg)
+	log, err := logger.GetLogger(cfg)
+	if err != nil {
+		log.Fatalf("ошибка инициализации логгера %v", err)
+	}
 
 	db, err := database.NewDBClient(cfg)
 	if err != nil {
@@ -72,7 +75,7 @@ func main() {
 func gracefulShutdown(log logrus.FieldLogger, server *grpc.Server) {
 	log.Println("Завершение работы...")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
 	stopped := make(chan struct{})
