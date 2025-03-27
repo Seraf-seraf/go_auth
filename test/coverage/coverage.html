@@ -107,7 +107,7 @@
 				
 				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (0.0%)</option>
 				
-				<option value="file26">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping/service.go (0.0%)</option>
+				<option value="file26">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping/service.go (100.0%)</option>
 				
 				<option value="file27">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token/access_token.go (80.0%)</option>
 				
@@ -567,7 +567,7 @@ func NewDBClient(cfg *config.Config) (*Client, error) <span class="cov0" title="
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">if err = sqlDB.Close(); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if err = sqlDB.Ping(); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
@@ -1326,7 +1326,7 @@ func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
                 return t, nil
         }</span>
 
-        <span class="cov0" title="0">return nil, nil</span>
+        <span class="cov0" title="0">return nil, models.ErrRefreshTokenNotFound</span>
 }
 
 func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error <span class="cov0" title="0">{
@@ -1429,7 +1429,7 @@ func (r *refreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 
         if result := r.db.Where(&amp;models.RefreshToken{Token: token}).First(&amp;refreshToken); result.Error != nil </span><span class="cov0" title="0">{
                 if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
-                        return nil, nil
+                        return nil, models.ErrRefreshTokenNotFound
                 }</span>
 
                 <span class="cov0" title="0">return nil, result.Error</span>
@@ -1568,7 +1568,7 @@ func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*mo
 
         if result := r.db.Where(&amp;models.ResetPasswordToken{Token: token}).First(&amp;resetPasswordToken); result.Error != nil </span><span class="cov0" title="0">{
                 if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
-                        return nil, nil
+                        return nil, models.ErrResetPasswordTokenNotFound
                 }</span>
 
                 <span class="cov0" title="0">return nil, result.Error</span>
@@ -1631,7 +1631,7 @@ func (r *userRepository) FindByEmail(email string) (*models.User, error) <span c
 
         if result := r.db.Where(&amp;models.User{Email: email}).First(&amp;user); result.Error != nil </span><span class="cov0" title="0">{
                 if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
-                        return nil, nil
+                        return nil, models.ErrUserNotFound
                 }</span>
 
                 <span class="cov0" title="0">return nil, result.Error</span>
@@ -1677,8 +1677,9 @@ func (r *userRepository) FindById(id uint) (*models.User, error) <span class="co
 
         if result := r.db.Where("id = ?", id).First(&amp;user); result.Error != nil </span><span class="cov0" title="0">{
                 if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
-                        return nil, nil
+                        return nil, models.ErrUserNotFound
                 }</span>
+
                 <span class="cov0" title="0">return nil, result.Error</span>
         }
 
@@ -1690,6 +1691,7 @@ func (r *userRepository) FindById(id uint) (*models.User, error) <span class="co
 
 import (
         "context"
+        "errors"
         "fmt"
         "github.com/sirupsen/logrus"
         a "gitlab.event-horizon.systems/serafim/gen-go/auth"
@@ -1722,19 +1724,16 @@ func NewAuthService(
         }
 }</span>
 
-var (
-        ErrNotFound = status.Error(codes.NotFound, "ресурс не найден")
-)
-
 func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) <span class="cov0" title="0">{
         if !validator.ValidateEmail(req.Email) </span><span class="cov0" title="0">{
                 return nil, validator.ErrValidationEmail
         }</span>
 
         <span class="cov0" title="0">existingUser, err := s.userRepo.FindByEmail(req.Email)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil &amp;&amp; !errors.Is(err, models.ErrUserNotFound) </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("error during find user by email: %w", err)
         }</span>
+
         <span class="cov0" title="0">if existingUser != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrEmailAlreadyExists
         }</span>
@@ -1751,13 +1750,15 @@ func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenR
 
         createdUser, err := s.userRepo.CreateUser(user)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("error create user: %w", err)
+                return nil, models.ErrUserNotFound
         }</span>
 
         <span class="cov0" title="0">return s.generateTokenResponse(createdUser)</span>
 }
 
 func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) <span class="cov0" title="0">{
+        s.log.Printf("RAW REQUEST: %+v", req)
+
         if !validator.ValidateEmail(req.Email) </span><span class="cov0" title="0">{
                 return nil, validator.ErrValidationEmail
         }</span>
@@ -1804,20 +1805,12 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 
         <span class="cov0" title="0">validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("error get valid refresh token: %w", err)
-        }</span>
-
-        <span class="cov0" title="0">if validRefreshToken == nil </span><span class="cov0" title="0">{
-                s.log.Println("токен не найден")
                 return nil, models.ErrUnauthenticated
         }</span>
 
         <span class="cov0" title="0">user, err := s.userRepo.FindById(validRefreshToken.UserID)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("error find user by id: %w", err)
-        }</span>
-        <span class="cov0" title="0">if user == nil </span><span class="cov0" title="0">{
-                return nil, ErrNotFound
+                return nil, models.ErrUnauthenticated
         }</span>
 
         <span class="cov0" title="0">newAccessToken, newRefreshToken, err := s.generateTokens(user)
@@ -1839,7 +1832,7 @@ func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessToke
 func (s *Service) GetPublicKey(_ context.Context, _ *a.GetPublicKeyRequest) (*a.GetPublicKeyResponse, error) <span class="cov0" title="0">{
         jwk, err := s.tokenSrv.GenerateJWK()
         if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("error generate jwk: %w", err)
+                return nil, err
         }</span>
 
         <span class="cov0" title="0">return &amp;a.GetPublicKeyResponse{
@@ -1919,7 +1912,7 @@ type HealthCheck struct {
         p.PingServer
 }
 
-func (s *HealthCheck) Ping(context.Context, *p.PingRequest) (*p.PingResponse, error) <span class="cov0" title="0">{
+func (s *HealthCheck) Ping(context.Context, *p.PingRequest) (*p.PingResponse, error) <span class="cov8" title="1">{
         return &amp;p.PingResponse{Message: "pong"}, nil
 }</span>
 </pre>
@@ -2069,12 +2062,12 @@ func (s *Service) DeleteRefreshToken(token *models.RefreshToken) error <span cla
 
 func (s *Service) GetValidRefreshToken(token string) (*models.RefreshToken, error) <span class="cov8" title="1">{
         refreshToken, err := s.refreshTokenRepo.FindRefreshToken(token)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">if refreshToken == nil || refreshToken.ExpiresAt.Before(time.Now()) </span><span class="cov8" title="1">{
-                return nil, nil
+        <span class="cov8" title="1">if refreshToken.ExpiresAt.Before(time.Now()) </span><span class="cov0" title="0">{
+                return nil, models.ErrRefreshTokenExpired
         }</span>
 
         <span class="cov8" title="1">return refreshToken, nil</span>
@@ -2471,34 +2464,9 @@ import (
         "crypto/rand"
         "crypto/rsa"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-        redis2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
-        auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
-        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/mock"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
-        "google.golang.org/grpc"
 )
-
-func NewTestServer(mockCfg *config.Config, tokenService *token.Service, redisClient *redis2.Client) *grpc.Server <span class="cov0" title="0">{
-        throttleInterceptor, err := throttle.NewInterceptor(mockCfg, redisClient)
-        if err != nil </span><span class="cov0" title="0">{
-                panic(err)</span>
-        }
-
-        <span class="cov0" title="0">authInterceptor, err := auth2.NewInterceptor(mockCfg, redisClient, tokenService)
-        if err != nil </span><span class="cov0" title="0">{
-                panic(err)</span>
-        }
-
-        <span class="cov0" title="0">grpcServer := grpc.NewServer(
-                grpc.ChainUnaryInterceptor(
-                        throttleInterceptor,
-                        authInterceptor,
-                ),
-        )
-
-        return grpcServer</span>
-}
 
 func NewTestTokenService(mockCfg *config.Config) *token.Service <span class="cov0" title="0">{
         refreshTokenRepo := mock.NewRefreshTokenRepository()
