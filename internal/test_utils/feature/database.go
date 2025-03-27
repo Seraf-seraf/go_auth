@@ -13,6 +13,8 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	postgres2 "gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -47,7 +49,7 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer {
 	require.NoError(t, err)
 
 	m, err := migrate.New(
-		"file://../../database/migrations",
+		getMigrationsPath(),
 		dsn,
 	)
 	require.NoError(t, err)
@@ -66,4 +68,10 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer {
 func (c *TestPostgresContainer) Close(t *testing.T) {
 	require.NoError(t, c.Client.Close())
 	require.NoError(t, TerminateContainerWithTimeoutCtx(time.Minute, c.instance.Terminate))
+}
+
+func getMigrationsPath() string {
+	_, b, _, _ := runtime.Caller(0)
+	basePath := filepath.Dir(b)
+	return "file://" + filepath.Join(basePath, "../../../internal/database/migrations")
 }
