@@ -16,10 +16,7 @@ func TestPing(t *testing.T) {
 
 	conn := feature.NewTestClientConn(t)
 	defer func(conn *grpc.ClientConn) {
-		err := conn.Close()
-		if err != nil {
-			assert.NoError(t, err)
-		}
+		assert.NoError(t, conn.Close())
 	}(conn)
 
 	client := ping.NewPingClient(conn)

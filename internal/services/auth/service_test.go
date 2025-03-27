@@ -33,8 +33,7 @@ func (s *AuthServiceTestSuite) SetupSuite() {
 }
 
 func (s *AuthServiceTestSuite) TearDownSuite() {
-	err := s.clientConn.Close()
-	assert.NoError(s.T(), err)
+	assert.NoError(s.T(), s.clientConn.Close())
 
 	s.testServer.Close(s.T())
 }
