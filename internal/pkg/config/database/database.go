@@ -36,7 +36,7 @@ func NewDBClient(cfg *config.Config) (*Client, error) {
 		return nil, err
 	}
 
-	if err = sqlDB.Close(); err != nil {
+	if err = sqlDB.Ping(); err != nil {
 		return nil, err
 	}
 
