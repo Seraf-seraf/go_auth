@@ -6,7 +6,6 @@ import (
 	"gitlab.event-horizon.systems/serafim/gen-go/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"testing"
 )
 
@@ -15,16 +14,13 @@ func TestPing(t *testing.T) {
 	testServer.Serve(t)
 	defer testServer.Close(t)
 
-	conn, err := grpc.NewClient(
-		"bufnet",
-		grpc.WithContextDialer(feature.BufDialer),
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	conn := feature.NewTestClientConn(t)
 	defer func(conn *grpc.ClientConn) {
-		err = conn.Close()
-		assert.NoError(t, err)
+		err := conn.Close()
+		if err != nil {
+			assert.NoError(t, err)
+		}
 	}(conn)
-	assert.NoError(t, err)
 
 	client := ping.NewPingClient(conn)
 
