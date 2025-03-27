@@ -205,6 +205,8 @@ gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250314233814-098a4c0dd955 h
 gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250314233814-098a4c0dd955/go.mod h1:zwSxghY+fauwVgeFRB9/7XCpmrIJq9rWll9dY+ccdB4=
 gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250327192245-067ddb424119 h1:3yVclcfDWCBIg1odtVFP+aA37cC5pwruaQmw9E+7/4E=
 gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250327192245-067ddb424119/go.mod h1:zwSxghY+fauwVgeFRB9/7XCpmrIJq9rWll9dY+ccdB4=
+gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250327195306-500b6d509a16 h1:2XQc9L7t5+JrsYUpts6rOm3UHzFVAwzR78n8SyXTGkc=
+gitlab.event-horizon.systems/serafim/gen-go v0.0.0-20250327195306-500b6d509a16/go.mod h1:zwSxghY+fauwVgeFRB9/7XCpmrIJq9rWll9dY+ccdB4=
 go.opentelemetry.io/auto/sdk v1.1.0 h1:cH53jehLUN6UFLY71z+NDOiNJqDdPRaXzTel0sJySYA=
 go.opentelemetry.io/auto/sdk v1.1.0/go.mod h1:3wSPjt5PWp2RhlCcmmOial7AvC4DQqZb7a7wCow3W8A=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.60.0 h1:sbiXRNDSWJOTobXh5HyQKjq6wUC5tNybqjIqDpAY4CU=
@@ -240,6 +242,8 @@ golang.org/x/net v0.0.0-20200226121028-0de0cce0169b/go.mod h1:z5CRVTTTmAJ677TzLL
 golang.org/x/net v0.0.0-20201021035429-f5854403a974/go.mod h1:sp8m0HH+o8qH0wwXwYZr8TS3Oi6o0r6Gce1SSxlDquU=
 golang.org/x/net v0.37.0 h1:1zLorHbz+LYj7MQlSf1+2tPIIgibq2eL5xkrGk6f+2c=
 golang.org/x/net v0.37.0/go.mod h1:ivrbrMbzFq5J41QOQh0siUuly180yBYtLp+CKbEaFx8=
+golang.org/x/net v0.38.0 h1:vRMAPTMaeGqVhG5QyLJHqNDwecKTomGeqbnfZyKlBI8=
+golang.org/x/net v0.38.0/go.mod h1:ivrbrMbzFq5J41QOQh0siUuly180yBYtLp+CKbEaFx8=
 golang.org/x/sync v0.0.0-20190423024810-112230192c58/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
 golang.org/x/sync v0.0.0-20190911185100-cd5d95a43a6e/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
 golang.org/x/sync v0.0.0-20201020160332-67f06af15bc9/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
