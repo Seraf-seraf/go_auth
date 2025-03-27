@@ -74,9 +74,6 @@ func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenRespons
 
 	user, err := s.userRepo.FindByEmail(req.Email)
 	if err != nil {
-		return nil, fmt.Errorf("error during find user by email: %w", err)
-	}
-	if user == nil {
 		return nil, models.ErrInvalidCredentials
 	}
 
