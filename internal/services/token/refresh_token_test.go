@@ -51,6 +51,6 @@ func TestGetValidRefreshToken_whenTokenNotFound(t *testing.T) {
 	_ = s.DeleteRefreshToken(token)
 
 	token, err := s.GetValidRefreshToken(token.Token)
-	assert.Nil(t, err, "Токен не был удален")
+	assert.ErrorIs(t, models.ErrRefreshTokenNotFound, err)
 	assert.Nil(t, token, "Токен не был удален")
 }

@@ -40,7 +40,7 @@ func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 		return t, nil
 	}
 
-	return nil, nil
+	return nil, models.ErrRefreshTokenNotFound
 }
 
 func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
