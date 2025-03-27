@@ -14,6 +14,7 @@ import (
 	postgres2 "gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"testing"
+	"time"
 )
 
 type TestPostgresContainer struct {
@@ -63,9 +64,6 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer {
 }
 
 func (c *TestPostgresContainer) Close(t *testing.T) {
-	err := c.Client.Close()
-	require.NoError(t, err)
-
-	err = testcontainers.TerminateContainer(c.instance)
-	require.NoError(t, err)
+	require.NoError(t, c.Client.Close())
+	require.NoError(t, TerminateContainerWithTimeoutCtx(time.Minute, c.instance.Terminate))
 }

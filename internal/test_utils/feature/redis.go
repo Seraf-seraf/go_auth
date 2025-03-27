@@ -4,11 +4,11 @@ import (
 	"context"
 	redis3 "github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
-	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/redis"
 	redis2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	"net/url"
 	"testing"
+	"time"
 )
 
 type TestRedisContainer struct {
@@ -43,9 +43,6 @@ func NewTestRedisContainer(t *testing.T) *TestRedisContainer {
 }
 
 func (c *TestRedisContainer) Close(t *testing.T) {
-	err := c.Client.Close()
-	require.NoError(t, err)
-
-	err = testcontainers.TerminateContainer(c.instance)
-	require.NoError(t, err)
+	require.NoError(t, c.Client.Close())
+	require.NoError(t, TerminateContainerWithTimeoutCtx(time.Minute, c.instance.Terminate))
 }
