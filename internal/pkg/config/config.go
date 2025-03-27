@@ -22,7 +22,7 @@ type Config struct {
 	Keys    *KeysConfig
 	Redis   *RedisConfig
 	Request *RequestConfig
-	Auth    *AuthLimitConfig
+	Auth    *AuthConfig
 }
 
 type AppConfig struct {
@@ -63,7 +63,7 @@ type RequestConfig struct {
 	ReqPerMinute int
 }
 
-type AuthLimitConfig struct {
+type AuthConfig struct {
 	MaxAttempts     int
 	LockoutDuration time.Duration
 }
@@ -110,7 +110,7 @@ func MustLoad() *Config {
 			Request: &RequestConfig{
 				ReqPerMinute: getEnvInt("REQUEST_PER_MIN", 50),
 			},
-			Auth: &AuthLimitConfig{
+			Auth: &AuthConfig{
 				MaxAttempts:     getEnvInt("AUTH_MAX_ATTEMPTS", 5),
 				LockoutDuration: time.Duration(getEnvInt("AUTH_LOCKAUT_DURATION_MIN", 10)) * time.Minute,
 			},
