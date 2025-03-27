@@ -12,7 +12,7 @@ import (
 )
 
 func TestNewTokenService(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 
 	assert.IsType(t, &token.Service{}, s, "Токен сервис не был создан")
 }
@@ -27,7 +27,7 @@ func TestExtractTokenFromContext(t *testing.T) {
 		{"Ошибка извлечения токена", "token", true},
 	}
 
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -50,7 +50,7 @@ func TestExtractTokenFromContext(t *testing.T) {
 }
 
 func TestParseToken(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 	someUser := &models.User{}
 	signedToken, _ := s.CreateAccessToken(someUser)
 

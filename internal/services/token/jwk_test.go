@@ -8,7 +8,7 @@ import (
 )
 
 func TestGenerateJWK(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 
 	jwk, err := s.GenerateJWK()
 

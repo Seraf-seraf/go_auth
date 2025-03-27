@@ -8,7 +8,7 @@ import (
 )
 
 func TestAddTokenToBlacklist(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 	someUser := &models.User{}
 	token, _ := s.CreateRefreshToken(someUser)
 

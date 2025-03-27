@@ -9,7 +9,7 @@ import (
 )
 
 func TestCreateAccessToken(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 
 	someUser := &models.User{}
 

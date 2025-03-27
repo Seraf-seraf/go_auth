@@ -8,7 +8,7 @@ import (
 )
 
 func TestCreateRefreshToken(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 	someUser := &models.User{}
 
 	token, err := s.CreateRefreshToken(someUser)
@@ -18,7 +18,7 @@ func TestCreateRefreshToken(t *testing.T) {
 }
 
 func TestDeleteRefreshToken(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
@@ -28,7 +28,7 @@ func TestDeleteRefreshToken(t *testing.T) {
 }
 
 func TestGetValidRefreshToken(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
@@ -39,7 +39,7 @@ func TestGetValidRefreshToken(t *testing.T) {
 }
 
 func TestGetValidRefreshToken_whenTokenNotFound(t *testing.T) {
-	s := unit.NewTestTokenService()
+	s := unit.NewTestTokenService(t)
 	someUser := &models.User{}
 
 	token, _ := s.CreateRefreshToken(someUser)
