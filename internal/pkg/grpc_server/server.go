@@ -77,6 +77,6 @@ func registerServices(
 	tokenSrv *token.Service,
 	repositoryManager *repository_manager.RepositoryManager,
 ) {
-	a.RegisterAuthServer(grpcServer, auth.NewAuthService(tokenSrv, repositoryManager.UserRepo, log))
-	p.RegisterPingServer(grpcServer, &ping.HealthCheck{})
+	a.RegisterAuthServer(grpcServer, auth.NewService(tokenSrv, repositoryManager.UserRepo, log))
+	p.RegisterPingServer(grpcServer, &ping.Service{})
 }

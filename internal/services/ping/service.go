@@ -5,10 +5,10 @@ import (
 	p "gitlab.event-horizon.systems/serafim/gen-go/ping"
 )
 
-type HealthCheck struct {
+type Service struct {
 	p.PingServer
 }
 
-func (s *HealthCheck) Ping(context.Context, *p.PingRequest) (*p.PingResponse, error) {
+func (s *Service) Ping(context.Context, *p.PingRequest) (*p.PingResponse, error) {
 	return &p.PingResponse{Message: "pong"}, nil
 }

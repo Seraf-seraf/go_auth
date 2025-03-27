@@ -23,7 +23,7 @@ type Service struct {
 	log      logrus.FieldLogger
 }
 
-func NewAuthService(
+func NewService(
 	tokenSrv *token.Service,
 	userRepo repositories.UserRepository,
 	log logrus.FieldLogger,
