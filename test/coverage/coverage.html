@@ -103,7 +103,7 @@
 				
 				<option value="file23">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager/repository_manager.go (0.0%)</option>
 				
-				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/reset_password_token_repository.go (0.0%)</option>
+				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/reset_password_token_repository.go (78.9%)</option>
 				
 				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (81.5%)</option>
 				
@@ -1608,51 +1608,51 @@ type resetPasswordTokenRepository struct {
         db *gorm.DB
 }
 
-func NewResetPasswordTokenRepository(db *gorm.DB) (ResetPasswordTokenRepository, error) <span class="cov0" title="0">{
-        if db == nil </span><span class="cov0" title="0">{
+func NewResetPasswordTokenRepository(db *gorm.DB) (ResetPasswordTokenRepository, error) <span class="cov8" title="1">{
+        if db == nil </span><span class="cov8" title="1">{
                 return nil, database.ErrGormIsNil
         }</span>
-        <span class="cov0" title="0">return &amp;resetPasswordTokenRepository{db: db}, nil</span>
+        <span class="cov8" title="1">return &amp;resetPasswordTokenRepository{db: db}, nil</span>
 }
 
-func (r *resetPasswordTokenRepository) CreateResetPasswordToken(token *models.ResetPasswordToken) (*models.ResetPasswordToken, error) <span class="cov0" title="0">{
+func (r *resetPasswordTokenRepository) CreateResetPasswordToken(token *models.ResetPasswordToken) (*models.ResetPasswordToken, error) <span class="cov8" title="1">{
         if result := r.db.Create(token); result.Error != nil </span><span class="cov0" title="0">{
                 return nil, result.Error
         }</span>
 
-        <span class="cov0" title="0">return token, nil</span>
+        <span class="cov8" title="1">return token, nil</span>
 }
 
-func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*models.ResetPasswordToken, error) <span class="cov0" title="0">{
+func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*models.ResetPasswordToken, error) <span class="cov8" title="1">{
         var resetPasswordToken *models.ResetPasswordToken
 
-        if result := r.db.Where(&amp;models.ResetPasswordToken{Token: token}).First(&amp;resetPasswordToken); result.Error != nil </span><span class="cov0" title="0">{
-                if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
+        if result := r.db.Where(&amp;models.ResetPasswordToken{Token: token}).First(&amp;resetPasswordToken); result.Error != nil </span><span class="cov8" title="1">{
+                if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov8" title="1">{
                         return nil, models.ErrResetPasswordTokenNotFound
                 }</span>
 
                 <span class="cov0" title="0">return nil, result.Error</span>
         }
 
-        <span class="cov0" title="0">return resetPasswordToken, nil</span>
+        <span class="cov8" title="1">return resetPasswordToken, nil</span>
 }
 
-func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(token *models.ResetPasswordToken) error <span class="cov0" title="0">{
+func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(token *models.ResetPasswordToken) error <span class="cov8" title="1">{
         if result := r.db.Delete(token); result.Error != nil </span><span class="cov0" title="0">{
                 return result.Error
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (r *resetPasswordTokenRepository) DeleteUserTokens(user *models.User) error <span class="cov0" title="0">{
+func (r *resetPasswordTokenRepository) DeleteUserTokens(user *models.User) error <span class="cov8" title="1">{
         result := r.db.Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID)
 
         if result.Error != nil </span><span class="cov0" title="0">{
                 return result.Error
         }</span>
 
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		

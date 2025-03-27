@@ -37,7 +37,7 @@ func (s *UserRepositoryTestSuite) TearDownSuite() {
 	s.postgresContainer.Close(s.T())
 }
 
-func (s *UserRepositoryTestSuite) TestNewUserRepository() {
+func (s *UserRepositoryTestSuite) TestNewUserRepository_whenGormIsNil() {
 	t := s.T()
 
 	repo, err := repositories.NewUserRepository(nil)
