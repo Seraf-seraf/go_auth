@@ -52,7 +52,7 @@ func NewTestServer(t *testing.T) *TestServer {
 			ReqPerMinute: 50,
 		},
 		Auth: &config.AuthConfig{
-			MaxAttempts:     5,
+			MaxAttempts:     50, //limit for feature tests
 			LockoutDuration: 5 * time.Minute,
 		},
 	}
