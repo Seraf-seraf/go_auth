@@ -13,7 +13,6 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	postgres2 "gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"log"
 	"testing"
 )
 
@@ -35,7 +34,6 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer {
 	require.NoError(t, err)
 
 	dsn, err := postgresContainer.ConnectionString(ctx, "sslmode=disable")
-	log.Println(dsn)
 	require.NoError(t, err)
 
 	newDB, err := gorm.Open(postgres2.Open(dsn), &gorm.Config{})
