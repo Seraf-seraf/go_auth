@@ -68,8 +68,6 @@ func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenR
 }
 
 func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {
-	s.log.Printf("RAW REQUEST: %+v", req)
-
 	if !validator.ValidateEmail(req.Email) {
 		return nil, validator.ErrValidationEmail
 	}
