@@ -103,7 +103,7 @@ func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResp
 	return &a.LogoutResponse{Message: "Выход выполнен"}, nil
 }
 
-func (s *Service) RefreshAccessToken(ctx context.Context, _ *a.RefreshAccessTokenRequest) (*a.TokenResponse, error) {
+func (s *Service) RefreshTokens(ctx context.Context, _ *a.RefreshTokensRequest) (*a.TokenResponse, error) {
 	refreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
