@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/validator"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
@@ -32,8 +31,8 @@ func NewService(
 }
 
 func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) {
-	if !validator.ValidateEmail(req.Email) {
-		return nil, validator.ErrValidationEmail
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	existingUser, err := s.userRepo.FindByEmail(req.Email)
@@ -64,8 +63,8 @@ func (s *Service) Register(_ context.Context, req *a.RegisterRequest) (*a.TokenR
 }
 
 func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {
-	if !validator.ValidateEmail(req.Email) {
-		return nil, validator.ErrValidationEmail
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	user, err := s.userRepo.FindByEmail(req.Email)
@@ -80,7 +79,11 @@ func (s *Service) Login(_ context.Context, req *a.LoginRequest) (*a.TokenRespons
 	return s.generateTokenResponse(user)
 }
 
-func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResponse, error) {
+func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
 	stringRefreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
@@ -99,7 +102,11 @@ func (s *Service) Logout(ctx context.Context, _ *a.LogoutRequest) (*a.LogoutResp
 	return &a.LogoutResponse{Message: "Выход выполнен"}, nil
 }
 
-func (s *Service) RefreshTokens(ctx context.Context, _ *a.RefreshTokensRequest) (*a.TokenResponse, error) {
+func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest) (*a.TokenResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
 	refreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
@@ -131,7 +138,11 @@ func (s *Service) RefreshTokens(ctx context.Context, _ *a.RefreshTokensRequest) 
 	}, nil
 }
 
-func (s *Service) GetJWK(context.Context, *a.GetJWKRequest) (*a.GetJWKResponse, error) {
+func (s *Service) GetJWK(_ context.Context, req *a.GetJWKRequest) (*a.GetJWKResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
 	jwk, err := s.tokenSrv.GenerateJWK()
 	if err != nil {
 		return nil, err
@@ -147,13 +158,21 @@ func (s *Service) GetJWK(context.Context, *a.GetJWKRequest) (*a.GetJWKResponse, 
 	}, nil
 }
 
-func (s *Service) GenerateResetPasswordToken(_ context.Context, _ *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+func (s *Service) GenerateResetPasswordToken(_ context.Context, req *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
 	return &a.ResetPasswordResponse{
 		Message: "unimplemented handler",
 	}, nil
 }
 
-func (s *Service) ResetPassword(_ context.Context, _ *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) {
+func (s *Service) ResetPassword(_ context.Context, req *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
 	return &a.ResetPasswordResponse{
 		Message: "unimplemented handler",
 	}, nil
