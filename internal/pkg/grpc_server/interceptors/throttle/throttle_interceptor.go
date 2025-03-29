@@ -3,9 +3,9 @@ package throttle
 import (
 	"context"
 	"fmt"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

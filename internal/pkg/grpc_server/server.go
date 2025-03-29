@@ -1,18 +1,18 @@
 package grpc_server
 
 import (
-	"github.com/sirupsen/logrus"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/credentials"
+	"crypto/tls"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/credentials"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/utils"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/manager/repository_manager"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
 	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	p "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/ping"
 	"google.golang.org/grpc"
@@ -21,7 +21,6 @@ import (
 func NewServer(
 	cfg *config.Config,
 	db *database.Client,
-	log logrus.FieldLogger,
 	redisClient *redis.Client,
 ) (*grpc.Server, error) {
 	repositoryManager, err := repository_manager.NewRepositoryManager(db, redisClient)
@@ -29,7 +28,7 @@ func NewServer(
 		return nil, err
 	}
 
-	privateKey, publicKey, err := utils.ParsePemKeys(cfg.Keys.JWTPrivateKeyPath, cfg.Keys.JWTPublicKeyPath)
+	privateKey, publicKey, err := utils.ParsePemKeys(cfg.Jwt.PrivateKeyPath, cfg.Jwt.PublicKeyPath)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +42,7 @@ func NewServer(
 		publicKey,
 	)
 
-	creds, err := credentials.NewCredentials(cfg)
+	creds, err := credentials.NewCredentials(cfg.GrpcServer.PublicKeyPath, cfg.GrpcServer.PrivateKeyPath, tls.NoClientCert, true)
 	if err != nil {
 		return nil, err
 	}
@@ -66,17 +65,16 @@ func NewServer(
 		),
 	)
 
-	registerServices(grpcServer, log, tokenService, repositoryManager)
+	registerServices(grpcServer, tokenService, repositoryManager)
 
 	return grpcServer, nil
 }
 
 func registerServices(
 	grpcServer *grpc.Server,
-	log logrus.FieldLogger,
 	tokenService *token.Service,
 	repositoryManager *repository_manager.RepositoryManager,
 ) {
-	a.RegisterAuthServer(grpcServer, auth.NewService(tokenService, repositoryManager.UserRepo, log))
+	a.RegisterAuthServer(grpcServer, auth.NewService(tokenService, repositoryManager.UserRepo))
 	p.RegisterPingServer(grpcServer, &ping.Service{})
 }

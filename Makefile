@@ -19,6 +19,7 @@ go_migration:
 start_server:
 	go run cmd/app/main.go
 
+
 test:
 	go test -coverprofile=test/coverage/coverage.out ./... && \
     go tool cover -html=test/coverage/coverage.out -o test/coverage/coverage.html

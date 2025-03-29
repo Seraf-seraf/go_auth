@@ -2,9 +2,9 @@ package throttle
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"time"
@@ -36,7 +36,7 @@ func (l *Limiter) Allow(ctx context.Context, key string) (bool, error) {
 		l.client.Redis.Expire(ctx, key, time.Minute)
 	}
 
-	if int(count) > l.cfg.Request.ReqPerMinute {
+	if int(count) > l.cfg.GrpcServer.ReqPerMinute {
 		return false, nil
 	}
 

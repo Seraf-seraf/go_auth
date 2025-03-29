@@ -6,7 +6,7 @@ import (
 	"github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 )
 
 type AppMigrator struct {
@@ -16,7 +16,7 @@ type AppMigrator struct {
 }
 
 func NewMigrator(cfg *config.Config) (*AppMigrator, error) {
-	dbClient, err := database.NewDBClient(cfg)
+	dbClient, err := database.NewClient(cfg)
 	if err != nil {
 		return nil, err
 	}

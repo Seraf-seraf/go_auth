@@ -9,7 +9,7 @@ services:
     env_file:
       - .env
     ports:
-      - "${APP_PORT:-50001}:${APP_PORT:-50001}"
+      - "${APP_GRPC_PORT:-50001}:${APP_GRPC_PORT:-50001}"
     volumes:
       - ./:/app
       - ~/.ssh:/root/.ssh:ro

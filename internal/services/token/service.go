@@ -6,16 +6,16 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"github.com/golang-jwt/jwt/v5"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	i "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 type Service struct {
-	refreshTokenRepo         repositories.RefreshTokenRepository
-	resetPasswordTokenRepo   repositories.ResetPasswordTokenRepository
-	blackListTokenRepository repositories.BlackListTokenRepository
+	refreshTokenRepo         i.RefreshTokenRepository
+	resetPasswordTokenRepo   i.ResetPasswordTokenRepository
+	blackListTokenRepository i.BlackListTokenRepository
 	privateKey               *rsa.PrivateKey
 	publicKey                *rsa.PublicKey
 	cfg                      *config.Config
@@ -23,9 +23,9 @@ type Service struct {
 
 func NewTokenService(
 	cfg *config.Config,
-	refreshTokenRepo repositories.RefreshTokenRepository,
-	resetPasswordTokenRepo repositories.ResetPasswordTokenRepository,
-	blackListTokenRepository repositories.BlackListTokenRepository,
+	refreshTokenRepo i.RefreshTokenRepository,
+	resetPasswordTokenRepo i.ResetPasswordTokenRepository,
+	blackListTokenRepository i.BlackListTokenRepository,
 	privateKey *rsa.PrivateKey,
 	publicKey *rsa.PublicKey,
 ) (*Service, error) {

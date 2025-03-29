@@ -4,10 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/validator"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	"golang.org/x/crypto/bcrypt"
@@ -18,20 +17,17 @@ import (
 
 type Service struct {
 	a.AuthServer
-	userRepo repositories.UserRepository
+	userRepo interfaces.UserRepository
 	tokenSrv *token.Service
-	log      logrus.FieldLogger
 }
 
 func NewService(
 	tokenSrv *token.Service,
-	userRepo repositories.UserRepository,
-	log logrus.FieldLogger,
+	userRepo interfaces.UserRepository,
 ) a.AuthServer {
 	return &Service{
 		userRepo: userRepo,
 		tokenSrv: tokenSrv,
-		log:      log,
 	}
 }
 
@@ -126,7 +122,7 @@ func (s *Service) RefreshTokens(ctx context.Context, _ *a.RefreshTokensRequest) 
 
 	err = s.tokenSrv.DeleteRefreshToken(validRefreshToken)
 	if err != nil {
-		s.log.WithError(err).Error("Ошибка при удалении старого refresh токена")
+		return nil, status.Error(codes.Internal, "Ошибка при удалении refresh токена")
 	}
 
 	return &a.TokenResponse{

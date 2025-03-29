@@ -18,7 +18,7 @@ type AccessToken struct {
 
 func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
 	claims := jwt.MapClaims{
-		"iss":        s.cfg.App.Host,
+		"iss":        s.cfg.GrpcServer.Host,
 		"sub":        fmt.Sprintf("%v", user.ID),
 		"iat":        time.Now().Unix(),
 		"exp":        time.Now().Add(AccessTokenTtl).Unix(),

@@ -3,17 +3,10 @@ package repositories
 import (
 	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
+	i "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gorm.io/gorm"
 )
-
-type RefreshTokenRepository interface {
-	CreateRefreshToken(*models.RefreshToken) (*models.RefreshToken, error)
-	FindRefreshToken(string) (*models.RefreshToken, error)
-	DeleteRefreshToken(*models.RefreshToken) error
-	DeleteOldestUserToken(*models.User) error
-	DeleteUserTokens(*models.User) error
-}
 
 const LimitRefreshTokens = 3
 
@@ -21,7 +14,7 @@ type refreshTokenRepository struct {
 	db *gorm.DB
 }
 
-func NewRefreshTokenRepository(db *gorm.DB) (RefreshTokenRepository, error) {
+func NewRefreshTokenRepository(db *gorm.DB) (i.RefreshTokenRepository, error) {
 	if db == nil {
 		return nil, database.ErrGormIsNil
 	}

@@ -2,14 +2,10 @@ package repositories
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
+	i "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
 	"time"
 )
-
-type BlackListTokenRepository interface {
-	AddToken(string) error
-	IsBlocked(string) (bool, error)
-}
 
 const (
 	blacklistedTokenKey = "blacklisted_tokens"
@@ -20,7 +16,7 @@ type blackListTokenRepository struct {
 	client *redis.Client
 }
 
-func NewBlackListTokenRepository(redisClient *redis.Client) (BlackListTokenRepository, error) {
+func NewBlackListTokenRepository(redisClient *redis.Client) (i.BlackListTokenRepository, error) {
 	if redisClient == nil {
 		return nil, redis.ErrRedisClientIsNil
 	}

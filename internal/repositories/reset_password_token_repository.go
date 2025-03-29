@@ -3,22 +3,16 @@ package repositories
 import (
 	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
+	i "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gorm.io/gorm"
 )
-
-type ResetPasswordTokenRepository interface {
-	CreateResetPasswordToken(*models.ResetPasswordToken) (*models.ResetPasswordToken, error)
-	FindResetPasswordToken(string) (*models.ResetPasswordToken, error)
-	DeleteResetPasswordToken(*models.ResetPasswordToken) error
-	DeleteUserTokens(*models.User) error
-}
 
 type resetPasswordTokenRepository struct {
 	db *gorm.DB
 }
 
-func NewResetPasswordTokenRepository(db *gorm.DB) (ResetPasswordTokenRepository, error) {
+func NewResetPasswordTokenRepository(db *gorm.DB) (i.ResetPasswordTokenRepository, error) {
 	if db == nil {
 		return nil, database.ErrGormIsNil
 	}

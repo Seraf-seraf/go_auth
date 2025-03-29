@@ -3,24 +3,16 @@ package repositories
 import (
 	"errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gorm.io/gorm"
 )
-
-type UserRepository interface {
-	FindByEmail(string) (*models.User, error)
-	CreateUser(*models.User) (*models.User, error)
-	UpdateUser(*models.User) (*models.User, error)
-	SoftDeleteUser(*models.User) error
-	ForceDeleteUser(*models.User) error
-	FindById(uint) (*models.User, error)
-}
 
 type userRepository struct {
 	db *gorm.DB
 }
 
-func NewUserRepository(db *gorm.DB) (UserRepository, error) {
+func NewUserRepository(db *gorm.DB) (interfaces.UserRepository, error) {
 	if db == nil {
 		return nil, database.ErrGormIsNil
 	}

@@ -9,15 +9,17 @@ RUN apt-get update  \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-COPY ./configs/redis/local/redis.conf /usr/local/etc/redis/redis.conf
-COPY ./internal/storage/redis_secrets/. /usr/local/etc/redis/secrets/
+RUN mkdir -p /usr/local/etc/redis/secrets
 
-RUN chmod -R 755 /usr/local/etc/redis/ \
-    && chmod -R 600 /usr/local/etc/redis/ \
+COPY ./configs/redis/local/redis.conf /usr/local/etc/redis/redis.conf
+COPY ./certs/redis/ /usr/local/etc/redis/secrets/
+
+RUN chmod 600 /usr/local/etc/redis/secrets/*.key \
+    && chmod 644 /usr/local/etc/redis/secrets/*.crt \
     && chown -R redis:redis /usr/local/etc/redis/
 
 # Для самоподписных сертификатов добавляем сертификат CA в список доверенных сертификатов
-COPY ./internal/storage/redis_secrets/ca.crt /usr/local/share/ca-certificates/ca.crt
+COPY ./certs/redis/ca.crt /usr/local/share/ca-certificates/ca.crt
 RUN update-ca-certificates
 
 CMD redis-server /usr/local/etc/redis/redis.conf --requirepass $REDISCLI_AUTH

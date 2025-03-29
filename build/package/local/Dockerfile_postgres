@@ -8,14 +8,16 @@ RUN apt-get update  \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-COPY ./internal/storage/postgres_secrets/ /etc/postgresql/secrets/
+RUN mkdir -p /etc/postgresql/secrets
 
-RUN chmod -R 755 /etc/postgresql/secrets/ \
-    && chmod 600 /etc/postgresql/secrets/server.crt /etc/postgresql/secrets/server.key \
-    && chown -R postgres:postgres /etc/postgresql/secrets/
+COPY ./certs/postgres/ /etc/postgresql/secrets/
+
+RUN chmod 600 /etc/postgresql/secrets/*.key \
+    && chmod 644 /etc/postgresql/secrets/*.crt \
+    && chown -R postgres:postgres /etc/postgresql/
 
 # Для самоподписных сертификатов добавляем сертификат CA в список доверенных сертификатов
-COPY ./internal/storage/postgres_secrets/ca.crt /usr/local/share/ca-certificates/ca.crt
+COPY ./certs/postgres/ca.crt /usr/local/share/ca-certificates/ca.crt
 RUN update-ca-certificates
 
 COPY ./configs/postgres/local/postgresql.conf /etc/postgresql/postgresql.conf
