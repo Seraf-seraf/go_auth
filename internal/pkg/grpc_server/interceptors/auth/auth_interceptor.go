@@ -58,20 +58,18 @@ func Interceptor(
 		return nil, models.ErrUnauthenticated
 	}
 
-	if info.FullMethod == auth.Auth_Register_FullMethodName || info.FullMethod == auth.Auth_Login_FullMethodName {
-		authFailLimiter, err := NewtLimiter(redisClient, cfg)
-		if err != nil {
-			return nil, err
-		}
+	authFailLimiter, err := NewtLimiter(redisClient, cfg)
+	if err != nil {
+		return nil, err
+	}
 
-		allow, err := authFailLimiter.Allow(ctx, clientIP)
-		if err != nil {
-			return nil, err
-		}
+	allow, err := authFailLimiter.Allow(ctx, clientIP)
+	if err != nil {
+		return nil, err
+	}
 
-		if !allow {
-			return nil, ErrExceededLimit
-		}
+	if !allow {
+		return nil, ErrExceededLimit
 	}
 
 	_, exist := closedMethods[info.FullMethod]
