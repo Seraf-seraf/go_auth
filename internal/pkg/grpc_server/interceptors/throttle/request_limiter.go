@@ -33,7 +33,9 @@ func (l *Limiter) Allow(ctx context.Context, key string) (bool, error) {
 	}
 
 	if count == 1 {
-		l.client.Redis.Expire(ctx, key, time.Minute)
+		if err = l.client.Redis.SetEx(ctx, key, 1, time.Minute).Err(); err != nil {
+			return false, status.Error(codes.Internal, err.Error())
+		}
 	}
 
 	if int(count) > l.cfg.GrpcServer.ReqPerMinute {

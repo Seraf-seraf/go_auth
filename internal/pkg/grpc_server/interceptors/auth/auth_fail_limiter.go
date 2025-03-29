@@ -29,9 +29,10 @@ func NewtLimiter(client *redis.Client, cfg *config.Config) (interceptors.Limiter
 
 func (l *Limiter) Allow(ctx context.Context, key string) (bool, error) {
 	blockKey := fmt.Sprintf("throttle:block:%s", key)
+
 	blocked, err := l.client.Redis.Get(ctx, blockKey).Result()
 	if err == nil && blocked == "1" {
-		return false, nil
+		return false, ErrExceededLimit
 	}
 
 	count, err := l.client.Redis.Incr(ctx, key).Result()
@@ -40,16 +41,18 @@ func (l *Limiter) Allow(ctx context.Context, key string) (bool, error) {
 	}
 
 	if count == 1 {
-		l.client.Redis.Expire(ctx, key, time.Minute)
+		err = l.client.Redis.SetEx(ctx, key, 1, time.Minute).Err()
+		if err != nil {
+			return false, status.Error(codes.Internal, err.Error())
+		}
 	}
 
 	if int(count) > l.cfg.Auth.MaxAttempts {
-		err = l.client.Redis.Set(ctx, blockKey, "1", l.cfg.Auth.LockoutDuration).Err()
+		err = l.client.Redis.SetEx(ctx, blockKey, "1", l.cfg.Auth.LockoutDuration).Err()
 		if err != nil {
 			return false, err
 		}
-
-		return false, nil
+		return false, ErrExceededLimit
 	}
 
 	return true, nil

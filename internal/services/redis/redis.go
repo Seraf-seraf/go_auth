@@ -8,6 +8,7 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"time"
 )
 
 type Client struct {
@@ -23,10 +24,13 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 	}
 
 	r := redis.NewClient(&redis.Options{
-		Addr:     addr,
-		Password: cfg.Redis.Password,
-		DB:       0,
-		Protocol: 3,
+		Addr:         addr,
+		Password:     cfg.Redis.Password,
+		DB:           0,
+		Protocol:     3,
+		DialTimeout:  15 * time.Second,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
 		TLSConfig: &tls.Config{
 			Certificates:       append([]tls.Certificate{}, clientCert),
 			InsecureSkipVerify: cfg.Redis.SkipVerify,
