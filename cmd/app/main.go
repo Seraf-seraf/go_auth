@@ -1,22 +1,18 @@
 package main
 
 import (
-	"context"
 	"fmt"
-	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/logger"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
-	"google.golang.org/grpc"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 )
 
 func main() {
@@ -67,12 +63,7 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 
-	go func() {
-		log.Printf("gRPC сервер запущен на адресе %s", addr)
-		if err := grpcServer.Serve(lis); err != nil {
-			log.Fatalf("Ошибка запуска gRPC сервера: %v", err)
-		}
-	}()
+	go grpcServer.Serve(lis, log)
 
 	httpAddr := fmt.Sprintf("%s:%s", cfg.GrpcServer.Host, cfg.HttpServer.Port)
 
@@ -84,25 +75,5 @@ func main() {
 	}()
 
 	<-stop
-	gracefulShutdown(log, grpcServer)
-}
-
-func gracefulShutdown(log logrus.FieldLogger, server *grpc.Server) {
-	log.Println("Завершение работы...")
-
-	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-
-	stopped := make(chan struct{})
-	go func() {
-		server.GracefulStop()
-		close(stopped)
-	}()
-
-	select {
-	case <-stopped:
-		log.Println("Работа сервера завершена")
-	case <-ctx.Done():
-		log.Println("Работа сервера завершена принудительно")
-	}
+	grpcServer.Close(log)
 }

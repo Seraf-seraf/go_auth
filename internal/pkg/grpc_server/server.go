@@ -1,7 +1,9 @@
 package grpc_server
 
 import (
+	"context"
 	"crypto/tls"
+	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/credentials"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
@@ -16,13 +18,19 @@ import (
 	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	p "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/ping"
 	"google.golang.org/grpc"
+	"net"
+	"time"
 )
+
+type Server struct {
+	Server *grpc.Server
+}
 
 func NewServer(
 	cfg *config.Config,
 	db *database.Client,
 	redisClient *redis.Client,
-) (*grpc.Server, error) {
+) (*Server, error) {
 	repositoryManager, err := repository_manager.NewRepositoryManager(db, redisClient)
 	if err != nil {
 		return nil, err
@@ -67,7 +75,38 @@ func NewServer(
 
 	registerServices(grpcServer, tokenService, repositoryManager)
 
-	return grpcServer, nil
+	return &Server{
+		Server: grpcServer,
+	}, nil
+}
+
+func (s *Server) Close(log logrus.FieldLogger) {
+	log.Println("Завершение работы...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+
+	stopped := make(chan struct{})
+	go func() {
+		s.Server.GracefulStop()
+		close(stopped)
+	}()
+
+	select {
+	case <-stopped:
+		log.Println("Работа сервера завершена")
+	case <-ctx.Done():
+		log.Println("Работа сервера завершена принудительно")
+	}
+}
+
+func (s *Server) Serve(lis net.Listener, log logrus.FieldLogger) {
+	addr := lis.Addr().String()
+
+	log.Printf("gRPC сервер запущен на адресе %s", addr)
+	if err := s.Server.Serve(lis); err != nil {
+		log.Fatalf("Ошибка запуска gRPC сервера: %v", err)
+	}
 }
 
 func registerServices(
