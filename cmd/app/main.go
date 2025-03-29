@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/gateway"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/logger"
@@ -59,7 +59,7 @@ func main() {
 		log.Fatalf("ошибка создания gRPC сервера: %v", err)
 	}
 
-	mux, err := gateway.NewGatewayServer(cfg, db, redisClient)
+	mux, err := api_gateway.NewGatewayServer(cfg, db, redisClient)
 	if err != nil {
 		log.Fatalf("ошибка создания HTTP шлюза: %v", err)
 	}
