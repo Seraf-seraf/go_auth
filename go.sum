@@ -189,6 +189,8 @@ gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329220304-
 gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329220304-84ac67156cef/go.mod h1:aFU/Nk94qGRGxqhV4koc4pTIwS3IcFSztsOPjZoGHAI=
 gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329222308-df56bc03390a h1:UtIPcRAgB/Z3EQx7RHmws2lY0LlPN887BeJOUqchr94=
 gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329222308-df56bc03390a/go.mod h1:aFU/Nk94qGRGxqhV4koc4pTIwS3IcFSztsOPjZoGHAI=
+gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329224654-d9e99315b33a h1:UuyYk6U/P4k3b7ZGr0jWpcGLjaraGj/VW7eC7EyeJf8=
+gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329224654-d9e99315b33a/go.mod h1:aFU/Nk94qGRGxqhV4koc4pTIwS3IcFSztsOPjZoGHAI=
 go.opentelemetry.io/auto/sdk v1.1.0 h1:cH53jehLUN6UFLY71z+NDOiNJqDdPRaXzTel0sJySYA=
 go.opentelemetry.io/auto/sdk v1.1.0/go.mod h1:3wSPjt5PWp2RhlCcmmOial7AvC4DQqZb7a7wCow3W8A=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.60.0 h1:sbiXRNDSWJOTobXh5HyQKjq6wUC5tNybqjIqDpAY4CU=
