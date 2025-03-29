@@ -29,10 +29,10 @@ services:
       - .env
     environment:
       TZ: "Europe/Moscow"
-      PGPASSWORD: "${DB_PASSWORD:-secret}"
-      POSTGRES_DB: "$DB_DATABASE"
-      POSTGRES_USER: "$DB_USERNAME"
-      POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
+      PGPASSWORD: "${DB_PASSWORD:-postgres}"
+      POSTGRES_DB: "${DB_DATABASE:-postgres}"
+      POSTGRES_USER: "${DB_USERNAME:-postgres}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-postgres}"
     volumes:
       - "pgsql:/var/lib/postgresql/data"
     networks:
@@ -41,7 +41,7 @@ services:
       - "${DB_PORT:-5432}:5432"
     healthcheck:
       test:
-        ["CMD", "pg_isready", "-q", "-d", "${DB_DATABASE}", "-U", "${DB_USERNAME}",]
+        ["CMD", "pg_isready", "-q", "-d", "${DB_PASSWORD:-postgres}", "-U", "${DB_USERNAME:-postgres}",]
       retries: 3
       timeout: 5s
 

@@ -1,19 +1,19 @@
 package http_server
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+	"github.com/spf13/viper"
 )
 
 type Config struct {
-	PrivateKeyPath string
-	PublicKeyPath  string
-	Port           string
+	PrivateKeyPath string `mapstructure:"private_key_path"`
+	PublicKeyPath  string `mapstructure:"public_key_path"`
+	Port           string `mapstructure:"port"`
 }
 
 func Load() *Config {
-	return &Config{
-		PrivateKeyPath: utils.GetEnvString("HTTP_PRIVATE_KEY_PATH", ""),
-		PublicKeyPath:  utils.GetEnvString("HTTP_PUBLIC_KEY_PATH", ""),
-		Port:           utils.GetEnvString("HTTP_PORT", ""),
+	var cfg Config
+	if err := viper.Sub("http_server").Unmarshal(&cfg); err != nil {
+		panic(err.Error())
 	}
+	return &cfg
 }

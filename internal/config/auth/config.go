@@ -1,18 +1,19 @@
 package auth
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+	"github.com/spf13/viper"
 	"time"
 )
 
 type Config struct {
-	MaxAttempts     int
-	LockoutDuration time.Duration
+	MaxAttempts     int           `mapstructure:"max_attempts"`
+	LockoutDuration time.Duration `mapstructure:"lockout_duration"`
 }
 
 func Load() *Config {
-	return &Config{
-		MaxAttempts:     utils.GetEnvInt("AUTH_MAX_ATTEMPTS", 5),
-		LockoutDuration: time.Duration(utils.GetEnvInt("AUTH_LOCKAUT_DURATION_MIN", 10)) * time.Minute,
+	var cfg Config
+	if err := viper.Sub("auth").Unmarshal(&cfg); err != nil {
+		panic(err.Error())
 	}
+	return &cfg
 }

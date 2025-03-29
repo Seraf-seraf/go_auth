@@ -1,25 +1,22 @@
 package grpc_server
 
-import "gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+import (
+	"github.com/spf13/viper"
+)
 
 type Config struct {
-	Env            string
-	Host           string
-	Port           string
-	LogLevel       string
-	ReqPerMinute   int
-	PrivateKeyPath string
-	PublicKeyPath  string
+	Host           string `mapstructure:"host"`
+	Port           string `mapstructure:"port"`
+	LogLevel       string `mapstructure:"log_level"`
+	ReqPerMinute   int    `mapstructure:"request_per_min"`
+	PrivateKeyPath string `mapstructure:"private_key_path"`
+	PublicKeyPath  string `mapstructure:"public_key_path"`
 }
 
 func Load() *Config {
-	return &Config{
-		Env:            utils.GetEnvString("APP_ENV", "dev"),
-		Host:           utils.GetEnvString("APP_HOST", "localhost"),
-		Port:           utils.GetEnvString("APP_GRPC_PORT", "50051"),
-		LogLevel:       utils.GetEnvString("LOG_LEVEL", "Info"),
-		ReqPerMinute:   utils.GetEnvInt("REQUEST_PER_MIN", 50),
-		PrivateKeyPath: utils.GetEnvString("PRIVATE_GRPC_SERVER_KEY", ""),
-		PublicKeyPath:  utils.GetEnvString("PUBLIC_GRPC_SERVER_KEY", ""),
+	var cfg Config
+	if err := viper.Sub("grpc_server").Unmarshal(&cfg); err != nil {
+		panic(err.Error())
 	}
+	return &cfg
 }

@@ -48,7 +48,7 @@ func main() {
 	}(redisClient)
 	log.Println("Успешное подключение к redis")
 
-	addr := fmt.Sprintf(":%s", cfg.GrpcServer.Port)
+	addr := fmt.Sprintf("%s:%s", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
 		log.Fatalf("ошибка создания сетевого слушателя %v", err)
@@ -68,7 +68,7 @@ func main() {
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 
 	go func() {
-		log.Printf("gRPC сервер запущен на адресе %s\n", addr)
+		log.Printf("gRPC сервер запущен на адресе %s", addr)
 		if err := grpcServer.Serve(lis); err != nil {
 			log.Fatalf("Ошибка запуска gRPC сервера: %v", err)
 		}

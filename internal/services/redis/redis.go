@@ -22,11 +22,6 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		return nil, err
 	}
 
-	insecureSkipVerify := false
-	if cfg.GrpcServer.Env == "local" {
-		insecureSkipVerify = true
-	}
-
 	r := redis.NewClient(&redis.Options{
 		Addr:     addr,
 		Password: cfg.Redis.Password,
@@ -34,7 +29,7 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		Protocol: 3,
 		TLSConfig: &tls.Config{
 			Certificates:       append([]tls.Certificate{}, clientCert),
-			InsecureSkipVerify: insecureSkipVerify,
+			InsecureSkipVerify: cfg.Redis.SkipVerify,
 		},
 	})
 

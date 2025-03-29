@@ -1,7 +1,9 @@
 package config
 
 import (
+	"fmt"
 	"github.com/joho/godotenv"
+	"github.com/spf13/viper"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/api_gateway"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/database"
@@ -12,6 +14,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"log"
+	"os"
+	"path/filepath"
+	"runtime"
 	"sync"
 )
 
@@ -38,6 +43,19 @@ func MustLoad() *Config {
 			log.Fatalf("Ошибка загрузки .env: %v", err)
 		}
 
+		env := os.Getenv("APP_ENV")
+		if env == "" {
+			log.Fatal("APP_ENV must be set")
+		}
+
+		configPath := filepath.Join(getConfigsPath(), fmt.Sprintf("config.%s.yaml", env))
+		viper.SetConfigFile(configPath)
+		viper.SetConfigType("yaml")
+
+		if err := viper.ReadInConfig(); err != nil {
+			log.Fatalf("Ошибка чтения конфига: %v", err)
+		}
+
 		cfg = &Config{
 			ApiGateway: api_gateway.Load(),
 			Auth:       auth.Load(),
@@ -50,4 +68,10 @@ func MustLoad() *Config {
 	})
 
 	return cfg
+}
+
+func getConfigsPath() string {
+	_, b, _, _ := runtime.Caller(0)
+	basePath := filepath.Dir(b)
+	return filepath.Join(basePath, "../../configs")
 }

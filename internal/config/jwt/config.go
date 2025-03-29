@@ -1,15 +1,18 @@
 package jwt
 
-import "gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+import (
+	"github.com/spf13/viper"
+)
 
 type Config struct {
-	PrivateKeyPath string
-	PublicKeyPath  string
+	PrivateKeyPath string `mapstructure:"private_key_path"`
+	PublicKeyPath  string `mapstructure:"public_key_path"`
 }
 
 func Load() *Config {
-	return &Config{
-		PrivateKeyPath: utils.GetEnvString("JWT_PRIVATE_KEY", ""),
-		PublicKeyPath:  utils.GetEnvString("JWT_PUBLIC_KEY", ""),
+	var cfg Config
+	if err := viper.Sub("jwt").Unmarshal(&cfg); err != nil {
+		panic(err.Error())
 	}
+	return &cfg
 }

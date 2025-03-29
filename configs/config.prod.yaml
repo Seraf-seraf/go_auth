@@ -1,0 +1,43 @@
+api_gateway:
+  private_key_path: "./certs/api_gateway/client.key"
+  public_key_path: "./certs/api_gateway/client.crt"
+
+auth:
+  max_attempts: 5
+  lockout_duration: 10
+
+database:
+  host: "localhost"
+  port: "5432"
+  database: "postgres"
+  username: "postgres"
+  password: "postgres"
+  client_private_key_path: "./certs/postgres/client.key"
+  client_public_key_path: "./certs/postgres/client.crt"
+  ssl_mode: "require"
+
+grpc_server:
+  host: "localhost"
+  port: 50051
+  log_level: "debug"
+  request_per_min: 50
+  private_key_path: "./certs/http_server/server.key"
+  public_key_path: "./certs/http_server/server.crt"
+
+http_server:
+  private_key_path: "./certs/http_server/server.key"
+  public_key_path: "./certs/http_server/server.crt"
+  port: 8080
+
+jwt:
+  private_key_path: "./certs/jwt/private_key.pem"
+  public_key_path: "./certs/jwt/public_key.pem"
+
+redis:
+  host: "localhost"
+  port: 0
+  tls_port: 6379
+  password: redis
+  client_private_key_path: "./certs/redis/client.key"
+  client_public_key_path: "./certs/redis/client.crt"
+  skip_verify: true
