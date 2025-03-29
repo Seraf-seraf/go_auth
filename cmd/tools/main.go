@@ -2,7 +2,7 @@ package main
 
 import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/cmd/tools/cli"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"log"
 )
 

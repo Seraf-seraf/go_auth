@@ -6,14 +6,15 @@ import (
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature"
 	"testing"
 )
 
 type ResetPasswordTokenRepositoryTestSuite struct {
 	suite.Suite
-	resetPasswordTokenRepo repositories.ResetPasswordTokenRepository
-	userRepo               repositories.UserRepository
+	resetPasswordTokenRepo interfaces.ResetPasswordTokenRepository
+	userRepo               interfaces.UserRepository
 	postgresContainer      *feature.TestPostgresContainer
 }
 

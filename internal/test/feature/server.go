@@ -4,13 +4,13 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
-	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/app"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	auth4 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/auth"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/grpc_server"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/repository_manager"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/manager/repository_manager"
 	auth3 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	ping2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
@@ -40,20 +40,17 @@ type TestServer struct {
 	testRedisContainer    *TestRedisContainer
 	repositoryManager     *repository_manager.RepositoryManager
 	tokenService          *token.Service
-	log                   logrus.FieldLogger
 }
 
 func NewTestServer(t *testing.T) *TestServer {
 	cfg := &config.Config{
-		App: &app.GRPCServerConfig{
-			Env:  "test",
-			Host: "localhost_test",
-		},
-		Request: &config.RequestConfig{
+		GrpcServer: &grpc_server.Config{
+			Host:         "localhost_test",
+			Env:          "test",
 			ReqPerMinute: 50,
 		},
-		Auth: &config.AuthConfig{
-			MaxAttempts:     50, //limit for feature tests
+		Auth: &auth4.Config{
+			MaxAttempts:     50,
 			LockoutDuration: 5 * time.Minute,
 		},
 	}
@@ -96,15 +93,12 @@ func NewTestServer(t *testing.T) *TestServer {
 	)
 	require.IsType(t, &grpc.Server{}, grpcServer)
 
-	log := logrus.New()
-
 	return &TestServer{
 		server:                grpcServer,
 		testPostgresContainer: testPostgresContainer,
 		testRedisContainer:    testRedisContainer,
 		tokenService:          tokenService,
 		repositoryManager:     repositoryManager,
-		log:                   log,
 	}
 }
 
@@ -119,7 +113,7 @@ func (s *TestServer) Serve(t *testing.T) {
 	resolver.SetDefaultScheme("passthrough")
 
 	ping.RegisterPingServer(server, &ping2.Service{})
-	auth.RegisterAuthServer(server, auth3.NewService(s.tokenService, s.repositoryManager.UserRepo, s.log))
+	auth.RegisterAuthServer(server, auth3.NewService(s.tokenService, s.repositoryManager.UserRepo))
 
 	go func() {
 		err := server.Serve(lis)

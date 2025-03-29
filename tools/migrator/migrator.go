@@ -5,7 +5,7 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 )
 
@@ -33,7 +33,7 @@ func NewMigrator(cfg *config.Config) (*AppMigrator, error) {
 
 	mig, err := migrate.NewWithDatabaseInstance(
 		"file://internal/database/migrations",
-		cfg.DB.Database,
+		cfg.Database.Database,
 		driver,
 	)
 	if err != nil {

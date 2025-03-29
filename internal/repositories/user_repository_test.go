@@ -6,7 +6,8 @@ import (
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
@@ -15,7 +16,7 @@ import (
 
 type UserRepositoryTestSuite struct {
 	suite.Suite
-	userRepo          repositories.UserRepository
+	userRepo          interfaces.UserRepository
 	postgresContainer *feature.TestPostgresContainer
 }
 

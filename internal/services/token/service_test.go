@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/unit"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/unit"
 	"testing"
 )
 

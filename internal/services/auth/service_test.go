@@ -5,7 +5,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature"
 	auth2 "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -41,7 +41,7 @@ func (s *AuthServiceTestSuite) TearDownSuite() {
 func (s *AuthServiceTestSuite) TestNewAuthService() {
 	t := s.T()
 
-	service := auth.NewService(nil, nil, nil)
+	service := auth.NewService(nil, nil)
 	assert.IsType(t, &auth.Service{}, service)
 }
 
