@@ -30,7 +30,7 @@ func init() {
 	lis = bufconn.Listen(1024 * 1024)
 }
 
-func BufDialer(ctx context.Context, addr string) (net.Conn, error) {
+func BufDialer(_ context.Context, _ string) (net.Conn, error) {
 	return lis.Dial()
 }
 
@@ -46,7 +46,6 @@ func NewTestServer(t *testing.T) *TestServer {
 	cfg := &config.Config{
 		GrpcServer: &grpc_server.Config{
 			Host:         "localhost_test",
-			Env:          "test",
 			ReqPerMinute: 50,
 		},
 		Auth: &auth4.Config{

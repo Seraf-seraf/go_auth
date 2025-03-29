@@ -2,16 +2,16 @@ package mock
 
 import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	"time"
 )
 
 type ResetPasswordTokenRepository struct {
-	repositories.ResetPasswordTokenRepository
+	interfaces.ResetPasswordTokenRepository
 }
 
-func NewResetPasswordTokenRepository() repositories.ResetPasswordTokenRepository {
+func NewResetPasswordTokenRepository() interfaces.ResetPasswordTokenRepository {
 	return &ResetPasswordTokenRepository{}
 }
 
