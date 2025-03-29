@@ -17,7 +17,7 @@ require (
 	github.com/testcontainers/testcontainers-go v0.36.0
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.36.0
 	github.com/testcontainers/testcontainers-go/modules/redis v0.36.0
-	gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329215301-76b91a23c2e9
+	gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329220304-84ac67156cef
 	golang.org/x/crypto v0.36.0
 	google.golang.org/grpc v1.71.0
 	gorm.io/driver/postgres v1.5.11
