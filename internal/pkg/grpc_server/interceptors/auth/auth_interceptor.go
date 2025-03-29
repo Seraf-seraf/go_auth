@@ -2,12 +2,12 @@ package auth
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors"
 	token2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc"
 )
 

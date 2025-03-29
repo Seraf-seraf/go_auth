@@ -3,8 +3,8 @@ package ping_test
 import (
 	"context"
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/serafim/gen-go/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature"
+	"gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/ping"
 	"google.golang.org/grpc"
 	"testing"
 )

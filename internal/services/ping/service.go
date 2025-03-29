@@ -2,7 +2,7 @@ package ping
 
 import (
 	"context"
-	p "gitlab.event-horizon.systems/serafim/gen-go/ping"
+	p "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/ping"
 )
 
 type Service struct {

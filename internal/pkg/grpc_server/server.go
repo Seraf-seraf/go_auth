@@ -2,8 +2,6 @@ package grpc_server
 
 import (
 	"github.com/sirupsen/logrus"
-	a "gitlab.event-horizon.systems/serafim/gen-go/auth"
-	p "gitlab.event-horizon.systems/serafim/gen-go/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/config/redis"
@@ -15,6 +13,8 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
+	p "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/ping"
 	"google.golang.org/grpc"
 )
 

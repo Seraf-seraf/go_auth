@@ -4,9 +4,9 @@ import (
 	"context"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
-	auth2 "gitlab.event-horizon.systems/serafim/gen-go/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test_utils/feature"
+	auth2 "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -206,7 +206,7 @@ func (s *AuthServiceTestSuite) TestRefreshAccessToken() {
 	md := metadata.Pairs("Authorization", "Bearer "+refreshToken)
 	ctx := metadata.NewOutgoingContext(context.Background(), md)
 
-	respRefreshAccessToken, err := client.RefreshAccessToken(ctx, &auth2.RefreshAccessTokenRequest{})
+	respRefreshAccessToken, err := client.RefreshTokens(ctx, &auth2.RefreshTokensRequest{})
 
 	assert.NoError(t, err)
 	assert.IsType(t, &auth2.TokenResponse{}, respRefreshAccessToken)
@@ -221,7 +221,7 @@ func (s *AuthServiceTestSuite) TestRefreshAccessToken_whenInvalidRefreshToken() 
 	md := metadata.Pairs("Authorization", "Bearer refreshToken")
 	ctx := metadata.NewOutgoingContext(context.Background(), md)
 
-	respRefreshAccessToken, err := client.RefreshAccessToken(ctx, &auth2.RefreshAccessTokenRequest{})
+	respRefreshAccessToken, err := client.RefreshTokens(ctx, &auth2.RefreshTokensRequest{})
 	st, _ := status.FromError(err)
 
 	assert.Equal(t, codes.Unauthenticated, st.Code())
