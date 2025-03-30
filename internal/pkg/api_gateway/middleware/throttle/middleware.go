@@ -3,6 +3,7 @@ package throttle
 import (
 	"context"
 	"fmt"
+	"github.com/go-redis/redis_rate/v10"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/errors"
 	"google.golang.org/grpc/codes"
 	"net/http"
@@ -28,15 +29,15 @@ func NewThrottleMiddleware(
 			clientIP := r.RemoteAddr
 			key := fmt.Sprintf("throttle:%s", clientIP)
 
-			reqLimiter, err := NewLimiter(redisClient, cfg)
-			if err != nil {
-				errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
-				return
-			}
+			limiter := redis_rate.NewLimiter(redisClient.Redis)
+			limit := redis_rate.PerMinute(cfg.HttpServer.RequestPerMin)
 
-			err = reqLimiter.Allow(context.Background(), key)
+			res, err := limiter.Allow(context.Background(), key, limit)
 			if err != nil {
 				errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
+			}
+			if res.Allowed == 0 {
+				errors.ErrorJsonWrapper(w, "превышено кол-во запросов в минуту", codes.ResourceExhausted)
 				return
 			}
 
