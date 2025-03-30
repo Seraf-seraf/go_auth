@@ -9,12 +9,12 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/jwt"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/redis"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"log"
 	"os"
 	"path/filepath"
-	"runtime"
 	"sync"
 )
 
@@ -35,7 +35,7 @@ var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config {
 	once.Do(func() {
-		if err := godotenv.Load(); err != nil {
+		if err := godotenv.Load(utils.GetPathFromProjectRoot(".env")); err != nil {
 			log.Fatalf("Ошибка загрузки .env: %v", err)
 		}
 
@@ -44,7 +44,10 @@ func MustLoad() *Config {
 			log.Fatal("APP_ENV must be set")
 		}
 
-		configPath := filepath.Join(getConfigsPath(), fmt.Sprintf("config.%s.yaml", env))
+		configPath := filepath.Join(
+			utils.GetPathFromProjectRoot("configs"),
+			fmt.Sprintf("config.%s.yaml", env),
+		)
 		viper.SetConfigFile(configPath)
 		viper.SetConfigType("yaml")
 
@@ -62,10 +65,4 @@ func MustLoad() *Config {
 	})
 
 	return cfg
-}
-
-func getConfigsPath() string {
-	_, b, _, _ := runtime.Caller(0)
-	basePath := filepath.Dir(b)
-	return filepath.Join(basePath, "../../configs")
 }
