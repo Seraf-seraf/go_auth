@@ -129,17 +129,21 @@
 				
 				<option value="file36">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature/redis.go (100.0%)</option>
 				
-				<option value="file37">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks/mock_black_list_token_repository.go (0.0%)</option>
+				<option value="file37">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature/server.go (100.0%)</option>
 				
-				<option value="file38">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks/mock_refresh_token_repository.go (0.0%)</option>
+				<option value="file38">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks/mock_black_list_token_repository.go (0.0%)</option>
 				
-				<option value="file39">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks/mock_reset_password_token_repository.go (0.0%)</option>
+				<option value="file39">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks/mock_refresh_token_repository.go (0.0%)</option>
 				
-				<option value="file40">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/unit/token_service.go (100.0%)</option>
+				<option value="file40">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks/mock_reset_password_token_repository.go (0.0%)</option>
 				
-				<option value="file41">gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils/parser.go (69.2%)</option>
+				<option value="file41">gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/unit/token_service.go (100.0%)</option>
 				
-				<option value="file42">gitlab.event-horizon.systems/serafim/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
+				<option value="file42">gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils/file.go (80.0%)</option>
+				
+				<option value="file43">gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils/parser.go (69.2%)</option>
+				
+				<option value="file44">gitlab.event-horizon.systems/serafim/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
 				
 				</select>
 			</div>
@@ -195,8 +199,9 @@ func main() <span class="cov0" title="0">{
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("ошибка создания HTTP сервера: %v", err)
         }</span>
+        <span class="cov0" title="0">defer httpServer.Shutdown()
 
-        <span class="cov0" title="0">go httpServer.Serve(httpServer.GetListener())
+        go httpServer.Serve(httpServer.GetListener())
 
         &lt;-stop</span>
 }
@@ -385,12 +390,12 @@ import (
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/jwt"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/redis"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
         "log"
         "os"
         "path/filepath"
-        "runtime"
         "sync"
 )
 
@@ -411,7 +416,7 @@ var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config <span class="cov0" title="0">{
         once.Do(func() </span><span class="cov0" title="0">{
-                if err := godotenv.Load(); err != nil </span><span class="cov0" title="0">{
+                if err := godotenv.Load(utils.GetPathFromProjectRoot(".env")); err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("Ошибка загрузки .env: %v", err)
                 }</span>
 
@@ -420,7 +425,10 @@ func MustLoad() *Config <span class="cov0" title="0">{
                         log.Fatal("APP_ENV must be set")
                 }</span>
 
-                <span class="cov0" title="0">configPath := filepath.Join(getConfigsPath(), fmt.Sprintf("config.%s.yaml", env))
+                <span class="cov0" title="0">configPath := filepath.Join(
+                        utils.GetPathFromProjectRoot("configs"),
+                        fmt.Sprintf("config.%s.yaml", env),
+                )
                 viper.SetConfigFile(configPath)
                 viper.SetConfigType("yaml")
 
@@ -439,12 +447,6 @@ func MustLoad() *Config <span class="cov0" title="0">{
 
         <span class="cov0" title="0">return cfg</span>
 }
-
-func getConfigsPath() string <span class="cov0" title="0">{
-        _, b, _, _ := runtime.Caller(0)
-        basePath := filepath.Dir(b)
-        return filepath.Join(basePath, "../../configs")
-}</span>
 </pre>
 		
 		<pre class="file" id="file6" style="display: none">package database
@@ -485,7 +487,6 @@ import (
 type Config struct {
         Host               string `mapstructure:"host"`
         Port               string `mapstructure:"port"`
-        LogLevel           string `mapstructure:"log_level"`
         RequestPerMin      int    `mapstructure:"request_per_min"`
         PrivateKeyPath     string `mapstructure:"private_key_path"`
         PublicKeyPath      string `mapstructure:"public_key_path"`
@@ -861,6 +862,7 @@ func NewThrottleMiddleware(
 		<pre class="file" id="file15" style="display: none">package api_gateway
 
 import (
+        "context"
         "crypto/tls"
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
         tls2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/tls"
@@ -931,6 +933,20 @@ func (s *Server) Serve(lis net.Listener) <span class="cov0" title="0">{
         if err := s.Server.ServeTLS(lis, "", ""); err != nil </span><span class="cov0" title="0">{
                 log.Print(err)
         }</span>
+}
+
+func (s *Server) Shutdown() <span class="cov0" title="0">{
+        log.Println("Остановка HTTP сервера...")
+
+        ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+        defer cancel()
+
+        if err := s.Server.Shutdown(ctx); err != nil </span><span class="cov0" title="0">{
+                log.Printf("Ошибка при завершении сервера: %v", err)
+                return
+        }</span>
+
+        <span class="cov0" title="0">log.Println("Сервер успешно остановлен")</span>
 }
 </pre>
 		
@@ -2152,7 +2168,48 @@ func (c *TestRedisContainer) Close(t *testing.T) <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file37" style="display: none">package mock
+		<pre class="file" id="file37" style="display: none">package feature
+
+import (
+        "github.com/stretchr/testify/require"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/jwt"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
+        "gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+        "net/http/httptest"
+        "testing"
+)
+
+func NewTestSerer(t *testing.T) *httptest.Server <span class="cov8" title="1">{
+        cfg := &amp;config.Config{
+                HttpServer: &amp;http_server.Config{
+                        Host:               "localhost.test",
+                        Port:               "123456",
+                        RequestPerMin:      50,
+                        PrivateKeyPath:     utils.GetPathFromProjectRoot("internal/test/testdata/key.test"),
+                        PublicKeyPath:      utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
+                        InsecureSkipVerify: true,
+                },
+                Jwt: &amp;jwt.Config{
+                        PrivateKeyPath: utils.GetPathFromProjectRoot("internal/test/testdata/key.test"),
+                        PublicKeyPath:  utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
+                },
+        }
+
+        pg := NewTestPostgresContainer(t)
+        redis := NewTestRedisContainer(t)
+
+        handler, err := api_gateway.NewGatewayHandler(cfg, pg.Client, redis.Client)
+        require.NoError(t, err)
+
+        server := httptest.NewServer(handler)
+
+        return server
+}</span>
+</pre>
+		
+		<pre class="file" id="file38" style="display: none">package mock
 
 import "sync"
 
@@ -2188,7 +2245,7 @@ func (r *BlackListTokenRepository) IsBlocked(token string) (bool, error) <span c
 }</span>
 </pre>
 		
-		<pre class="file" id="file38" style="display: none">package mock
+		<pre class="file" id="file39" style="display: none">package mock
 
 import (
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
@@ -2289,7 +2346,7 @@ func (r *RefreshTokenRepository) DeleteUserTokens(user *models.User) error <span
 }
 </pre>
 		
-		<pre class="file" id="file39" style="display: none">package mock
+		<pre class="file" id="file40" style="display: none">package mock
 
 import (
         "gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
@@ -2340,7 +2397,7 @@ func (r *ResetPasswordTokenRepository) DeleteUserTokens(
 }</span>
 </pre>
 		
-		<pre class="file" id="file40" style="display: none">package unit
+		<pre class="file" id="file41" style="display: none">package unit
 
 import (
         "crypto/rand"
@@ -2382,7 +2439,35 @@ func NewTestTokenService(t *testing.T) *token.Service <span class="cov8" title="
 }</span>
 </pre>
 		
-		<pre class="file" id="file41" style="display: none">package utils
+		<pre class="file" id="file42" style="display: none">package utils
+
+import (
+        "log"
+        "os"
+        "path/filepath"
+)
+
+func GetPathFromProjectRoot(path string) string <span class="cov8" title="1">{
+        dir, err := os.Getwd()
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal(err)
+        }</span>
+
+        <span class="cov8" title="1">for </span><span class="cov8" title="1">{
+                if _, err = os.Stat(filepath.Join(dir, "go.mod")); err == nil </span><span class="cov8" title="1">{
+                        return dir + "/" + path
+                }</span>
+
+                <span class="cov8" title="1">parent := filepath.Dir(dir)
+                if parent == dir </span><span class="cov0" title="0">{
+                        log.Fatal(os.ErrNotExist)
+                }</span>
+                <span class="cov8" title="1">dir = parent</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file43" style="display: none">package utils
 
 import (
         "crypto/rsa"
@@ -2416,7 +2501,7 @@ func ParsePemKeys(privateKeyPath, publicKeyPath string) (*rsa.PrivateKey, *rsa.P
 }
 </pre>
 		
-		<pre class="file" id="file42" style="display: none">package migrator
+		<pre class="file" id="file44" style="display: none">package migrator
 
 import (
         "errors"
