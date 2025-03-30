@@ -5,9 +5,12 @@ import (
 )
 
 type Config struct {
+	Host               string `mapstructure:"host"`
+	Port               string `mapstructure:"port"`
+	LogLevel           string `mapstructure:"log_level"`
+	RequestPerMin      int    `mapstructure:"request_per_min"`
 	PrivateKeyPath     string `mapstructure:"private_key_path"`
 	PublicKeyPath      string `mapstructure:"public_key_path"`
-	Port               string `mapstructure:"port"`
 	InsecureSkipVerify bool   `mapstructure:"insecure_skip_verify"`
 }
 

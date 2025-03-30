@@ -18,7 +18,7 @@ var (
 
 func GetLogger(cfg *config.Config) (logrus.FieldLogger, error) {
 	once.Do(func() {
-		instance, initErr = newLogger(cfg.GrpcServer.LogLevel)
+		instance, initErr = newLogger(cfg.HttpServer.LogLevel)
 	})
 
 	if initErr != nil {

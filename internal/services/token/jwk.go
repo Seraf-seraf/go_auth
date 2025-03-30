@@ -31,7 +31,7 @@ func (s *Service) GenerateJWK() (*JWK, error) {
 		N:         n,
 		E:         e,
 		Alg:       "RS256",
-		Kid:       s.cfg.GrpcServer.Host,
+		Kid:       s.cfg.HttpServer.Host,
 		PublicKey: string(pubKey),
 	}
 

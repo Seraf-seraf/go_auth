@@ -3,7 +3,6 @@ package main
 import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/logger"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
@@ -40,11 +39,6 @@ func main() {
 		log.Fatalf("ошибка создания сетевого слушателя %v", err)
 	}
 
-	grpcServer, err := grpc_server.NewServer(cfg, db, redisClient)
-	if err != nil {
-		log.Fatalf("ошибка создания gRPC сервера: %v", err)
-	}
-
 	handler, err := api_gateway.NewGatewayHandler(cfg, db, redisClient)
 	if err != nil {
 		log.Fatalf("ошибка создания HTTP шлюза: %v", err)
@@ -55,9 +49,7 @@ func main() {
 		log.Fatalf("ошибка создания HTTP сервера: %v", err)
 	}
 
-	go grpcServer.Serve(grpcServer.GetListener(), log)
 	go httpServer.Serve(httpServer.GetListener(), log)
 
 	<-stop
-	grpcServer.Close(log)
 }

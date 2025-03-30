@@ -2,7 +2,6 @@ package api_gateway
 
 import (
 	"crypto/tls"
-	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	tls2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/tls"
@@ -18,11 +17,11 @@ type Server struct {
 	cfg    *config.Config
 }
 
-func NewServer(cfg *config.Config, handler *runtime.ServeMux) (*Server, error) {
+func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) {
 
 	tlsConfig, err := tls2.NewConfig(
-		cfg.GrpcServer.PublicKeyPath,
-		cfg.GrpcServer.PrivateKeyPath,
+		cfg.HttpServer.PublicKeyPath,
+		cfg.HttpServer.PrivateKeyPath,
 		tls.NoClientCert,
 		cfg.HttpServer.InsecureSkipVerify,
 	)
@@ -60,7 +59,7 @@ func NewServer(cfg *config.Config, handler *runtime.ServeMux) (*Server, error) {
 }
 
 func (s *Server) GetListener() net.Listener {
-	l, err := net.Listen("tcp", net.JoinHostPort(s.cfg.GrpcServer.Host, s.cfg.HttpServer.Port))
+	l, err := net.Listen("tcp", net.JoinHostPort(s.cfg.HttpServer.Host, s.cfg.HttpServer.Port))
 	if err != nil {
 		log.Fatalf("Ошибка создания HTTP слушателя: %v", err)
 	}
