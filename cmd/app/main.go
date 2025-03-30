@@ -40,6 +40,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("ошибка создания HTTP сервера: %v", err)
 	}
+	defer httpServer.Shutdown()
 
 	go httpServer.Serve(httpServer.GetListener())
 

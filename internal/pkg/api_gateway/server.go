@@ -1,6 +1,7 @@
 package api_gateway
 
 import (
+	"context"
 	"crypto/tls"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	tls2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/tls"
@@ -71,4 +72,18 @@ func (s *Server) Serve(lis net.Listener) {
 	if err := s.Server.ServeTLS(lis, "", ""); err != nil {
 		log.Print(err)
 	}
+}
+
+func (s *Server) Shutdown() {
+	log.Println("Остановка HTTP сервера...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := s.Server.Shutdown(ctx); err != nil {
+		log.Printf("Ошибка при завершении сервера: %v", err)
+		return
+	}
+
+	log.Println("Сервер успешно остановлен")
 }
