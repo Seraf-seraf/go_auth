@@ -5,7 +5,7 @@ import (
 	"crypto/rsa"
 	"github.com/stretchr/testify/require"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/grpc_server"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
 	mock "gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks"
 	"testing"
@@ -13,7 +13,7 @@ import (
 
 func NewTestTokenService(t *testing.T) *token.Service {
 	mockCfg := &config.Config{
-		GrpcServer: &grpc_server.Config{
+		HttpServer: &http_server.Config{
 			Host: "localhost_test",
 		},
 	}
