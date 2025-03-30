@@ -33,7 +33,7 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		WriteTimeout: 15 * time.Second,
 		TLSConfig: &tls.Config{
 			Certificates:       append([]tls.Certificate{}, clientCert),
-			InsecureSkipVerify: cfg.Redis.SkipVerify,
+			InsecureSkipVerify: cfg.Redis.InsecureSkipVerify,
 		},
 	})
 

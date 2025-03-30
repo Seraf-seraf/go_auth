@@ -1,17 +1,16 @@
-package credentials
+package tls
 
 import (
 	"crypto/tls"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
 )
 
-func NewCredentials(
+func NewConfig(
 	publicKeyPath, privateKeyPath string,
 	clientAuth tls.ClientAuthType,
 	skipVerify bool,
-) (credentials.TransportCredentials, error) {
+) (*tls.Config, error) {
 	serverCert, err := tls.LoadX509KeyPair(publicKeyPath, privateKeyPath)
 	if err != nil {
 		return nil, status.Errorf(codes.ResourceExhausted, "ошибка при загрузке сертифкатов: %v", err)
@@ -23,5 +22,5 @@ func NewCredentials(
 		InsecureSkipVerify: skipVerify,
 	}
 
-	return credentials.NewTLS(tlsConfig), nil
+	return tlsConfig, nil
 }

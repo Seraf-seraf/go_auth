@@ -5,9 +5,9 @@ import (
 	"crypto/tls"
 	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/credentials"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/grpc_server/interceptors/throttle"
+	tls2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/tls"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/manager/repository_manager"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
@@ -18,12 +18,15 @@ import (
 	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	p "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/ping"
 	"google.golang.org/grpc"
+	credentials2 "google.golang.org/grpc/credentials"
+	"log"
 	"net"
 	"time"
 )
 
 type Server struct {
 	Server *grpc.Server
+	cfg    *config.Config
 }
 
 func NewServer(
@@ -50,7 +53,12 @@ func NewServer(
 		publicKey,
 	)
 
-	creds, err := credentials.NewCredentials(cfg.GrpcServer.PublicKeyPath, cfg.GrpcServer.PrivateKeyPath, tls.NoClientCert, true)
+	tlsConfig, err := tls2.NewConfig(
+		cfg.GrpcServer.PublicKeyPath,
+		cfg.GrpcServer.PrivateKeyPath,
+		tls.NoClientCert,
+		cfg.GrpcServer.InsecureSkipVerify,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +74,7 @@ func NewServer(
 	}
 
 	grpcServer := grpc.NewServer(
-		grpc.Creds(creds),
+		grpc.Creds(credentials2.NewTLS(tlsConfig)),
 		grpc.ChainUnaryInterceptor(
 			throttleInterceptor,
 			authInterceptor,
@@ -77,6 +85,7 @@ func NewServer(
 
 	return &Server{
 		Server: grpcServer,
+		cfg:    cfg,
 	}, nil
 }
 
@@ -101,12 +110,19 @@ func (s *Server) Close(log logrus.FieldLogger) {
 }
 
 func (s *Server) Serve(lis net.Listener, log logrus.FieldLogger) {
-	addr := lis.Addr().String()
-
-	log.Printf("gRPC сервер запущен на адресе %s", addr)
+	log.Printf("gRPC сервер запущен на адресе %s", lis.Addr().String())
 	if err := s.Server.Serve(lis); err != nil {
-		log.Fatalf("Ошибка запуска gRPC сервера: %v", err)
+		log.Print(err)
 	}
+}
+
+func (s *Server) GetListener() net.Listener {
+	l, err := net.Listen("tcp", net.JoinHostPort("", s.cfg.GrpcServer.Port))
+	if err != nil {
+		log.Fatalf("Ошибка создания GRPC слушателя: %v", err)
+	}
+
+	return l
 }
 
 func registerServices(

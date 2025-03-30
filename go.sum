@@ -183,12 +183,6 @@ github.com/yuin/goldmark v1.1.27/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9de
 github.com/yuin/goldmark v1.2.1/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9decYSb74=
 github.com/yusufpapurcu/wmi v1.2.4 h1:zFUKzehAFReQwLys1b/iSMl+JQGSCSjtVqQn9bBrPo0=
 github.com/yusufpapurcu/wmi v1.2.4/go.mod h1:SBZ9tNy3G9/m5Oi98Zks0QjeHVDvuK0qfxQmPyzfmi0=
-gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329215301-76b91a23c2e9 h1:XJaq+BxGlERUCkJgyzfphDQVrg8Bf8mw9qeoP3tUdl4=
-gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329215301-76b91a23c2e9/go.mod h1:aFU/Nk94qGRGxqhV4koc4pTIwS3IcFSztsOPjZoGHAI=
-gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329220304-84ac67156cef h1:vyo9KzIozwa9ORumA1+IP8ok4iv2DfLoIDjlDh7lZsc=
-gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329220304-84ac67156cef/go.mod h1:aFU/Nk94qGRGxqhV4koc4pTIwS3IcFSztsOPjZoGHAI=
-gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329222308-df56bc03390a h1:UtIPcRAgB/Z3EQx7RHmws2lY0LlPN887BeJOUqchr94=
-gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329222308-df56bc03390a/go.mod h1:aFU/Nk94qGRGxqhV4koc4pTIwS3IcFSztsOPjZoGHAI=
 gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329224654-d9e99315b33a h1:UuyYk6U/P4k3b7ZGr0jWpcGLjaraGj/VW7eC7EyeJf8=
 gitlab.event-horizon.systems/serafim/sso_grpc_definitions v0.0.0-20250329224654-d9e99315b33a/go.mod h1:aFU/Nk94qGRGxqhV4koc4pTIwS3IcFSztsOPjZoGHAI=
 go.opentelemetry.io/auto/sdk v1.1.0 h1:cH53jehLUN6UFLY71z+NDOiNJqDdPRaXzTel0sJySYA=

@@ -5,8 +5,9 @@ import (
 )
 
 type Config struct {
-	PrivateKeyPath string `mapstructure:"private_key_path"`
-	PublicKeyPath  string `mapstructure:"public_key_path"`
+	PrivateKeyPath     string `mapstructure:"private_key_path"`
+	PublicKeyPath      string `mapstructure:"public_key_path"`
+	InsecureSkipVerify bool   `mapstructure:"insecure_skip_verify"`
 }
 
 func Load() *Config {

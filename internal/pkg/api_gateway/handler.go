@@ -2,11 +2,8 @@ package api_gateway
 
 import (
 	"context"
-	"crypto/tls"
-	"fmt"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/credentials"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/manager/repository_manager"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
@@ -16,10 +13,9 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
 	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
 	p "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/ping"
-	"google.golang.org/grpc"
 )
 
-func NewGatewayServer(
+func NewGatewayHandler(
 	cfg *config.Config,
 	db *database.Client,
 	redisClient *redis.Client,
@@ -45,15 +41,6 @@ func NewGatewayServer(
 		publicKey,
 	)
 
-	creds, err := credentials.NewCredentials(cfg.ApiGateway.PublicKeyPath, cfg.ApiGateway.PrivateKeyPath, tls.NoClientCert, true)
-	if err != nil {
-		return nil, err
-	}
-
-	opts := []grpc.DialOption{
-		grpc.WithTransportCredentials(creds),
-	}
-
 	mux := runtime.NewServeMux()
 	err = a.RegisterAuthHandlerServer(ctx, mux, auth.NewService(tokenService, repositoryManager.UserRepo))
 	if err != nil {
@@ -64,15 +51,6 @@ func NewGatewayServer(
 	if err != nil {
 		return nil, err
 	}
-
-	endpoint := fmt.Sprintf("%s:%s", cfg.GrpcServer.Host, cfg.GrpcServer.Port)
-
-	err = a.RegisterAuthHandlerFromEndpoint(ctx, mux, endpoint, opts)
-	if err != nil {
-		return nil, err
-	}
-
-	err = p.RegisterPingHandlerFromEndpoint(ctx, mux, endpoint, opts)
 
 	return mux, nil
 }

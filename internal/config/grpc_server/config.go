@@ -5,12 +5,13 @@ import (
 )
 
 type Config struct {
-	Host           string `mapstructure:"host"`
-	Port           string `mapstructure:"port"`
-	LogLevel       string `mapstructure:"log_level"`
-	ReqPerMinute   int    `mapstructure:"request_per_min"`
-	PrivateKeyPath string `mapstructure:"private_key_path"`
-	PublicKeyPath  string `mapstructure:"public_key_path"`
+	Host               string `mapstructure:"host"`
+	Port               string `mapstructure:"port"`
+	LogLevel           string `mapstructure:"log_level"`
+	ReqPerMinute       int    `mapstructure:"request_per_min"`
+	PrivateKeyPath     string `mapstructure:"private_key_path"`
+	PublicKeyPath      string `mapstructure:"public_key_path"`
+	InsecureSkipVerify bool   `mapstructure:"insecure_skip_verify"`
 }
 
 func Load() *Config {

@@ -11,7 +11,7 @@ type Config struct {
 	Password             string `mapstructure:"password"`
 	ClientPrivateKeyPath string `mapstructure:"client_private_key_path"`
 	ClientPublicKeyPath  string `mapstructure:"client_public_key_path"`
-	SkipVerify           bool   `mapstructure:"skip_verify"`
+	InsecureSkipVerify   bool   `mapstructure:"insecure_skip_verify"`
 }
 
 func Load() *Config {
