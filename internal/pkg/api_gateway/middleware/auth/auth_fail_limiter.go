@@ -2,7 +2,9 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	redis2 "github.com/redis/go-redis/v9"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
 	"google.golang.org/grpc/codes"
@@ -30,7 +32,10 @@ func (l *Limiter) Allow(ctx context.Context, key string) error {
 	blockKey := fmt.Sprintf("throttle:block:%s", key)
 
 	blocked, err := l.client.Redis.Get(ctx, blockKey).Result()
-	if err == nil && blocked == "1" {
+	if err != nil && !errors.Is(err, redis2.Nil) {
+		return status.Error(codes.Internal, err.Error())
+	}
+	if blocked == "1" {
 		return ErrExceededLimit
 	}
 
@@ -39,20 +44,17 @@ func (l *Limiter) Allow(ctx context.Context, key string) error {
 		return status.Error(codes.Internal, err.Error())
 	}
 
-	if count == 1 {
-		err = l.client.Redis.Expire(ctx, key, time.Minute).Err()
-	} else {
-		l.client.Redis.Expire(ctx, key, time.Minute)
-	}
-
-	if err != nil {
-		return status.Error(codes.Internal, err.Error())
+	ttl := l.client.Redis.TTL(ctx, key).Val()
+	if ttl < 0 {
+		if err = l.client.Redis.Expire(ctx, key, time.Minute).Err(); err != nil {
+			return status.Error(codes.Internal, err.Error())
+		}
 	}
 
 	if int(count) > l.cfg.Auth.MaxAttempts {
-		err = l.client.Redis.SetEx(ctx, blockKey, "1", l.cfg.Auth.LockoutDuration).Err()
+		err = l.client.Redis.Set(ctx, blockKey, "1", l.cfg.Auth.LockoutDuration).Err()
 		if err != nil {
-			return err
+			return status.Error(codes.Internal, err.Error())
 		}
 		return ErrExceededLimit
 	}

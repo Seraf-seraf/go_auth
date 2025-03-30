@@ -4,6 +4,8 @@ import (
 	"context"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"time"
 )
 
@@ -30,13 +32,13 @@ func (l *Limiter) Allow(ctx context.Context, key string) error {
 	}
 
 	if count == 1 {
-		if err = l.client.Redis.SetEx(ctx, key, 1, time.Minute).Err(); err != nil {
+		if err = l.client.Redis.Expire(ctx, key, time.Minute).Err(); err != nil {
 			return err
 		}
 	}
 
 	if int(count) > l.cfg.HttpServer.RequestPerMin {
-		return nil
+		return status.Error(codes.ResourceExhausted, "превышен лимит запросов в минуту")
 	}
 
 	return nil

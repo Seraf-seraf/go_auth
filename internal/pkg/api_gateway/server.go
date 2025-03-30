@@ -2,7 +2,6 @@ package api_gateway
 
 import (
 	"crypto/tls"
-	"github.com/sirupsen/logrus"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	tls2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/tls"
 	"golang.org/x/net/http2"
@@ -67,7 +66,7 @@ func (s *Server) GetListener() net.Listener {
 	return l
 }
 
-func (s *Server) Serve(lis net.Listener, log logrus.FieldLogger) {
+func (s *Server) Serve(lis net.Listener) {
 	log.Printf("HTTP сервер запущен на %s", s.Server.Addr)
 	if err := s.Server.ServeTLS(lis, "", ""); err != nil {
 		log.Print(err)

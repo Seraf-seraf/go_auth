@@ -4,8 +4,8 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/logger"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
+	"log"
 	"os"
 	"os/signal"
 	"syscall"
@@ -16,10 +16,6 @@ func main() {
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
 
 	cfg := config.MustLoad()
-	log, err := logger.GetLogger(cfg)
-	if err != nil {
-		log.Fatalf("ошибка инициализации логгера %v", err)
-	}
 
 	db, err := database.NewClient(cfg)
 	if err != nil {
@@ -35,10 +31,6 @@ func main() {
 	defer redisClient.Close()
 	log.Println("Успешное подключение к redis")
 
-	if err != nil {
-		log.Fatalf("ошибка создания сетевого слушателя %v", err)
-	}
-
 	handler, err := api_gateway.NewGatewayHandler(cfg, db, redisClient)
 	if err != nil {
 		log.Fatalf("ошибка создания HTTP шлюза: %v", err)
@@ -49,7 +41,7 @@ func main() {
 		log.Fatalf("ошибка создания HTTP сервера: %v", err)
 	}
 
-	go httpServer.Serve(httpServer.GetListener(), log)
+	go httpServer.Serve(httpServer.GetListener())
 
 	<-stop
 }
