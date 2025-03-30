@@ -6,6 +6,7 @@ import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/throttle"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/manager/repository_manager"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
@@ -59,6 +60,7 @@ func NewGatewayHandler(
 
 	mux := runtime.NewServeMux(
 		runtime.WithMiddlewares(throttleMiddleware, authMiddleware),
+		runtime.WithErrorHandler(errors.NewErrorHandler()),
 	)
 
 	err = a.RegisterAuthHandlerServer(ctx, mux, auth.NewService(tokenService, repositoryManager.UserRepo))
