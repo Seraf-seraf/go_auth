@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/go-redis/redis_rate/v10"
+	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/errors"
 	"google.golang.org/grpc/codes"
 	"net/http"
@@ -15,7 +16,7 @@ import (
 func NewThrottleMiddleware(
 	cfg *config.Config,
 	redisClient *redis.Client,
-) (func(http.Handler) http.Handler, error) {
+) (runtime.Middleware, error) {
 	if redisClient == nil {
 		return nil, redis.ErrRedisClientIsNil
 	}
@@ -24,8 +25,8 @@ func NewThrottleMiddleware(
 		return nil, config.ErrConfigIsNil
 	}
 
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return func(next runtime.HandlerFunc) runtime.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request, pathParams map[string]string) {
 			clientIP := r.RemoteAddr
 			key := fmt.Sprintf("throttle:%s", clientIP)
 
@@ -41,7 +42,7 @@ func NewThrottleMiddleware(
 				return
 			}
 
-			next.ServeHTTP(w, r)
-		})
+			next(w, r, pathParams)
+		}
 	}, nil
 }

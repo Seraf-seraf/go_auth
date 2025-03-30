@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/throttle"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/manager/repository_manager"
@@ -48,13 +47,6 @@ func NewGatewayHandler(
 		return nil, err
 	}
 
-	mux := runtime.NewServeMux()
-
-	err = a.RegisterAuthHandlerServer(ctx, mux, auth.NewService(tokenService, repositoryManager.UserRepo))
-	if err != nil {
-		return nil, err
-	}
-
 	throttleMiddleware, err := throttle.NewThrottleMiddleware(cfg, redisClient)
 	if err != nil {
 		return nil, err
@@ -65,10 +57,19 @@ func NewGatewayHandler(
 		return nil, err
 	}
 
+	mux := runtime.NewServeMux(
+		runtime.WithMiddlewares(throttleMiddleware, authMiddleware),
+	)
+
+	err = a.RegisterAuthHandlerServer(ctx, mux, auth.NewService(tokenService, repositoryManager.UserRepo))
+	if err != nil {
+		return nil, err
+	}
+
 	err = p.RegisterPingHandlerServer(ctx, mux, &ping.Service{})
 	if err != nil {
 		return nil, err
 	}
 
-	return middleware.Apply(mux, authMiddleware, throttleMiddleware), nil
+	return mux, nil
 }
