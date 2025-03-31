@@ -7,6 +7,10 @@ import (
 )
 
 func GetPathFromProjectRoot(path string) string {
+	if filepath.IsAbs(path) {
+		return path
+	}
+
 	dir, err := os.Getwd()
 	if err != nil {
 		log.Fatal(err)
