@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/cors"
 	auth2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/throttle"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/errors"
@@ -58,20 +59,20 @@ func NewGatewayHandler(
 		return nil, err
 	}
 
-	mux := runtime.NewServeMux(
+	handler := runtime.NewServeMux(
 		runtime.WithMiddlewares(throttleMiddleware, authMiddleware),
 		runtime.WithErrorHandler(errors.NewErrorHandler()),
 	)
 
-	err = a.RegisterAuthHandlerServer(ctx, mux, auth.NewService(tokenService, repositoryManager.UserRepo))
+	err = a.RegisterAuthHandlerServer(ctx, handler, auth.NewService(tokenService, repositoryManager.UserRepo))
 	if err != nil {
 		return nil, err
 	}
 
-	err = p.RegisterPingHandlerServer(ctx, mux, &ping.Service{})
+	err = p.RegisterPingHandlerServer(ctx, handler, &ping.Service{})
 	if err != nil {
 		return nil, err
 	}
 
-	return mux, nil
+	return cors.NewCorsHandler().Handler(handler), nil
 }
