@@ -33,3 +33,8 @@ example:
 bin/tools migrate down
 bin/tools migrate up
 ```
+
+Чтобы настроить swagger, нужно для файлов .swagger.json указать host, на котором запущем api gateway.
+```text
+"host": "localhost:8080",
+```

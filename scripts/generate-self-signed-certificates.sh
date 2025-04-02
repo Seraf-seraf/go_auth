@@ -11,7 +11,7 @@ openssl rsa -pubout -in certs/jwt/private_key.pem -out certs/jwt/public_key.pem
 
 # Генерация единого CA сертификата
 echo "Generating CA certificate..."
-openssl req -x509 -newkey rsa:4096 -keyout certs/http_server/ca.key -out certs/http_server/ca.crt -days 365 -nodes -subj "/CN=ritm-sso-ca" -addext "subjectAltName = DNS:localhost,IP:127.0.0.1,IP:0.0.0.0"
+openssl req -x509 -newkey rsa:4096 -keyout certs/http_server/ca.key -out certs/http_server/ca.crt -days 365 -nodes -subj "/CN=localhost" -addext "subjectAltName = DNS:localhost,IP:127.0.0.1,IP:0.0.0.0"
 
 # Генерация сертификатов для HTTP сервера
 echo "Generating HTTP server certificates..."

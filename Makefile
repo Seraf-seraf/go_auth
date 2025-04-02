@@ -23,4 +23,4 @@ test:
 	go test -coverprofile=test/coverage/coverage.out ./... && \
     go tool cover -html=test/coverage/coverage.out -o test/coverage/coverage.html
 
-.PHONY: test
+.PHONY: up down sql_migration go_migration start_server test proto

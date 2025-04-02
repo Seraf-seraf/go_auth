@@ -1,4 +1,16 @@
 services:
+  swagger:
+    image: swaggerapi/swagger-ui
+    ports:
+      - "9090:8080"
+    volumes:
+      - ./docs/auth:/usr/share/nginx/html/docs/auth
+      - ./docs/ping:/usr/share/nginx/html/docs/ping
+    environment:
+      - URL=/docs/auth/auth.swagger.json
+    networks:
+      - sso
+
   app:
     build:
       context: .
@@ -8,8 +20,6 @@ services:
         uid: "$UID"
     env_file:
       - .env
-    ports:
-      - "${APP_GRPC_PORT:-50001}:${APP_GRPC_PORT:-50001}"
     volumes:
       - ./:/app
       - ~/.ssh:/root/.ssh:ro
