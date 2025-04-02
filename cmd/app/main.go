@@ -2,6 +2,7 @@ package main
 
 import (
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	log2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/log"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
@@ -14,6 +15,9 @@ import (
 func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+
+	log2.SetUp()
+	defer log2.CloseLogFile()
 
 	cfg := config.MustLoad()
 
