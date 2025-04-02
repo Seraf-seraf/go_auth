@@ -2,7 +2,7 @@ services:
   swagger:
     image: swaggerapi/swagger-ui
     ports:
-      - "9090:8080"
+      - "${SWAGGER_PORT:-9090}:8080"
     volumes:
       - ./docs/auth:/usr/share/nginx/html/docs/auth
       - ./docs/ping:/usr/share/nginx/html/docs/ping
