@@ -1,6 +1,5 @@
 auth:
   max_attempts: 5
-  lockout_duration: 10
 
 database:
   host: "localhost"

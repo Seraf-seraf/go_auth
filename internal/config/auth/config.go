@@ -2,12 +2,10 @@ package auth
 
 import (
 	"github.com/spf13/viper"
-	"time"
 )
 
 type Config struct {
-	MaxAttempts     int           `mapstructure:"max_attempts"`
-	LockoutDuration time.Duration `mapstructure:"lockout_duration"`
+	MaxAttempts int `mapstructure:"max_attempts"`
 }
 
 func Load() *Config {

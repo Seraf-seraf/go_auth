@@ -2,6 +2,8 @@ package auth
 
 import (
 	"context"
+	"fmt"
+	"github.com/go-redis/redis_rate/v10"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/errors"
@@ -41,15 +43,18 @@ func NewAuthMiddleware(
 					return
 				}
 
-				authFailLimiter, err := NewtLimiter(redisClient, cfg)
+				key := fmt.Sprintf("throttle:auth:%s", clientIP)
+
+				limiter := redis_rate.NewLimiter(redisClient.Redis)
+				limit := redis_rate.PerHour(cfg.Auth.MaxAttempts)
+
+				res, err := limiter.Allow(context.Background(), key, limit)
 				if err != nil {
 					errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
 					return
 				}
-
-				err = authFailLimiter.Allow(r.Context(), clientIP)
-				if err != nil {
-					errors.ErrorJsonWrapper(w, err.Error(), codes.ResourceExhausted)
+				if res.Allowed == 0 {
+					errors.ErrorJsonWrapper(w, "превышено кол-во попыток аутентификации", codes.ResourceExhausted)
 					return
 				}
 			}
@@ -72,7 +77,7 @@ func NewAuthMiddleware(
 			}
 
 			if blocked {
-				errors.ErrorJsonWrapper(w, ErrExceededLimit.Error(), codes.PermissionDenied)
+				errors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
 				return
 			}
 

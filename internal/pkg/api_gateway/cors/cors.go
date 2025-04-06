@@ -16,7 +16,7 @@ func NewCorsHandler() *cors.Cors {
 			http.MethodOptions,
 		},
 		AllowedHeaders:   []string{"*"},
-		MaxAge:           86400,
+		MaxAge:           600,
 		AllowCredentials: true,
 	})
 }
