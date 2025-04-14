@@ -105,7 +105,7 @@
 				
 				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (81.5%)</option>
 				
-				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (62.1%)</option>
+				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (77.0%)</option>
 				
 				<option value="file26">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database/database.go (0.0%)</option>
 				
@@ -1478,37 +1478,37 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
         <span class="cov8" title="1">return &amp;a.LogoutResponse{Message: "Выход выполнен"}, nil</span>
 }
 
-func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest) (*a.TokenResponse, error) <span class="cov0" title="0">{
+func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest) (*a.TokenResponse, error) <span class="cov8" title="1">{
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
 
-        <span class="cov0" title="0">refreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
+        <span class="cov8" title="1">refreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrUnauthenticated
         }</span>
 
-        <span class="cov0" title="0">validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
+        <span class="cov8" title="1">validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(refreshToken)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, models.ErrUnauthenticated
+        }</span>
+
+        <span class="cov8" title="1">user, err := s.userRepo.FindById(validRefreshToken.UserID)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrUnauthenticated
         }</span>
 
-        <span class="cov0" title="0">user, err := s.userRepo.FindById(validRefreshToken.UserID)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, models.ErrUnauthenticated
-        }</span>
-
-        <span class="cov0" title="0">newAccessToken, newRefreshToken, err := s.generateTokens(user)
+        <span class="cov8" title="1">newAccessToken, newRefreshToken, err := s.generateTokens(user)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">err = s.tokenSrv.DeleteRefreshToken(validRefreshToken)
+        <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(validRefreshToken)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.Internal, "Ошибка при удалении refresh токена")
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.TokenResponse{
+        <span class="cov8" title="1">return &amp;a.TokenResponse{
                 AccessToken:  newAccessToken.Token,
                 RefreshToken: newRefreshToken.Token,
         }, nil</span>

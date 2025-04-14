@@ -68,6 +68,16 @@ func (s *AuthServiceTestSuite) TestRegister() {
 			defer resp.Body.Close()
 
 			assert.Equal(t, tt.httpStatus, resp.StatusCode)
+			if tt.httpStatus == http.StatusOK {
+				body, err := io.ReadAll(resp.Body)
+
+				var tokenResp auth.TokenResponse
+				err = json.Unmarshal(body, &tokenResp)
+				assert.NoError(t, err)
+				assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+				assert.NotEmpty(t, tokenResp.AccessToken)
+				assert.NotEmpty(t, tokenResp.RefreshToken)
+			}
 		})
 	}
 }
@@ -129,6 +139,8 @@ func (s *AuthServiceTestSuite) TestLogin() {
 				err = json.Unmarshal(body, &tokenResp)
 				assert.NoError(t, err)
 				assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+				assert.NotEmpty(t, tokenResp.AccessToken)
+				assert.NotEmpty(t, tokenResp.RefreshToken)
 			}
 		})
 	}
@@ -142,16 +154,8 @@ func (s *AuthServiceTestSuite) TestLogout() {
 		"application/json",
 		strings.NewReader(`{"email": "test_logout@test.com", "password": "password"}`),
 	)
-	resp.Body.Close()
 	assert.NoError(t, err)
-
-	resp, err = http.Post(
-		s.testServer.URL+"/api/v1/login",
-		"application/json",
-		strings.NewReader(`{"email": "test_logout@test.com", "password": "password"}`),
-	)
 	defer resp.Body.Close()
-	assert.NoError(t, err)
 
 	body, err := io.ReadAll(resp.Body)
 	assert.NoError(t, err)
@@ -165,7 +169,6 @@ func (s *AuthServiceTestSuite) TestLogout() {
 		name       string
 		token      string
 		httpStatus int
-		message    string
 	}{
 		{
 			name:       "Неправильный префикс Bearer",
@@ -283,4 +286,77 @@ func (s *AuthServiceTestSuite) TestResetPassword() {
 	assert.IsType(t, &auth.ResetPasswordResponse{}, &resPassResp)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	assert.Equal(t, "unimplemented handler", resPassResp.Message)
+}
+
+func (s *AuthServiceTestSuite) TestRefreshTokens() {
+	t := s.T()
+
+	resp, err := http.Post(
+		s.testServer.URL+"/api/v1/register",
+		"application/json",
+		strings.NewReader(`{"email": "test_refresh_tokens@test.com", "password": "password"}`),
+	)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	var tokenResp auth.TokenResponse
+	err = json.Unmarshal(body, &tokenResp)
+	assert.NoError(t, err)
+	assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+
+	tests := []struct {
+		name       string
+		token      string
+		httpStatus int
+	}{
+		{
+			"валидный access токен",
+			"Bearer " + tokenResp.RefreshToken,
+			http.StatusOK,
+		},
+		{
+			"неверный токен",
+			"Bearer " + tokenResp.AccessToken,
+			http.StatusUnauthorized,
+		},
+		{
+			"нет префикса у токена",
+			"",
+			http.StatusUnauthorized,
+		},
+		{
+			"пустой токен",
+			"Bearer ",
+			http.StatusUnauthorized,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/refresh_tokens", nil)
+			assert.NoError(t, err)
+
+			req.Header.Set("Authorization", tt.token)
+
+			client := &http.Client{}
+			resp, err := client.Do(req)
+			assert.NoError(t, err)
+			defer resp.Body.Close()
+
+			assert.Equal(t, tt.httpStatus, resp.StatusCode)
+
+			if tt.httpStatus == http.StatusOK {
+				var tokenResp auth.TokenResponse
+				body, err := io.ReadAll(resp.Body)
+				assert.NoError(t, err)
+				err = json.Unmarshal(body, &tokenResp)
+				assert.NoError(t, err)
+				assert.NotEmpty(t, tokenResp.AccessToken)
+				assert.NotEmpty(t, tokenResp.RefreshToken)
+			}
+		})
+	}
 }
