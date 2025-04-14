@@ -128,8 +128,94 @@ func (s *AuthServiceTestSuite) TestLogin() {
 				var tokenResp auth.TokenResponse
 				err = json.Unmarshal(body, &tokenResp)
 				assert.NoError(t, err)
-
 				assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+			}
+		})
+	}
+}
+
+func (s *AuthServiceTestSuite) TestLogout() {
+	t := s.T()
+
+	resp, err := http.Post(
+		s.testServer.URL+"/api/v1/register",
+		"application/json",
+		strings.NewReader(`{"email": "test_logout@test.com", "password": "password"}`),
+	)
+	resp.Body.Close()
+	assert.NoError(t, err)
+
+	resp, err = http.Post(
+		s.testServer.URL+"/api/v1/login",
+		"application/json",
+		strings.NewReader(`{"email": "test_logout@test.com", "password": "password"}`),
+	)
+	defer resp.Body.Close()
+	assert.NoError(t, err)
+
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	var tokenResp auth.TokenResponse
+	err = json.Unmarshal(body, &tokenResp)
+	assert.NoError(t, err)
+	assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+
+	tests := []struct {
+		name       string
+		token      string
+		httpStatus int
+		message    string
+	}{
+		{
+			name:       "Неправильный префикс Bearer",
+			token:      "Beare_r " + tokenResp.RefreshToken,
+			httpStatus: http.StatusUnauthorized,
+		},
+		{
+			name:       "Отсутствует заголовок Authorization",
+			token:      "",
+			httpStatus: http.StatusUnauthorized,
+		},
+		{
+			name:       "Пустой токен",
+			token:      "Bearer ",
+			httpStatus: http.StatusUnauthorized,
+		},
+		{
+			name:       "Неправильный токен",
+			token:      "Bearer " + tokenResp.AccessToken,
+			httpStatus: http.StatusUnauthorized,
+		},
+		{
+			name:       "Успешный выход",
+			token:      "Bearer " + tokenResp.RefreshToken,
+			httpStatus: http.StatusOK,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/logout", nil)
+			assert.NoError(t, err)
+
+			if tt.token != "" {
+				req.Header.Set("Authorization", tt.token)
+			}
+
+			client := &http.Client{}
+			respLogout, err := client.Do(req)
+			assert.NoError(t, err)
+			defer respLogout.Body.Close()
+
+			assert.Equal(t, tt.httpStatus, respLogout.StatusCode)
+
+			if tt.httpStatus == http.StatusOK {
+				var logoutResp auth.LogoutResponse
+				body, err := io.ReadAll(respLogout.Body)
+				assert.NoError(t, err)
+				err = json.Unmarshal(body, &logoutResp)
+				assert.NoError(t, err)
 			}
 		})
 	}
