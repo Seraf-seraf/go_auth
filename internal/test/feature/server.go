@@ -3,6 +3,7 @@ package feature
 import (
 	"github.com/stretchr/testify/require"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/jwt"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
@@ -24,6 +25,9 @@ func NewTestSerer(t *testing.T) *httptest.Server {
 		Jwt: &jwt.Config{
 			PrivateKeyPath: utils.GetPathFromProjectRoot("internal/test/testdata/key.test"),
 			PublicKeyPath:  utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
+		},
+		Auth: &auth.Config{
+			MaxAttempts: 20,
 		},
 	}
 
