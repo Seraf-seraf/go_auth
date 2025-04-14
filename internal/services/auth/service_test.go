@@ -1,9 +1,12 @@
 package auth_test
 
 import (
+	"encoding/json"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature"
+	"gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -65,6 +68,69 @@ func (s *AuthServiceTestSuite) TestRegister() {
 			defer resp.Body.Close()
 
 			assert.Equal(t, tt.httpStatus, resp.StatusCode)
+		})
+	}
+}
+
+func (s *AuthServiceTestSuite) TestLogin() {
+	t := s.T()
+
+	// test user for login
+	resp, err := http.Post(
+		s.testServer.URL+"/api/v1/register",
+		"application/json",
+		strings.NewReader(`{"email": "test_login@test.com", "password": "password"}`),
+	)
+	resp.Body.Close()
+	assert.NoError(t, err)
+
+	tests := []struct {
+		name       string
+		payload    string
+		httpStatus int
+	}{
+		{
+			"валидный запрос",
+			`{"email": "test_login@test.com", "password": "password"}`,
+			http.StatusOK,
+		},
+		{
+			"неправильный пароль",
+			`{"email": "test_login@test.com", "password": "p"}`,
+			http.StatusBadRequest,
+		},
+		{
+			"неправильный формат почты",
+			`{"email": "test_logintest.com", "password": "p"}`,
+			http.StatusBadRequest,
+		},
+		{
+			"пользователь не существует",
+			`{"email": "test_login2222@test.com", "password": "password"}`,
+			http.StatusBadRequest,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resp, err = http.Post(
+				s.testServer.URL+"/api/v1/login",
+				"application/json",
+				strings.NewReader(tt.payload),
+			)
+			defer resp.Body.Close()
+			assert.NoError(t, err)
+			assert.Equal(t, tt.httpStatus, resp.StatusCode)
+
+			if tt.httpStatus == http.StatusOK {
+				body, err := io.ReadAll(resp.Body)
+
+				var tokenResp auth.TokenResponse
+				err = json.Unmarshal(body, &tokenResp)
+				assert.NoError(t, err)
+
+				assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+			}
 		})
 	}
 }
