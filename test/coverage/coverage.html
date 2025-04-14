@@ -81,7 +81,7 @@
 				
 				<option value="file12">gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/handler.go (0.0%)</option>
 				
-				<option value="file13">gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/auth/auth_header_extractor.go (0.0%)</option>
+				<option value="file13">gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/auth/auth_header_extractor.go (87.5%)</option>
 				
 				<option value="file14">gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway/middleware/auth/middleware.go (0.0%)</option>
 				
@@ -694,19 +694,19 @@ import (
         "strings"
 )
 
-func Extract(r *http.Request) (string, bool) <span class="cov0" title="0">{
+func Extract(r *http.Request) (string, bool) <span class="cov8" title="1">{
         authHeader := r.Header.Get("Authorization")
         if authHeader == "" </span><span class="cov0" title="0">{
                 return "", false
         }</span>
 
-        <span class="cov0" title="0">const prefix = "Bearer "
-        if strings.HasPrefix(authHeader, prefix) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">const prefix = "Bearer "
+        if strings.HasPrefix(authHeader, prefix) </span><span class="cov8" title="1">{
                 token := strings.TrimPrefix(authHeader, prefix)
                 return token, true
         }</span>
 
-        <span class="cov0" title="0">return "", false</span>
+        <span class="cov8" title="1">return "", false</span>
 }
 </pre>
 		
