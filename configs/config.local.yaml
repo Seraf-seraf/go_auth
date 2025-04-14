@@ -2,7 +2,7 @@ auth:
   max_attempts: 5
 
 database:
-  host: "localhost"
+  host: "pgsql"
   port: 5432
   database: "postgres"
   username: "postgres"
@@ -12,7 +12,7 @@ database:
   ssl_mode: "require"
 
 http_server:
-  host: "localhost"
+  host: "0.0.0.0"
   port: 8080
   request_per_min: 50
   private_key_path: "./certs/http_server/server.key"
@@ -24,9 +24,9 @@ jwt:
   public_key_path: "./certs/jwt/public_key.pem"
 
 redis:
-  host: "localhost"
+  host: "redis"
   port: 0
-  tls_port: 6379
+  tls_port: 7789
   password: redis
   client_private_key_path: "./certs/redis/client.key"
   client_public_key_path: "./certs/redis/client.crt"
