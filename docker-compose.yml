@@ -9,9 +9,9 @@ services:
     environment:
       - URL=/docs/auth/auth.swagger.json
     networks:
-      - sso
+      - ritm_sail
 
-  app:
+  sso_app:
     build:
       context: .
       dockerfile: ./build/package/local/Dockerfile
@@ -24,8 +24,10 @@ services:
       - ./:/app
       - ~/.ssh:/root/.ssh:ro
       - ~/.ssh/known_hosts:/root/.ssh/known_hosts
+    ports:
+      - "8080:8080"
     networks:
-      - sso
+      - ritm_sail
     depends_on:
       - pgsql
       - redis
@@ -46,7 +48,7 @@ services:
     volumes:
       - "pgsql:/var/lib/postgresql/data"
     networks:
-      - sso
+      - ritm_sail
     ports:
       - "${DB_PORT:-5432}:5432"
     healthcheck:
@@ -68,7 +70,7 @@ services:
     volumes:
       - "redis:/data"
     networks:
-      - sso
+      - ritm_sail
     healthcheck:
       test: [
         "CMD",
@@ -83,8 +85,8 @@ services:
 
 
 networks:
-  sso:
-    driver: bridge
+  ritm_sail:
+    external: true
 
 volumes:
   pgsql:
