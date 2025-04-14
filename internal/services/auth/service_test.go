@@ -220,3 +220,19 @@ func (s *AuthServiceTestSuite) TestLogout() {
 		})
 	}
 }
+
+func (s *AuthServiceTestSuite) TestGetJWK() {
+	t := s.T()
+
+	resp, err := http.Get(s.testServer.URL + "/api/v1/.well-known/jwks.json")
+	defer resp.Body.Close()
+	assert.NoError(t, err)
+
+	var jwkResp auth.GetJWKResponse
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+	err = json.Unmarshal(body, &jwkResp)
+	assert.NoError(t, err)
+	assert.IsType(t, &auth.GetJWKResponse{}, &jwkResp)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
