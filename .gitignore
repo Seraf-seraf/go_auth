@@ -15,3 +15,11 @@
 .idea
 
 vendor/
+
+*.crt
+*.csr
+*.key
+*.pem
+*.srl
+
+.env

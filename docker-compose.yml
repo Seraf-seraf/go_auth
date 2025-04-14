@@ -1,0 +1,93 @@
+services:
+  swagger:
+    image: swaggerapi/swagger-ui
+    ports:
+      - "${SWAGGER_PORT:-9090}:8080"
+    volumes:
+      - ./docs/auth:/usr/share/nginx/html/docs/auth
+      - ./docs/ping:/usr/share/nginx/html/docs/ping
+    environment:
+      - URL=/docs/auth/auth.swagger.json
+    networks:
+      - sso
+
+  app:
+    build:
+      context: .
+      dockerfile: ./build/package/local/Dockerfile
+      args:
+        user: "$USERNAME"
+        uid: "$UID"
+    env_file:
+      - .env
+    volumes:
+      - ./:/app
+      - ~/.ssh:/root/.ssh:ro
+      - ~/.ssh/known_hosts:/root/.ssh/known_hosts
+    networks:
+      - sso
+    depends_on:
+      - pgsql
+      - redis
+
+  pgsql:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: build/package/local/Dockerfile_postgres
+    env_file:
+      - .env
+    environment:
+      TZ: "Europe/Moscow"
+      PGPASSWORD: "${DB_PASSWORD:-postgres}"
+      POSTGRES_DB: "${DB_DATABASE:-postgres}"
+      POSTGRES_USER: "${DB_USERNAME:-postgres}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:-postgres}"
+    volumes:
+      - "pgsql:/var/lib/postgresql/data"
+    networks:
+      - sso
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test:
+        ["CMD", "pg_isready", "-q", "-d", "${DB_PASSWORD:-postgres}", "-U", "${DB_USERNAME:-postgres}",]
+      retries: 3
+      timeout: 5s
+
+  redis:
+    build:
+      context: .
+      dockerfile: build/package/local/Dockerfile_redis
+      args:
+        - REDISCLI_AUTH=${REDISCLI_AUTH:-redis}
+    restart: unless-stopped
+    ports:
+      - "$REDIS_TLS_PORT:$REDIS_TLS_PORT"
+#      - "$REDIS_PORT:$REDIS_PORT" disabled by redis.conf
+    volumes:
+      - "redis:/data"
+    networks:
+      - sso
+    healthcheck:
+      test: [
+        "CMD",
+        "redis-cli",
+        "--tls",
+        "--cert", "/usr/local/etc/redis/secrets/client.crt",
+        "--key", "/usr/local/etc/redis/secrets/client.key",
+        "ping"
+      ]
+      retries: 3
+      timeout: 5s
+
+
+networks:
+  sso:
+    driver: bridge
+
+volumes:
+  pgsql:
+    driver: local
+  redis:
+    driver: local

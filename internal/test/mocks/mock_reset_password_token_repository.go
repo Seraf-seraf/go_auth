@@ -1,0 +1,49 @@
+package mock
+
+import (
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+	"time"
+)
+
+type ResetPasswordTokenRepository struct {
+	interfaces.ResetPasswordTokenRepository
+}
+
+func NewResetPasswordTokenRepository() interfaces.ResetPasswordTokenRepository {
+	return &ResetPasswordTokenRepository{}
+}
+
+func (r *ResetPasswordTokenRepository) CreateResetPasswordToken(
+	t *models.ResetPasswordToken,
+) (*models.ResetPasswordToken, error) {
+	return t, nil
+}
+
+func (r *ResetPasswordTokenRepository) FindResetPasswordToken(
+	t string,
+) (*models.ResetPasswordToken, error) {
+	someUser := &models.User{}
+
+	return &models.ResetPasswordToken{
+		ID:        5,
+		UserID:    someUser.ID,
+		Token:     t,
+		ExpiresAt: time.Now().Add(token.ResetPasswordTokenTtl),
+		CreatedAt: nil,
+		User:      someUser,
+	}, nil
+}
+
+func (r *ResetPasswordTokenRepository) DeleteResetPasswordToken(
+	_ *models.ResetPasswordToken,
+) error {
+	return nil
+}
+
+func (r *ResetPasswordTokenRepository) DeleteUserTokens(
+	_ *models.User,
+) error {
+	return nil
+}

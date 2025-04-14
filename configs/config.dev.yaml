@@ -1,0 +1,33 @@
+auth:
+  max_attempts: 5
+
+database:
+  host: "localhost"
+  port: 5432
+  database: "postgres"
+  username: "postgres"
+  password: "postgres"
+  client_private_key_path: "./certs/postgres/client.key"
+  client_public_key_path: "./certs/postgres/client.crt"
+  ssl_mode: "require"
+
+http_server:
+  host: "localhost"
+  port: 8080
+  request_per_min: 50
+  private_key_path: "./certs/http_server/server.key"
+  public_key_path: "./certs/http_server/server.crt"
+  insecure_skip_verify: true
+
+jwt:
+  private_key_path: "./certs/jwt/private_key.pem"
+  public_key_path: "./certs/jwt/public_key.pem"
+
+redis:
+  host: "localhost"
+  port: 0
+  tls_port: 6379
+  password: redis
+  client_private_key_path: "./certs/redis/client.key"
+  client_public_key_path: "./certs/redis/client.crt"
+  insecure_skip_verify: true

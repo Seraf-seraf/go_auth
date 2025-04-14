@@ -1,0 +1,21 @@
+package token_test
+
+import (
+	"github.com/stretchr/testify/assert"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/unit"
+	"testing"
+)
+
+func TestAddTokenToBlacklist(t *testing.T) {
+	s := unit.NewTestTokenService(t)
+	someUser := &models.User{}
+	token, _ := s.CreateRefreshToken(someUser)
+
+	err := s.AddTokenToBlacklist(token.Token)
+	assert.NoError(t, err, "При добавлении токена в черный список возникла ошибка")
+
+	isBlocked, err := s.IsBlocked(token.Token)
+	assert.NoError(t, err, "При проверке токена в черном списке возникла ошибка")
+	assert.True(t, isBlocked, "Токен не в черном списке!")
+}
