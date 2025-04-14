@@ -105,7 +105,7 @@
 				
 				<option value="file24">gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/user_repository.go (81.5%)</option>
 				
-				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (57.5%)</option>
+				<option value="file25">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/auth/service.go (62.1%)</option>
 				
 				<option value="file26">gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database/database.go (0.0%)</option>
 				
@@ -1534,22 +1534,22 @@ func (s *Service) GetJWK(_ context.Context, req *a.GetJWKRequest) (*a.GetJWKResp
         }, nil</span>
 }
 
-func (s *Service) GenerateResetPasswordToken(_ context.Context, req *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) <span class="cov0" title="0">{
+func (s *Service) GenerateResetPasswordToken(_ context.Context, req *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) <span class="cov8" title="1">{
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.ResetPasswordResponse{
+        <span class="cov8" title="1">return &amp;a.ResetPasswordResponse{
                 Message: "unimplemented handler",
         }, nil</span>
 }
 
-func (s *Service) ResetPassword(_ context.Context, req *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) <span class="cov0" title="0">{
+func (s *Service) ResetPassword(_ context.Context, req *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) <span class="cov8" title="1">{
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.ResetPasswordResponse{
+        <span class="cov8" title="1">return &amp;a.ResetPasswordResponse{
                 Message: "unimplemented handler",
         }, nil</span>
 }

@@ -199,9 +199,7 @@ func (s *AuthServiceTestSuite) TestLogout() {
 			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/logout", nil)
 			assert.NoError(t, err)
 
-			if tt.token != "" {
-				req.Header.Set("Authorization", tt.token)
-			}
+			req.Header.Set("Authorization", tt.token)
 
 			client := &http.Client{}
 			respLogout, err := client.Do(req)
@@ -235,4 +233,54 @@ func (s *AuthServiceTestSuite) TestGetJWK() {
 	assert.NoError(t, err)
 	assert.IsType(t, &auth.GetJWKResponse{}, &jwkResp)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
+// unimplemented handler
+func (s *AuthServiceTestSuite) TestGenerateResetPasswordToken() {
+	t := s.T()
+
+	resp, err := http.Post(
+		s.testServer.URL+"/api/v1/recovery_password",
+		"application/json",
+		strings.NewReader(`{"email": "test_reset_password@test.com"}`),
+	)
+	defer resp.Body.Close()
+	assert.NoError(t, err)
+
+	var genResPassToken auth.ResetPasswordResponse
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+	err = json.Unmarshal(body, &genResPassToken)
+	assert.NoError(t, err)
+	assert.IsType(t, &auth.ResetPasswordResponse{}, &genResPassToken)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, "unimplemented handler", genResPassToken.Message)
+}
+
+// unimplemented handler
+func (s *AuthServiceTestSuite) TestResetPassword() {
+	t := s.T()
+
+	req, err := http.NewRequest(
+		http.MethodPost,
+		s.testServer.URL+"/api/v1/reset_password",
+		strings.NewReader(`{"newPassword": "new_password"}`),
+	)
+	assert.NoError(t, err)
+
+	req.Header.Set("Authorization", "Bearer unimplemented token")
+
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	var resPassResp auth.ResetPasswordResponse
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+	err = json.Unmarshal(body, &resPassResp)
+	assert.NoError(t, err)
+	assert.IsType(t, &auth.ResetPasswordResponse{}, &resPassResp)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	assert.Equal(t, "unimplemented handler", resPassResp.Message)
 }
