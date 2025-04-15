@@ -19,7 +19,7 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 	modelToken := &models.RefreshToken{
 		UserID:    user.ID,
 		Token:     stringToken,
-		ExpiresAt: now.Add(RefreshTokenTtl),
+		ExpiresAt: now.Add(RefreshTokenTtl).UTC(),
 		CreatedAt: &now,
 		User:      user,
 	}
