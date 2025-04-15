@@ -78,6 +78,7 @@ services:
         "--tls",
         "--cert", "/usr/local/etc/redis/secrets/client.crt",
         "--key", "/usr/local/etc/redis/secrets/client.key",
+        "-p", "$REDIS_TLS_PORT",
         "ping"
       ]
       retries: 3
