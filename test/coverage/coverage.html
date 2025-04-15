@@ -1756,8 +1756,8 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <sp
         claims := jwt.MapClaims{
                 "iss":        s.cfg.HttpServer.Host,
                 "sub":        fmt.Sprintf("%v", user.ID),
-                "iat":        time.Now().Unix(),
-                "exp":        time.Now().Add(AccessTokenTtl).Unix(),
+                "iat":        time.Now().UTC().Unix(),
+                "exp":        time.Now().Add(AccessTokenTtl).UTC().Unix(),
                 "token_type": "access_token",
         }
 
@@ -1855,7 +1855,7 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
         <span class="cov8" title="1">modelToken := &amp;models.RefreshToken{
                 UserID:    user.ID,
                 Token:     stringToken,
-                ExpiresAt: now.Add(RefreshTokenTtl),
+                ExpiresAt: now.Add(RefreshTokenTtl).UTC(),
                 CreatedAt: &amp;now,
                 User:      user,
         }
@@ -1912,7 +1912,7 @@ func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPass
         <span class="cov8" title="1">tokenModel := &amp;models.ResetPasswordToken{
                 UserID:    user.ID,
                 Token:     token,
-                ExpiresAt: now.Add(ResetPasswordTokenTtl),
+                ExpiresAt: now.Add(ResetPasswordTokenTtl).UTC(),
                 CreatedAt: &amp;now,
                 User:      user,
         }

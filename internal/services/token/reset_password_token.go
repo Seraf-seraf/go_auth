@@ -19,7 +19,7 @@ func (s *Service) CreateResetPasswordToken(user *models.User) (*models.ResetPass
 	tokenModel := &models.ResetPasswordToken{
 		UserID:    user.ID,
 		Token:     token,
-		ExpiresAt: now.Add(ResetPasswordTokenTtl),
+		ExpiresAt: now.Add(ResetPasswordTokenTtl).UTC(),
 		CreatedAt: &now,
 		User:      user,
 	}

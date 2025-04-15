@@ -20,8 +20,8 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
 	claims := jwt.MapClaims{
 		"iss":        s.cfg.HttpServer.Host,
 		"sub":        fmt.Sprintf("%v", user.ID),
-		"iat":        time.Now().Unix(),
-		"exp":        time.Now().Add(AccessTokenTtl).Unix(),
+		"iat":        time.Now().UTC().Unix(),
+		"exp":        time.Now().Add(AccessTokenTtl).UTC().Unix(),
 		"token_type": "access_token",
 	}
 
