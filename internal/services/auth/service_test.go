@@ -106,8 +106,8 @@ func (s *AuthServiceTestSuite) TestLogin() {
 		},
 		{
 			"неправильный пароль",
-			`{"email": "test_login@test.com", "password": "p"}`,
-			http.StatusBadRequest,
+			`{"email": "test_login@test.com", "password": "password11111"}`,
+			http.StatusUnauthorized,
 		},
 		{
 			"неправильный формат почты",
@@ -117,7 +117,7 @@ func (s *AuthServiceTestSuite) TestLogin() {
 		{
 			"пользователь не существует",
 			`{"email": "test_login2222@test.com", "password": "password"}`,
-			http.StatusBadRequest,
+			http.StatusUnauthorized,
 		},
 	}
 
