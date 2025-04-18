@@ -15,6 +15,6 @@ type User struct {
 var (
 	ErrUserNotFound       = status.Error(codes.NotFound, "пользователь не найден")
 	ErrEmailAlreadyExists = status.Error(codes.AlreadyExists, "email занят")
-	ErrInvalidCredentials = status.Error(codes.InvalidArgument, "неверный email или пароль")
+	ErrInvalidCredentials = status.Error(codes.Unauthenticated, "неверный email или пароль")
 	ErrUnauthenticated    = status.Error(codes.Unauthenticated, "требуется авторизация")
 )
