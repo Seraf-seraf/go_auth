@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 )
 
 const (

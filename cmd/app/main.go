@@ -1,11 +1,11 @@
 package main
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	log2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/log"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/api_gateway"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 	"log"
 	"os"
 	"os/signal"

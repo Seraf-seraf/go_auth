@@ -4,10 +4,10 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"github.com/stretchr/testify/require"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
-	mock "gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/mocks"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
 	"testing"
 )
 

@@ -6,8 +6,8 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"github.com/golang-jwt/jwt/v5"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	i "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

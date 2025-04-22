@@ -1,7 +1,7 @@
 package token
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"time"
 )
 

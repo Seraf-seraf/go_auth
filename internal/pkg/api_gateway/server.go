@@ -3,8 +3,8 @@ package api_gateway
 import (
 	"context"
 	"crypto/tls"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	tls2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/tls"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	tls2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/tls"
 	"golang.org/x/net/http2"
 	"log"
 	"net"

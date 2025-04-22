@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
-	a "gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -138,24 +138,17 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 	}, nil
 }
 
-func (s *Service) GetJWK(_ context.Context, req *a.GetJWKRequest) (*a.GetJWKResponse, error) {
+func (s *Service) GetJwkSet(_ context.Context, req *a.GetJwkSetRequest) (*a.GetJwkSetResponse, error) {
 	if err := req.ValidateAll(); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	jwk, err := s.tokenSrv.GenerateJWK()
+	jwkSet, err := s.tokenSrv.GenerateJwkSet()
 	if err != nil {
 		return nil, err
 	}
 
-	return &a.GetJWKResponse{
-		Kty:       jwk.Kty,
-		N:         jwk.N,
-		E:         jwk.E,
-		Alg:       jwk.Alg,
-		Kid:       jwk.Kid,
-		PublicKey: jwk.PublicKey,
-	}, nil
+	return &a.GetJwkSetResponse{Keys: jwkSet}, nil
 }
 
 func (s *Service) GenerateResetPasswordToken(_ context.Context, req *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) {

@@ -1,7 +1,7 @@
 package log
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/utils"
 	"io"
 	"log"
 	"os"
