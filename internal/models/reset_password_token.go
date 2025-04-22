@@ -17,5 +17,4 @@ type ResetPasswordToken struct {
 
 var (
 	ErrResetPasswordTokenNotFound = status.Error(codes.NotFound, "reset_password_token не найден")
-	ErrResetPasswordTokenExpired  = status.Error(codes.Unauthenticated, "невалидный reset_password_token")
 )
