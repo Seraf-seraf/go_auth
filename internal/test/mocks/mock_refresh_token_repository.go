@@ -1,8 +1,8 @@
 package mock
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories"
 	"sort"
 	"sync"
 )

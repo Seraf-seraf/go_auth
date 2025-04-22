@@ -1,9 +1,9 @@
 package mock
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"time"
 )
 

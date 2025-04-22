@@ -5,7 +5,7 @@ import (
 	redis3 "github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go/modules/redis"
-	redis2 "gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
+	redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 	"net/url"
 	"testing"
 	"time"

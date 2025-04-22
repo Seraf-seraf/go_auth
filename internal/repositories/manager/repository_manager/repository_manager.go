@@ -2,10 +2,10 @@ package repository_manager
 
 import (
 	"fmt"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 )
 
 type RepositoryManager struct {
