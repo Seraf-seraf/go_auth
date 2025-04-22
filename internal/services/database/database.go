@@ -2,7 +2,7 @@ package database
 
 import (
 	"fmt"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"gorm.io/driver/postgres"

@@ -2,9 +2,9 @@ package token_test
 
 import (
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/unit"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit"
 	"testing"
 )
 

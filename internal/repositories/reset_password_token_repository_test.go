@@ -4,10 +4,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"testing"
 )
 

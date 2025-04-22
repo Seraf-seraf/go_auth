@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/serafim/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -106,8 +106,8 @@ func (s *AuthServiceTestSuite) TestLogin() {
 		},
 		{
 			"неправильный пароль",
-			`{"email": "test_login@test.com", "password": "p"}`,
-			http.StatusBadRequest,
+			`{"email": "test_login@test.com", "password": "password11111"}`,
+			http.StatusUnauthorized,
 		},
 		{
 			"неправильный формат почты",
@@ -117,7 +117,7 @@ func (s *AuthServiceTestSuite) TestLogin() {
 		{
 			"пользователь не существует",
 			`{"email": "test_login2222@test.com", "password": "password"}`,
-			http.StatusBadRequest,
+			http.StatusUnauthorized,
 		},
 	}
 
@@ -229,12 +229,12 @@ func (s *AuthServiceTestSuite) TestGetJWK() {
 	defer resp.Body.Close()
 	assert.NoError(t, err)
 
-	var jwkResp auth.GetJWKResponse
+	var jwkResp auth.GetJwkSetResponse
 	body, err := io.ReadAll(resp.Body)
 	assert.NoError(t, err)
 	err = json.Unmarshal(body, &jwkResp)
 	assert.NoError(t, err)
-	assert.IsType(t, &auth.GetJWKResponse{}, &jwkResp)
+	assert.IsType(t, &auth.GetJwkSetResponse{}, &jwkResp)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
 

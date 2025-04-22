@@ -5,8 +5,8 @@ import (
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
 )
 
 type AppMigrator struct {

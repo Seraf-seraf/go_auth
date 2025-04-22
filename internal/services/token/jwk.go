@@ -4,19 +4,11 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"math/big"
 )
 
-type JWK struct {
-	Kty       string
-	N         string
-	E         string
-	Alg       string
-	Kid       string
-	PublicKey string
-}
-
-func (s *Service) GenerateJWK() (*JWK, error) {
+func (s *Service) GenerateJwkSet() ([]*auth.JWK, error) {
 	n := base64.RawURLEncoding.EncodeToString(s.publicKey.N.Bytes())
 	e := base64.RawURLEncoding.EncodeToString(big.NewInt(int64(s.publicKey.E)).Bytes())
 
@@ -26,7 +18,7 @@ func (s *Service) GenerateJWK() (*JWK, error) {
 	}
 	pubKey := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubASN1})
 
-	jwk := &JWK{
+	jwk := &auth.JWK{
 		Kty:       "RSA",
 		N:         n,
 		E:         e,
@@ -35,5 +27,5 @@ func (s *Service) GenerateJWK() (*JWK, error) {
 		PublicKey: string(pubKey),
 	}
 
-	return jwk, nil
+	return []*auth.JWK{jwk}, nil
 }

@@ -2,12 +2,12 @@ package feature
 
 import (
 	"github.com/stretchr/testify/require"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/auth"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/jwt"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/pkg/api_gateway"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/jwt"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/api_gateway"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/utils"
 	"net/http/httptest"
 	"testing"
 )

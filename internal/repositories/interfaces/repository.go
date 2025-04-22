@@ -1,6 +1,6 @@
 package interfaces
 
-import "gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+import "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 
 type BlackListTokenRepository interface {
 	AddToken(string) error
