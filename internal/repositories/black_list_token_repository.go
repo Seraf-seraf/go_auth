@@ -26,9 +26,7 @@ func NewBlackListTokenRepository(redisClient *redis.Client) (i.BlackListTokenRep
 	}, nil
 }
 
-func (r *blackListTokenRepository) AddToken(token string) error {
-	ctx := context.Background()
-
+func (r *blackListTokenRepository) AddToken(ctx context.Context, token string) error {
 	result := r.client.Redis.SAdd(ctx, blacklistedTokenKey, token)
 	if result.Err() != nil {
 		return result.Err()
@@ -42,9 +40,7 @@ func (r *blackListTokenRepository) AddToken(token string) error {
 	return nil
 }
 
-func (r *blackListTokenRepository) IsBlocked(token string) (bool, error) {
-	ctx := context.Background()
-
+func (r *blackListTokenRepository) IsBlocked(ctx context.Context, token string) (bool, error) {
 	result := r.client.Redis.SIsMember(ctx, blacklistedTokenKey, token)
 	if result.Err() != nil {
 		return false, result.Err()

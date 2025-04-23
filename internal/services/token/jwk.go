@@ -6,7 +6,15 @@ import (
 	"encoding/pem"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"math/big"
+	"time"
 )
+
+type JwkMeta struct {
+	Jwk       *auth.JWK
+	CreatedAt time.Time
+	ExpiresAt time.Time
+	IsActive  bool
+}
 
 func (s *Service) GenerateJwkSet() ([]*auth.JWK, error) {
 	n := base64.RawURLEncoding.EncodeToString(s.publicKey.N.Bytes())

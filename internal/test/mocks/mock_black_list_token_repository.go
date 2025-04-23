@@ -1,6 +1,9 @@
 package mock
 
-import "sync"
+import (
+	"context"
+	"sync"
+)
 
 type BlackListTokenRepository struct {
 	blackList struct {
@@ -20,14 +23,20 @@ func NewBlackListTokenRepository() *BlackListTokenRepository {
 	}
 }
 
-func (r *BlackListTokenRepository) AddToken(token string) error {
+func (r *BlackListTokenRepository) AddToken(
+	_ context.Context,
+	token string,
+) error {
 	r.blackList.mu.Lock()
 	defer r.blackList.mu.Unlock()
 	r.blackList.list[token] = true
 	return nil
 }
 
-func (r *BlackListTokenRepository) IsBlocked(token string) (bool, error) {
+func (r *BlackListTokenRepository) IsBlocked(
+	_ context.Context,
+	token string,
+) (bool, error) {
 	r.blackList.mu.RLock()
 	defer r.blackList.mu.RUnlock()
 	return r.blackList.list[token], nil

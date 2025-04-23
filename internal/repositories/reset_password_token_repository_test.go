@@ -1,6 +1,7 @@
 package repositories_test
 
 import (
+	"context"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
@@ -49,48 +50,56 @@ func (s *ResetPasswordTokenRepositoryTestSuite) TestNewResetPasswordTokenReposit
 
 func (s *ResetPasswordTokenRepositoryTestSuite) TestCreateResetPasswordToken() {
 	t := s.T()
+	ctx := context.Background()
 
 	resetPasswordToken := s.createUserWithToken("testCreate@mail.com", "testCreateToken")
 
-	res, err := s.resetPasswordTokenRepo.FindResetPasswordToken(resetPasswordToken.Token)
+	res, err := s.resetPasswordTokenRepo.FindResetPasswordToken(ctx, resetPasswordToken.Token)
 	assert.NoError(t, err)
 	assert.Equal(t, "testCreateToken", res.Token)
 }
 
 func (s *ResetPasswordTokenRepositoryTestSuite) TestFindResetPasswordToken() {
 	t := s.T()
+	ctx := context.Background()
 
 	s.createUserWithToken("testFind@mail.com", "testFindToken")
 
-	resetPasswordToken, err := s.resetPasswordTokenRepo.FindResetPasswordToken("testFindToken")
+	resetPasswordToken, err := s.resetPasswordTokenRepo.FindResetPasswordToken(ctx, "testFindToken")
 	assert.NoError(t, err)
 	assert.Equal(t, "testFindToken", resetPasswordToken.Token)
 }
 
 func (s *ResetPasswordTokenRepositoryTestSuite) TestFindResetPasswordToken_whenNotFound() {
 	t := s.T()
+	ctx := context.Background()
 
-	resetPasswordToken, err := s.resetPasswordTokenRepo.FindResetPasswordToken("testFindNotFoundToken")
+	resetPasswordToken, err := s.
+		resetPasswordTokenRepo.
+		FindResetPasswordToken(ctx, "testFindNotFoundToken")
+
 	assert.Error(t, err)
 	assert.Nil(t, resetPasswordToken)
 }
 
 func (s *ResetPasswordTokenRepositoryTestSuite) TestDeleteResetPasswordToken() {
 	t := s.T()
+	ctx := context.Background()
 
 	resetPasswordToken := s.createUserWithToken("testDelete2@mail.com", "testDelete2Token")
-	err := s.resetPasswordTokenRepo.DeleteResetPasswordToken(resetPasswordToken)
+	err := s.resetPasswordTokenRepo.DeleteResetPasswordToken(ctx, resetPasswordToken)
 	assert.NoError(t, err)
 }
 
 func (s *ResetPasswordTokenRepositoryTestSuite) TestDeleteUserTokens() {
 	t := s.T()
+	ctx := context.Background()
 
 	s.createUserWithToken("testDelete3@mail.com", "testDelete3Token")
-	user, err := s.userRepo.FindByEmail("testDelete3@mail.com")
+	user, err := s.userRepo.FindByEmail(ctx, "testDelete3@mail.com")
 	assert.NoError(t, err)
 
-	err = s.resetPasswordTokenRepo.DeleteUserTokens(user)
+	err = s.resetPasswordTokenRepo.DeleteUserTokens(ctx, user)
 	assert.NoError(t, err)
 }
 
@@ -101,14 +110,19 @@ func (s *ResetPasswordTokenRepositoryTestSuite) createUserWithToken(
 	t := s.T()
 	t.Helper()
 
-	user, err := s.userRepo.CreateUser(&models.User{Email: email})
+	user, err := s.userRepo.CreateUser(context.Background(), &models.User{Email: email})
 	assert.NoError(t, err)
 	assert.IsType(t, &models.User{}, user)
 
-	resetPasswordToken, err := s.resetPasswordTokenRepo.CreateResetPasswordToken(&models.ResetPasswordToken{
-		Token: token,
-		User:  user,
-	})
+	resetPasswordToken, err := s.
+		resetPasswordTokenRepo.
+		CreateResetPasswordToken(
+			context.Background(),
+			&models.ResetPasswordToken{
+				Token: token,
+				User:  user,
+			},
+		)
 	assert.NoError(t, err)
 	assert.Equal(t, token, resetPasswordToken.Token)
 

@@ -1,15 +1,19 @@
 package token
 
 import (
+	"context"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"time"
 )
 
 const (
-	RefreshTokenTtl = time.Hour * 24 * 30
+	RefreshTokenTtl = 24 * 30 * time.Hour
 )
 
-func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, error) {
+func (s *Service) CreateRefreshToken(
+	ctx context.Context,
+	user *models.User,
+) (*models.RefreshToken, error) {
 	now := time.Now()
 	stringToken, err := s.createSecureStringToken(512)
 	if err != nil {
@@ -24,25 +28,26 @@ func (s *Service) CreateRefreshToken(user *models.User) (*models.RefreshToken, e
 		User:      user,
 	}
 
-	modelToken, err = s.refreshTokenRepo.CreateRefreshToken(modelToken)
+	modelToken, err = s.refreshTokenRepo.CreateRefreshToken(ctx, modelToken)
 	if err != nil {
 		return nil, err
 	}
 
-	return modelToken, s.refreshTokenRepo.DeleteOldestUserToken(user)
+	return modelToken, s.refreshTokenRepo.DeleteOldestUserToken(ctx, user)
 }
 
-func (s *Service) DeleteRefreshToken(token *models.RefreshToken) error {
-	err := s.refreshTokenRepo.DeleteRefreshToken(token)
-	if err != nil {
-		return err
-	}
-
-	return nil
+func (s *Service) DeleteRefreshToken(
+	ctx context.Context,
+	token *models.RefreshToken,
+) error {
+	return s.refreshTokenRepo.DeleteRefreshToken(ctx, token)
 }
 
-func (s *Service) GetValidRefreshToken(token string) (*models.RefreshToken, error) {
-	refreshToken, err := s.refreshTokenRepo.FindRefreshToken(token)
+func (s *Service) GetValidRefreshToken(
+	ctx context.Context,
+	token string,
+) (*models.RefreshToken, error) {
+	refreshToken, err := s.refreshTokenRepo.FindRefreshToken(ctx, token)
 	if err != nil {
 		return nil, err
 	}

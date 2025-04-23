@@ -36,6 +36,8 @@ func NewAuthMiddleware(
 
 	return func(next runtime.HandlerFunc) runtime.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request, pathParams map[string]string) {
+			ctx := context.Background()
+
 			if isAuthRoute(r.URL.Path) {
 				clientIP := r.RemoteAddr
 				if clientIP == "" {
@@ -48,7 +50,7 @@ func NewAuthMiddleware(
 				limiter := redis_rate.NewLimiter(redisClient.Redis)
 				limit := redis_rate.PerHour(cfg.Auth.MaxAttempts)
 
-				res, err := limiter.Allow(context.Background(), key, limit)
+				res, err := limiter.Allow(ctx, key, limit)
 				if err != nil {
 					errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
 					return
@@ -70,7 +72,7 @@ func NewAuthMiddleware(
 				return
 			}
 
-			blocked, err := tokenService.IsBlocked(extract)
+			blocked, err := tokenService.IsBlocked(ctx, extract)
 			if err != nil {
 				errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
 				return
@@ -81,7 +83,7 @@ func NewAuthMiddleware(
 				return
 			}
 
-			ctx := context.WithValue(r.Context(), "token", extract)
+			ctx = context.WithValue(r.Context(), "token", extract)
 			next(w, r.WithContext(ctx), pathParams)
 		}
 	}, nil

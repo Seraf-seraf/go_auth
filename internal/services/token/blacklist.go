@@ -1,7 +1,12 @@
 package token
 
-func (s *Service) AddTokenToBlacklist(token string) error {
-	err := s.blackListTokenRepository.AddToken(token)
+import "context"
+
+func (s *Service) AddTokenToBlacklist(
+	ctx context.Context,
+	token string,
+) error {
+	err := s.blackListTokenRepository.AddToken(ctx, token)
 	if err != nil {
 		return err
 	}
@@ -9,8 +14,11 @@ func (s *Service) AddTokenToBlacklist(token string) error {
 	return nil
 }
 
-func (s *Service) IsBlocked(token string) (bool, error) {
-	blocked, err := s.blackListTokenRepository.IsBlocked(token)
+func (s *Service) IsBlocked(
+	ctx context.Context,
+	token string,
+) (bool, error) {
+	blocked, err := s.blackListTokenRepository.IsBlocked(ctx, token)
 	if err != nil {
 		return true, err
 	}

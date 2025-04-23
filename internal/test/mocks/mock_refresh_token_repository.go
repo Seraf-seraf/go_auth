@@ -1,6 +1,7 @@
 package mock
 
 import (
+	"context"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories"
 	"sort"
@@ -25,14 +26,20 @@ func NewRefreshTokenRepository() *RefreshTokenRepository {
 	}
 }
 
-func (r *RefreshTokenRepository) CreateRefreshToken(token *models.RefreshToken) (*models.RefreshToken, error) {
+func (r *RefreshTokenRepository) CreateRefreshToken(
+	_ context.Context,
+	token *models.RefreshToken,
+) (*models.RefreshToken, error) {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 	r.tokenStore.tokens[token.Token] = token
 	return token, nil
 }
 
-func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.RefreshToken, error) {
+func (r *RefreshTokenRepository) FindRefreshToken(
+	_ context.Context,
+	token string,
+) (*models.RefreshToken, error) {
 	r.tokenStore.mu.RLock()
 	defer r.tokenStore.mu.RUnlock()
 
@@ -43,7 +50,10 @@ func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 	return nil, models.ErrRefreshTokenNotFound
 }
 
-func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
+func (r *RefreshTokenRepository) DeleteRefreshToken(
+	_ context.Context,
+	token *models.RefreshToken,
+) error {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 
@@ -51,7 +61,10 @@ func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) 
 	return nil
 }
 
-func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error {
+func (r *RefreshTokenRepository) DeleteOldestUserToken(
+	_ context.Context,
+	user *models.User,
+) error {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 
@@ -86,7 +99,10 @@ func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error 
 	return nil
 }
 
-func (r *RefreshTokenRepository) DeleteUserTokens(user *models.User) error {
+func (r *RefreshTokenRepository) DeleteUserTokens(
+	_ context.Context,
+	user *models.User,
+) error {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 

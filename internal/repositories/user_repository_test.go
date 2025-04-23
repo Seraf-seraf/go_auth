@@ -1,6 +1,7 @@
 package repositories_test
 
 import (
+	"context"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
@@ -48,6 +49,7 @@ func (s *UserRepositoryTestSuite) TestNewUserRepository_whenGormIsNil() {
 
 func (s *UserRepositoryTestSuite) TestFindByEmail() {
 	t := s.T()
+	ctx := context.Background()
 	someUser := &models.User{
 		Model: gorm.Model{
 			ID: 1,
@@ -55,10 +57,10 @@ func (s *UserRepositoryTestSuite) TestFindByEmail() {
 		Email: "user@example.com",
 	}
 
-	user, err := s.userRepo.CreateUser(someUser)
+	user, err := s.userRepo.CreateUser(ctx, someUser)
 	assert.NoError(t, err)
 
-	res, err := s.userRepo.FindByEmail(user.Email)
+	res, err := s.userRepo.FindByEmail(ctx, user.Email)
 	assert.NoError(t, err)
 	assert.Equal(t, someUser.ID, res.ID)
 	assert.Equal(t, someUser.Email, res.Email)
@@ -66,8 +68,9 @@ func (s *UserRepositoryTestSuite) TestFindByEmail() {
 
 func (s *UserRepositoryTestSuite) TestFindByEmail_whenNotFound() {
 	t := s.T()
+	ctx := context.Background()
 
-	res, err := s.userRepo.FindByEmail("notfound@example.com")
+	res, err := s.userRepo.FindByEmail(ctx, "notfound@example.com")
 	st, _ := status.FromError(err)
 
 	assert.Equal(t, codes.NotFound, st.Code())
@@ -77,6 +80,7 @@ func (s *UserRepositoryTestSuite) TestFindByEmail_whenNotFound() {
 
 func (s *UserRepositoryTestSuite) TestFindByID() {
 	t := s.T()
+	ctx := context.Background()
 	someUser := &models.User{
 		Model: gorm.Model{
 			ID: 2,
@@ -84,10 +88,10 @@ func (s *UserRepositoryTestSuite) TestFindByID() {
 		Email: "user2@example.com",
 	}
 
-	user, err := s.userRepo.CreateUser(someUser)
+	user, err := s.userRepo.CreateUser(ctx, someUser)
 	assert.NoError(t, err)
 
-	res, err := s.userRepo.FindById(user.ID)
+	res, err := s.userRepo.FindById(ctx, user.ID)
 	assert.NoError(t, err)
 	assert.Equal(t, someUser.ID, res.ID)
 	assert.Equal(t, someUser.Email, res.Email)
@@ -95,8 +99,9 @@ func (s *UserRepositoryTestSuite) TestFindByID() {
 
 func (s *UserRepositoryTestSuite) TestFindByID_whenNotFound() {
 	t := s.T()
+	ctx := context.Background()
 
-	res, err := s.userRepo.FindById(23423)
+	res, err := s.userRepo.FindById(ctx, 23423)
 	st, _ := status.FromError(err)
 
 	assert.Equal(t, codes.NotFound, st.Code())
@@ -106,7 +111,7 @@ func (s *UserRepositoryTestSuite) TestFindByID_whenNotFound() {
 
 func (s *UserRepositoryTestSuite) TestCreateUser() {
 	t := s.T()
-
+	ctx := context.Background()
 	someUser := &models.User{
 		Model: gorm.Model{
 			ID: 111,
@@ -114,7 +119,7 @@ func (s *UserRepositoryTestSuite) TestCreateUser() {
 		Email: "user111@example.com",
 	}
 
-	user, err := s.userRepo.CreateUser(someUser)
+	user, err := s.userRepo.CreateUser(ctx, someUser)
 	assert.NoError(t, err)
 	assert.Equal(t, uint(111), user.ID)
 	assert.Equal(t, someUser.Email, user.Email)
@@ -122,7 +127,7 @@ func (s *UserRepositoryTestSuite) TestCreateUser() {
 
 func (s *UserRepositoryTestSuite) TestUpdateUser() {
 	t := s.T()
-
+	ctx := context.Background()
 	someUser := &models.User{
 		Model: gorm.Model{
 			ID: 112,
@@ -130,7 +135,7 @@ func (s *UserRepositoryTestSuite) TestUpdateUser() {
 		Email: "user111@example.com",
 	}
 
-	_, _ = s.userRepo.CreateUser(someUser)
+	_, _ = s.userRepo.CreateUser(ctx, someUser)
 
 	updatedSomeUser := &models.User{
 		Model: gorm.Model{
@@ -139,7 +144,7 @@ func (s *UserRepositoryTestSuite) TestUpdateUser() {
 		Email: "updateduser@example.com",
 	}
 
-	user, err := s.userRepo.UpdateUser(updatedSomeUser)
+	user, err := s.userRepo.UpdateUser(ctx, updatedSomeUser)
 	assert.NoError(t, err)
 	assert.Equal(t, uint(112), user.ID)
 	assert.Equal(t, updatedSomeUser.Email, user.Email)
@@ -147,30 +152,30 @@ func (s *UserRepositoryTestSuite) TestUpdateUser() {
 
 func (s *UserRepositoryTestSuite) TestSoftDeleteUser() {
 	t := s.T()
-
+	ctx := context.Background()
 	someUser := &models.User{
 		Model: gorm.Model{
 			ID: 11111,
 		},
 		Email: "user3232111@example.com",
 	}
-	_, _ = s.userRepo.CreateUser(someUser)
+	_, _ = s.userRepo.CreateUser(ctx, someUser)
 
-	err := s.userRepo.SoftDeleteUser(someUser)
+	err := s.userRepo.SoftDeleteUser(ctx, someUser)
 	assert.NoError(t, err)
 }
 
 func (s *UserRepositoryTestSuite) TestForceDeleteUser() {
 	t := s.T()
-
+	ctx := context.Background()
 	someUser := &models.User{
 		Model: gorm.Model{
 			ID: 3232,
 		},
 		Email: "u1232332@example.com",
 	}
-	_, _ = s.userRepo.CreateUser(someUser)
+	_, _ = s.userRepo.CreateUser(ctx, someUser)
 
-	err := s.userRepo.ForceDeleteUser(someUser)
+	err := s.userRepo.ForceDeleteUser(ctx, someUser)
 	assert.NoError(t, err)
 }

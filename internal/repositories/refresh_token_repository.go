@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
@@ -22,18 +23,28 @@ func NewRefreshTokenRepository(db *gorm.DB) (i.RefreshTokenRepository, error) {
 	return &refreshTokenRepository{db: db}, nil
 }
 
-func (r *refreshTokenRepository) CreateRefreshToken(token *models.RefreshToken) (*models.RefreshToken, error) {
-	if result := r.db.Create(token); result.Error != nil {
+func (r *refreshTokenRepository) CreateRefreshToken(
+	ctx context.Context,
+	token *models.RefreshToken,
+) (*models.RefreshToken, error) {
+	if result := r.db.WithContext(ctx).Create(token); result.Error != nil {
 		return nil, result.Error
 	}
 
 	return token, nil
 }
 
-func (r *refreshTokenRepository) FindRefreshToken(token string) (*models.RefreshToken, error) {
+func (r *refreshTokenRepository) FindRefreshToken(
+	ctx context.Context,
+	token string,
+) (*models.RefreshToken, error) {
 	var refreshToken *models.RefreshToken
 
-	if result := r.db.Where(&models.RefreshToken{Token: token}).First(&refreshToken); result.Error != nil {
+	result := r.db.WithContext(ctx).
+		Where(&models.RefreshToken{Token: token}).
+		First(&refreshToken)
+
+	if result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 			return nil, models.ErrRefreshTokenNotFound
 		}
@@ -44,16 +55,23 @@ func (r *refreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 	return refreshToken, nil
 }
 
-func (r *refreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
-	if result := r.db.Delete(token); result.Error != nil {
+func (r *refreshTokenRepository) DeleteRefreshToken(
+	ctx context.Context,
+	token *models.RefreshToken,
+) error {
+	result := r.db.WithContext(ctx).Delete(token)
+	if result.Error != nil {
 		return result.Error
 	}
 
 	return nil
 }
 
-func (r *refreshTokenRepository) DeleteOldestUserToken(user *models.User) error {
-	result := r.db.Exec(`
+func (r *refreshTokenRepository) DeleteOldestUserToken(
+	ctx context.Context,
+	user *models.User,
+) error {
+	result := r.db.WithContext(ctx).Exec(`
 		WITH tokens_to_delete AS (
 			SELECT *
 			FROM refresh_tokens
@@ -74,8 +92,11 @@ func (r *refreshTokenRepository) DeleteOldestUserToken(user *models.User) error 
 	return nil
 }
 
-func (r *refreshTokenRepository) DeleteUserTokens(user *models.User) error {
-	result := r.db.Exec(
+func (r *refreshTokenRepository) DeleteUserTokens(
+	ctx context.Context,
+	user *models.User,
+) error {
+	result := r.db.WithContext(ctx).Exec(
 		"DELETE FROM refresh_tokens where user_id = ?",
 		user.ID,
 	)
