@@ -2,12 +2,7 @@
 set -e
 
 # Создаем директории для сертификатов
-mkdir -p certs/{http_server,api_gateway,jwt,postgres,redis,grpc_server}
-
-# Генерация JWT ключей
-echo "Generating JWT keys..."
-openssl genpkey -algorithm RSA -out certs/jwt/private_key.pem
-openssl rsa -pubout -in certs/jwt/private_key.pem -out certs/jwt/public_key.pem
+mkdir -p certs/{http_server,api_gateway,postgres,redis,grpc_server}
 
 # Генерация единого CA сертификата
 echo "Generating CA certificate..."

@@ -6,8 +6,6 @@
 *.so
 *.dylib
 
-*.test
-
 *.out
 *.log
 

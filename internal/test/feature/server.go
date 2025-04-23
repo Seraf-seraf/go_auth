@@ -5,11 +5,14 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/jwt"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/api_gateway"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/utils"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
+	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func NewTestSerer(t *testing.T) *httptest.Server {
@@ -22,9 +25,12 @@ func NewTestSerer(t *testing.T) *httptest.Server {
 			PublicKeyPath:      utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
 			InsecureSkipVerify: true,
 		},
-		Jwt: &jwt.Config{
-			PrivateKeyPath: utils.GetPathFromProjectRoot("internal/test/testdata/key.test"),
-			PublicKeyPath:  utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
+		Token: &token.Config{
+			AccessTTL:             15 * time.Minute,
+			RefreshTTL:            15 * time.Minute,
+			RefreshTokenLimit:     3,
+			JwkTTL:                15 * time.Minute,
+			ResetPasswordTokenTTL: 15 * time.Minute,
 		},
 		Auth: &auth.Config{
 			MaxAttempts: 20,
@@ -34,7 +40,18 @@ func NewTestSerer(t *testing.T) *httptest.Server {
 	pg := NewTestPostgresContainer(t)
 	redis := NewTestRedisContainer(t)
 
-	handler, err := api_gateway.NewGatewayHandler(cfg, pg.Client, redis.Client)
+	repositoryManager, err := repository_manager.NewRepositoryManager(cfg, pg.Client, redis.Client)
+	require.NoError(t, err)
+
+	tokenService, err := token2.NewTokenService(
+		cfg,
+		repositoryManager.RefreshTokenRepo,
+		repositoryManager.ResetPasswordTokenRepo,
+		repositoryManager.JwkRepo,
+	)
+	require.NoError(t, err)
+
+	handler, err := grpc_gateway.NewGatewayHandler(cfg, redis.Client, repositoryManager, tokenService)
 	require.NoError(t, err)
 
 	server := httptest.NewServer(handler)

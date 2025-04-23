@@ -1,6 +1,7 @@
 package repositories
 
 import (
+	"context"
 	"errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
@@ -19,18 +20,28 @@ func NewResetPasswordTokenRepository(db *gorm.DB) (i.ResetPasswordTokenRepositor
 	return &resetPasswordTokenRepository{db: db}, nil
 }
 
-func (r *resetPasswordTokenRepository) CreateResetPasswordToken(token *models.ResetPasswordToken) (*models.ResetPasswordToken, error) {
-	if result := r.db.Create(token); result.Error != nil {
+func (r *resetPasswordTokenRepository) CreateResetPasswordToken(
+	ctx context.Context,
+	token *models.ResetPasswordToken,
+) (*models.ResetPasswordToken, error) {
+	if result := r.db.WithContext(ctx).Create(token); result.Error != nil {
 		return nil, result.Error
 	}
 
 	return token, nil
 }
 
-func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*models.ResetPasswordToken, error) {
+func (r *resetPasswordTokenRepository) FindResetPasswordToken(
+	ctx context.Context,
+	token string,
+) (*models.ResetPasswordToken, error) {
 	var resetPasswordToken *models.ResetPasswordToken
 
-	if result := r.db.Where(&models.ResetPasswordToken{Token: token}).First(&resetPasswordToken); result.Error != nil {
+	result := r.db.WithContext(ctx).
+		Where(&models.ResetPasswordToken{Token: token}).
+		First(&resetPasswordToken)
+
+	if result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 			return nil, models.ErrResetPasswordTokenNotFound
 		}
@@ -41,16 +52,24 @@ func (r *resetPasswordTokenRepository) FindResetPasswordToken(token string) (*mo
 	return resetPasswordToken, nil
 }
 
-func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(token *models.ResetPasswordToken) error {
-	if result := r.db.Delete(token); result.Error != nil {
+func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(
+	ctx context.Context,
+	token *models.ResetPasswordToken,
+) error {
+	result := r.db.WithContext(ctx).Delete(token)
+	if result.Error != nil {
 		return result.Error
 	}
 
 	return nil
 }
 
-func (r *resetPasswordTokenRepository) DeleteUserTokens(user *models.User) error {
-	result := r.db.Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID)
+func (r *resetPasswordTokenRepository) DeleteUserTokens(
+	ctx context.Context,
+	user *models.User,
+) error {
+	result := r.db.WithContext(ctx).
+		Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID)
 
 	if result.Error != nil {
 		return result.Error

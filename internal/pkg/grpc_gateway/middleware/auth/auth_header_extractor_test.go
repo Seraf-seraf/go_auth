@@ -2,7 +2,7 @@ package auth_test
 
 import (
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/api_gateway/middleware/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
 	"net/http"
 	"testing"
 )
