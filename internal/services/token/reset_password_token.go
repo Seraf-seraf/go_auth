@@ -6,10 +6,6 @@ import (
 	"time"
 )
 
-const (
-	ResetPasswordTokenTtl = time.Minute * 10
-)
-
 func (s *Service) CreateResetPasswordToken(
 	ctx context.Context,
 	user *models.User,
@@ -23,7 +19,7 @@ func (s *Service) CreateResetPasswordToken(
 	tokenModel := &models.ResetPasswordToken{
 		UserID:    user.ID,
 		Token:     token,
-		ExpiresAt: now.Add(ResetPasswordTokenTtl).UTC(),
+		ExpiresAt: now.Add(s.cfg.Token.ResetPasswordTokenTTL).UTC(),
 		CreatedAt: &now,
 		User:      user,
 	}

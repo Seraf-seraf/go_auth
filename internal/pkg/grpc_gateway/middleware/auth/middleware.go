@@ -72,17 +72,6 @@ func NewAuthMiddleware(
 				return
 			}
 
-			blocked, err := tokenService.IsBlocked(ctx, extract)
-			if err != nil {
-				errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
-				return
-			}
-
-			if blocked {
-				errors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
-				return
-			}
-
 			ctx = context.WithValue(r.Context(), "token", extract)
 			next(w, r.WithContext(ctx), pathParams)
 		}

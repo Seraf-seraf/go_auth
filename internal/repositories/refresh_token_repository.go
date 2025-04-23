@@ -3,24 +3,27 @@ package repositories
 import (
 	"context"
 	"errors"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
 	"gorm.io/gorm"
 )
 
-const LimitRefreshTokens = 3
-
 type refreshTokenRepository struct {
-	db *gorm.DB
+	db         *gorm.DB
+	tokenLimit int
 }
 
-func NewRefreshTokenRepository(db *gorm.DB) (i.RefreshTokenRepository, error) {
+func NewRefreshTokenRepository(cfg *config.Config, db *gorm.DB) (i.RefreshTokenRepository, error) {
 	if db == nil {
 		return nil, database.ErrGormIsNil
 	}
 
-	return &refreshTokenRepository{db: db}, nil
+	return &refreshTokenRepository{
+		db:         db,
+		tokenLimit: cfg.Token.RefreshTokenLimit,
+	}, nil
 }
 
 func (r *refreshTokenRepository) CreateRefreshToken(
@@ -82,7 +85,7 @@ func (r *refreshTokenRepository) DeleteOldestUserToken(
 		DELETE FROM refresh_tokens
 		USING tokens_to_delete
 		WHERE refresh_tokens.id = tokens_to_delete.id`,
-		user.ID, LimitRefreshTokens,
+		user.ID, r.tokenLimit,
 	)
 
 	if result.Error != nil {

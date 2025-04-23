@@ -6,10 +6,6 @@ import (
 	"time"
 )
 
-const (
-	RefreshTokenTtl = 24 * 30 * time.Hour
-)
-
 func (s *Service) CreateRefreshToken(
 	ctx context.Context,
 	user *models.User,
@@ -23,7 +19,7 @@ func (s *Service) CreateRefreshToken(
 	modelToken := &models.RefreshToken{
 		UserID:    user.ID,
 		Token:     stringToken,
-		ExpiresAt: now.Add(RefreshTokenTtl).UTC(),
+		ExpiresAt: now.Add(s.cfg.Token.RefreshTTL).UTC(),
 		CreatedAt: &now,
 		User:      user,
 	}
@@ -33,7 +29,12 @@ func (s *Service) CreateRefreshToken(
 		return nil, err
 	}
 
-	return modelToken, s.refreshTokenRepo.DeleteOldestUserToken(ctx, user)
+	err = s.refreshTokenRepo.DeleteOldestUserToken(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+
+	return modelToken, nil
 }
 
 func (s *Service) DeleteRefreshToken(

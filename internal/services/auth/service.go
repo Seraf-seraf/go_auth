@@ -138,12 +138,12 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 	}, nil
 }
 
-func (s *Service) GetJwkSet(_ context.Context, req *a.GetJwkSetRequest) (*a.GetJwkSetResponse, error) {
+func (s *Service) GetJwkSet(ctx context.Context, req *a.GetJwkSetRequest) (*a.GetJwkSetResponse, error) {
 	if err := req.ValidateAll(); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	jwkSet, err := s.tokenSrv.GenerateJwkSet()
+	jwkSet, err := s.tokenSrv.GetJwkSet(ctx)
 	if err != nil {
 		return nil, err
 	}

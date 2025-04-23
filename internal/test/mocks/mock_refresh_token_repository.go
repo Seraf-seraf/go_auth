@@ -3,30 +3,32 @@ package mock
 import (
 	"context"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"sort"
 	"sync"
 )
 
-type RefreshTokenRepository struct {
+type refreshTokenRepository struct {
 	tokenStore struct {
 		mu     sync.RWMutex
 		tokens map[string]*models.RefreshToken
 	}
+	limitRefreshTokens int
 }
 
-func NewRefreshTokenRepository() *RefreshTokenRepository {
-	return &RefreshTokenRepository{
+func NewRefreshTokenRepository() interfaces.RefreshTokenRepository {
+	return &refreshTokenRepository{
 		tokenStore: struct {
 			mu     sync.RWMutex
 			tokens map[string]*models.RefreshToken
 		}{
 			tokens: make(map[string]*models.RefreshToken),
 		},
+		limitRefreshTokens: 3,
 	}
 }
 
-func (r *RefreshTokenRepository) CreateRefreshToken(
+func (r *refreshTokenRepository) CreateRefreshToken(
 	_ context.Context,
 	token *models.RefreshToken,
 ) (*models.RefreshToken, error) {
@@ -36,7 +38,7 @@ func (r *RefreshTokenRepository) CreateRefreshToken(
 	return token, nil
 }
 
-func (r *RefreshTokenRepository) FindRefreshToken(
+func (r *refreshTokenRepository) FindRefreshToken(
 	_ context.Context,
 	token string,
 ) (*models.RefreshToken, error) {
@@ -50,7 +52,7 @@ func (r *RefreshTokenRepository) FindRefreshToken(
 	return nil, models.ErrRefreshTokenNotFound
 }
 
-func (r *RefreshTokenRepository) DeleteRefreshToken(
+func (r *refreshTokenRepository) DeleteRefreshToken(
 	_ context.Context,
 	token *models.RefreshToken,
 ) error {
@@ -61,7 +63,7 @@ func (r *RefreshTokenRepository) DeleteRefreshToken(
 	return nil
 }
 
-func (r *RefreshTokenRepository) DeleteOldestUserToken(
+func (r *refreshTokenRepository) DeleteOldestUserToken(
 	_ context.Context,
 	user *models.User,
 ) error {
@@ -75,7 +77,7 @@ func (r *RefreshTokenRepository) DeleteOldestUserToken(
 		}
 	}
 
-	if len(userTokens) <= repositories.LimitRefreshTokens {
+	if len(userTokens) <= r.limitRefreshTokens {
 		return nil
 	}
 
@@ -91,7 +93,7 @@ func (r *RefreshTokenRepository) DeleteOldestUserToken(
 		return userTokens[i].CreatedAt.Before(*userTokens[j].CreatedAt)
 	})
 
-	tokensToDelete := userTokens[:len(userTokens)-repositories.LimitRefreshTokens]
+	tokensToDelete := userTokens[:len(userTokens)-r.limitRefreshTokens]
 	for _, token := range tokensToDelete {
 		delete(r.tokenStore.tokens, token.Token)
 	}
@@ -99,7 +101,7 @@ func (r *RefreshTokenRepository) DeleteOldestUserToken(
 	return nil
 }
 
-func (r *RefreshTokenRepository) DeleteUserTokens(
+func (r *refreshTokenRepository) DeleteUserTokens(
 	_ context.Context,
 	user *models.User,
 ) error {
