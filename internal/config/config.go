@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"github.com/joho/godotenv"
 	"github.com/spf13/viper"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/auth"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/database"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/http_server"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/jwt"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config/redis"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/utils"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"log"
@@ -27,7 +27,7 @@ type Config struct {
 	Auth       *auth.Config
 	Database   *database.Config
 	HttpServer *http_server.Config
-	Jwt        *jwt.Config
+	Token      *token.Config
 	Redis      *redis.Config
 }
 
@@ -59,7 +59,7 @@ func MustLoad() *Config {
 			Auth:       auth.Load(),
 			Database:   database.Load(),
 			HttpServer: http_server.Load(),
-			Jwt:        jwt.Load(),
+			Token:      token.Load(),
 			Redis:      redis.Load(),
 		}
 	})

@@ -1,27 +1,29 @@
 package mock
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
+	"context"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"time"
 )
 
-type ResetPasswordTokenRepository struct {
+type resetPasswordTokenRepository struct {
 	interfaces.ResetPasswordTokenRepository
 }
 
 func NewResetPasswordTokenRepository() interfaces.ResetPasswordTokenRepository {
-	return &ResetPasswordTokenRepository{}
+	return &resetPasswordTokenRepository{}
 }
 
-func (r *ResetPasswordTokenRepository) CreateResetPasswordToken(
+func (r *resetPasswordTokenRepository) CreateResetPasswordToken(
+	_ context.Context,
 	t *models.ResetPasswordToken,
 ) (*models.ResetPasswordToken, error) {
 	return t, nil
 }
 
-func (r *ResetPasswordTokenRepository) FindResetPasswordToken(
+func (r *resetPasswordTokenRepository) FindResetPasswordToken(
+	_ context.Context,
 	t string,
 ) (*models.ResetPasswordToken, error) {
 	someUser := &models.User{}
@@ -30,19 +32,21 @@ func (r *ResetPasswordTokenRepository) FindResetPasswordToken(
 		ID:        5,
 		UserID:    someUser.ID,
 		Token:     t,
-		ExpiresAt: time.Now().Add(token.ResetPasswordTokenTtl),
+		ExpiresAt: time.Now().Add(10 * time.Minute),
 		CreatedAt: nil,
 		User:      someUser,
 	}, nil
 }
 
-func (r *ResetPasswordTokenRepository) DeleteResetPasswordToken(
+func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(
+	_ context.Context,
 	_ *models.ResetPasswordToken,
 ) error {
 	return nil
 }
 
-func (r *ResetPasswordTokenRepository) DeleteUserTokens(
+func (r *resetPasswordTokenRepository) DeleteUserTokens(
+	_ context.Context,
 	_ *models.User,
 ) error {
 	return nil

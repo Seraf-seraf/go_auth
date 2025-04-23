@@ -1,32 +1,41 @@
 package interfaces
 
-import "gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
+import (
+	"context"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+)
 
 type BlackListTokenRepository interface {
-	AddToken(string) error
-	IsBlocked(string) (bool, error)
+	AddToken(context.Context, string) error
+	IsBlocked(context.Context, string) (bool, error)
 }
 
 type RefreshTokenRepository interface {
-	CreateRefreshToken(*models.RefreshToken) (*models.RefreshToken, error)
-	FindRefreshToken(string) (*models.RefreshToken, error)
-	DeleteRefreshToken(*models.RefreshToken) error
-	DeleteOldestUserToken(*models.User) error
-	DeleteUserTokens(*models.User) error
+	CreateRefreshToken(context.Context, *models.RefreshToken) (*models.RefreshToken, error)
+	FindRefreshToken(context.Context, string) (*models.RefreshToken, error)
+	DeleteRefreshToken(context.Context, *models.RefreshToken) error
+	DeleteOldestUserToken(context.Context, *models.User) error
+	DeleteUserTokens(context.Context, *models.User) error
 }
 
 type ResetPasswordTokenRepository interface {
-	CreateResetPasswordToken(*models.ResetPasswordToken) (*models.ResetPasswordToken, error)
-	FindResetPasswordToken(string) (*models.ResetPasswordToken, error)
-	DeleteResetPasswordToken(*models.ResetPasswordToken) error
-	DeleteUserTokens(*models.User) error
+	CreateResetPasswordToken(context.Context, *models.ResetPasswordToken) (*models.ResetPasswordToken, error)
+	FindResetPasswordToken(context.Context, string) (*models.ResetPasswordToken, error)
+	DeleteResetPasswordToken(context.Context, *models.ResetPasswordToken) error
+	DeleteUserTokens(context.Context, *models.User) error
 }
 
 type UserRepository interface {
-	FindByEmail(string) (*models.User, error)
-	CreateUser(*models.User) (*models.User, error)
-	UpdateUser(*models.User) (*models.User, error)
-	SoftDeleteUser(*models.User) error
-	ForceDeleteUser(*models.User) error
-	FindById(uint) (*models.User, error)
+	FindByEmail(context.Context, string) (*models.User, error)
+	CreateUser(context.Context, *models.User) (*models.User, error)
+	UpdateUser(context.Context, *models.User) (*models.User, error)
+	SoftDeleteUser(context.Context, *models.User) error
+	ForceDeleteUser(context.Context, *models.User) error
+	FindById(context.Context, uint) (*models.User, error)
+}
+
+type JwkRepository interface {
+	SaveJwk(context.Context, *auth.JWK) error
+	GetJwkSet(context.Context) ([]*auth.JWK, error)
 }

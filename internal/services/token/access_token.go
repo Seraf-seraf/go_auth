@@ -5,11 +5,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-)
-
-const (
-	AccessTokenTtl = time.Minute * 15
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 )
 
 type AccessToken struct {
@@ -21,7 +17,7 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
 		"iss":        s.cfg.HttpServer.Host,
 		"sub":        fmt.Sprintf("%v", user.ID),
 		"iat":        time.Now().UTC().Unix(),
-		"exp":        time.Now().Add(AccessTokenTtl).UTC().Unix(),
+		"exp":        time.Now().Add(s.cfg.Token.AccessTTL).UTC().Unix(),
 		"token_type": "access_token",
 	}
 

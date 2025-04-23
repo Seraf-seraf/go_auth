@@ -10,7 +10,7 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 	"github.com/testcontainers/testcontainers-go/wait"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/database"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
 	postgres2 "gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"path/filepath"

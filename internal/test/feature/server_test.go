@@ -2,7 +2,7 @@ package feature_test
 
 import (
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/feature"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"testing"
 )
 

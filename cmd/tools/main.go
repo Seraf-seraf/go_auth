@@ -1,8 +1,8 @@
 package main
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/cmd/tools/cli"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/cmd/tools/cli"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"log"
 )
 

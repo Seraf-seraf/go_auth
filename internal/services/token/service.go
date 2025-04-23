@@ -6,37 +6,40 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"github.com/golang-jwt/jwt/v5"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	i "gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 type Service struct {
-	refreshTokenRepo         i.RefreshTokenRepository
-	resetPasswordTokenRepo   i.ResetPasswordTokenRepository
-	blackListTokenRepository i.BlackListTokenRepository
-	privateKey               *rsa.PrivateKey
-	publicKey                *rsa.PublicKey
-	cfg                      *config.Config
+	refreshTokenRepo       i.RefreshTokenRepository
+	resetPasswordTokenRepo i.ResetPasswordTokenRepository
+	jwkRepo                i.JwkRepository
+	privateKey             *rsa.PrivateKey
+	publicKey              *rsa.PublicKey
+	cfg                    *config.Config
 }
 
 func NewTokenService(
 	cfg *config.Config,
 	refreshTokenRepo i.RefreshTokenRepository,
 	resetPasswordTokenRepo i.ResetPasswordTokenRepository,
-	blackListTokenRepository i.BlackListTokenRepository,
-	privateKey *rsa.PrivateKey,
-	publicKey *rsa.PublicKey,
+	jwkRepo i.JwkRepository,
 ) (*Service, error) {
-	return &Service{
-		blackListTokenRepository: blackListTokenRepository,
-		refreshTokenRepo:         refreshTokenRepo,
-		resetPasswordTokenRepo:   resetPasswordTokenRepo,
-		privateKey:               privateKey,
-		publicKey:                publicKey,
-		cfg:                      cfg,
-	}, nil
+	s := &Service{
+		refreshTokenRepo:       refreshTokenRepo,
+		resetPasswordTokenRepo: resetPasswordTokenRepo,
+		jwkRepo:                jwkRepo,
+		cfg:                    cfg,
+	}
+
+	err := s.RotateKeys(context.Background())
+	if err != nil {
+		return nil, err
+	}
+
+	return s, nil
 }
 
 func (s *Service) createSignedToken(

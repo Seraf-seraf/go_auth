@@ -22,14 +22,14 @@
   "paths": {
     "/api/v1/.well-known/jwks.json": {
       "get": {
-        "summary": "Получение публичного ключа",
-        "description": "Получение публичного ключа для валидации jwt токена",
-        "operationId": "Auth_GetJWK",
+        "summary": "Получение массива jwk",
+        "description": "Получение массива jwk для валидации jwt токена",
+        "operationId": "Auth_GetJwkSet",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/GetJWKResponse"
+              "$ref": "#/definitions/GetJwkSetResponse"
             }
           },
           "default": {
@@ -263,7 +263,19 @@
         }
       }
     },
-    "GetJWKResponse": {
+    "GetJwkSetResponse": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/JWK"
+          }
+        }
+      }
+    },
+    "JWK": {
       "type": "object",
       "properties": {
         "kty": {

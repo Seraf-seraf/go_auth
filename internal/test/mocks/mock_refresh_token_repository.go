@@ -1,38 +1,47 @@
 package mock
 
 import (
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/repositories"
+	"context"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"sort"
 	"sync"
 )
 
-type RefreshTokenRepository struct {
+type refreshTokenRepository struct {
 	tokenStore struct {
 		mu     sync.RWMutex
 		tokens map[string]*models.RefreshToken
 	}
+	limitRefreshTokens int
 }
 
-func NewRefreshTokenRepository() *RefreshTokenRepository {
-	return &RefreshTokenRepository{
+func NewRefreshTokenRepository() interfaces.RefreshTokenRepository {
+	return &refreshTokenRepository{
 		tokenStore: struct {
 			mu     sync.RWMutex
 			tokens map[string]*models.RefreshToken
 		}{
 			tokens: make(map[string]*models.RefreshToken),
 		},
+		limitRefreshTokens: 3,
 	}
 }
 
-func (r *RefreshTokenRepository) CreateRefreshToken(token *models.RefreshToken) (*models.RefreshToken, error) {
+func (r *refreshTokenRepository) CreateRefreshToken(
+	_ context.Context,
+	token *models.RefreshToken,
+) (*models.RefreshToken, error) {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 	r.tokenStore.tokens[token.Token] = token
 	return token, nil
 }
 
-func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.RefreshToken, error) {
+func (r *refreshTokenRepository) FindRefreshToken(
+	_ context.Context,
+	token string,
+) (*models.RefreshToken, error) {
 	r.tokenStore.mu.RLock()
 	defer r.tokenStore.mu.RUnlock()
 
@@ -43,7 +52,10 @@ func (r *RefreshTokenRepository) FindRefreshToken(token string) (*models.Refresh
 	return nil, models.ErrRefreshTokenNotFound
 }
 
-func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) error {
+func (r *refreshTokenRepository) DeleteRefreshToken(
+	_ context.Context,
+	token *models.RefreshToken,
+) error {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 
@@ -51,7 +63,10 @@ func (r *RefreshTokenRepository) DeleteRefreshToken(token *models.RefreshToken) 
 	return nil
 }
 
-func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error {
+func (r *refreshTokenRepository) DeleteOldestUserToken(
+	_ context.Context,
+	user *models.User,
+) error {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 
@@ -62,7 +77,7 @@ func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error 
 		}
 	}
 
-	if len(userTokens) <= repositories.LimitRefreshTokens {
+	if len(userTokens) <= r.limitRefreshTokens {
 		return nil
 	}
 
@@ -78,7 +93,7 @@ func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error 
 		return userTokens[i].CreatedAt.Before(*userTokens[j].CreatedAt)
 	})
 
-	tokensToDelete := userTokens[:len(userTokens)-repositories.LimitRefreshTokens]
+	tokensToDelete := userTokens[:len(userTokens)-r.limitRefreshTokens]
 	for _, token := range tokensToDelete {
 		delete(r.tokenStore.tokens, token.Token)
 	}
@@ -86,7 +101,10 @@ func (r *RefreshTokenRepository) DeleteOldestUserToken(user *models.User) error 
 	return nil
 }
 
-func (r *RefreshTokenRepository) DeleteUserTokens(user *models.User) error {
+func (r *refreshTokenRepository) DeleteUserTokens(
+	_ context.Context,
+	user *models.User,
+) error {
 	r.tokenStore.mu.Lock()
 	defer r.tokenStore.mu.Unlock()
 

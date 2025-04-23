@@ -1,19 +1,22 @@
 package token_test
 
 import (
+	"context"
 	"github.com/stretchr/testify/assert"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/token"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/test/unit"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"testing"
 )
 
-func TestGenerateJWK(t *testing.T) {
+func TestGenerateJWKSet(t *testing.T) {
 	s := unit.NewTestTokenService(t)
+	ctx := context.Background()
 
-	jwk, err := s.GenerateJWK()
+	jwkSet, err := s.GetJwkSet(ctx)
+	jwk := jwkSet[0]
 
 	assert.NoError(t, err, "Ошибка получения jwk")
-	assert.IsType(t, &token.JWK{}, jwk)
+	assert.IsType(t, []*auth.JWK{}, jwkSet)
 	assert.NotNil(t, jwk.PublicKey)
 	assert.Equal(t, "RSA", jwk.Kty)
 	assert.Equal(t, "RS256", jwk.Alg)

@@ -3,7 +3,7 @@ package feature
 import (
 	"github.com/stretchr/testify/assert"
 	redis2 "github.com/testcontainers/testcontainers-go/modules/redis"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/services/redis"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 	"testing"
 )
 

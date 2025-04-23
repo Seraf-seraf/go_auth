@@ -3,8 +3,8 @@ package cli
 import (
 	"errors"
 	"github.com/spf13/cobra"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/serafim/ritm-sso/tools/migrator"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator"
 	"log"
 	"strconv"
 )
