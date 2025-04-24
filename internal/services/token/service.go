@@ -19,6 +19,7 @@ type Service struct {
 	privateKey             *rsa.PrivateKey
 	publicKey              *rsa.PublicKey
 	cfg                    *config.Config
+	lastKid                string
 }
 
 func NewTokenService(
@@ -40,21 +41,6 @@ func NewTokenService(
 	}
 
 	return s, nil
-}
-
-func (s *Service) createSignedToken(
-	method jwt.SigningMethod,
-	claims jwt.Claims,
-	opts ...jwt.TokenOption,
-) (string, error) {
-
-	token := jwt.NewWithClaims(method, claims, opts...)
-	signedToken, err := token.SignedString(s.privateKey)
-	if err != nil {
-		return "", err
-	}
-
-	return signedToken, nil
 }
 
 func (s *Service) ParseSignedToken(signedToken string) (*jwt.Token, error) {
