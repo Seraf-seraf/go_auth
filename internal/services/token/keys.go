@@ -23,5 +23,7 @@ func (s *Service) RotateKeys(ctx context.Context) error {
 		return err
 	}
 
+	s.lastKid = newJwk.Kid
+
 	return nil
 }

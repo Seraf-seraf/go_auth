@@ -13,15 +13,27 @@ type AccessToken struct {
 }
 
 func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
+	alg := jwt.SigningMethodRS256
+
 	claims := jwt.MapClaims{
 		"iss":        s.cfg.HttpServer.Host,
 		"sub":        fmt.Sprintf("%v", user.ID),
 		"iat":        time.Now().UTC().Unix(),
 		"exp":        time.Now().Add(s.cfg.Token.AccessTTL).UTC().Unix(),
+		"kid":        s.lastKid,
 		"token_type": "access_token",
 	}
 
-	signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, claims)
+	header := jwt.MapClaims{
+		"kid": s.lastKid,
+		"alg": alg.Alg(),
+		"typ": "JWT",
+	}
+
+	token := jwt.NewWithClaims(alg, claims)
+	token.Header = header
+
+	signedToken, err := token.SignedString(s.privateKey)
 	if err != nil {
 		return nil, err
 	}
