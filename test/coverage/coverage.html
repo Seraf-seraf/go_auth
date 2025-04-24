@@ -125,11 +125,11 @@
 				
 				<option value="file34">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis/redis.go (0.0%)</option>
 				
-				<option value="file35">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (80.0%)</option>
+				<option value="file35">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (88.9%)</option>
 				
 				<option value="file36">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/jwk.go (76.5%)</option>
 				
-				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/keys.go (72.7%)</option>
+				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/keys.go (75.0%)</option>
 				
 				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (78.9%)</option>
 				
@@ -2049,15 +2049,27 @@ type AccessToken struct {
 }
 
 func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <span class="cov8" title="1">{
+        alg := jwt.SigningMethodRS256
+
         claims := jwt.MapClaims{
                 "iss":        s.cfg.HttpServer.Host,
                 "sub":        fmt.Sprintf("%v", user.ID),
                 "iat":        time.Now().UTC().Unix(),
                 "exp":        time.Now().Add(s.cfg.Token.AccessTTL).UTC().Unix(),
+                "kid":        s.lastKid,
                 "token_type": "access_token",
         }
 
-        signedToken, err := s.createSignedToken(jwt.SigningMethodRS256, claims)
+        header := jwt.MapClaims{
+                "kid": s.lastKid,
+                "alg": alg.Alg(),
+                "typ": "JWT",
+        }
+
+        token := jwt.NewWithClaims(alg, claims)
+        token.Header = header
+
+        signedToken, err := token.SignedString(s.privateKey)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -2144,7 +2156,9 @@ func (s *Service) RotateKeys(ctx context.Context) error <span class="cov8" title
                 return err
         }</span>
 
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">s.lastKid = newJwk.Kid
+
+        return nil</span>
 }
 </pre>
 		
@@ -2267,6 +2281,7 @@ type Service struct {
         privateKey             *rsa.PrivateKey
         publicKey              *rsa.PublicKey
         cfg                    *config.Config
+        lastKid                string
 }
 
 func NewTokenService(
@@ -2288,21 +2303,6 @@ func NewTokenService(
         }</span>
 
         <span class="cov8" title="1">return s, nil</span>
-}
-
-func (s *Service) createSignedToken(
-        method jwt.SigningMethod,
-        claims jwt.Claims,
-        opts ...jwt.TokenOption,
-) (string, error) <span class="cov8" title="1">{
-
-        token := jwt.NewWithClaims(method, claims, opts...)
-        signedToken, err := token.SignedString(s.privateKey)
-        if err != nil </span><span class="cov0" title="0">{
-                return "", err
-        }</span>
-
-        <span class="cov8" title="1">return signedToken, nil</span>
 }
 
 func (s *Service) ParseSignedToken(signedToken string) (*jwt.Token, error) <span class="cov8" title="1">{
