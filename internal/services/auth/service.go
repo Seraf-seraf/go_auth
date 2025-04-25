@@ -133,7 +133,7 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 	}
 
 	return &a.TokenResponse{
-		AccessToken:  newAccessToken.Token,
+		AccessToken:  string(newAccessToken),
 		RefreshToken: newRefreshToken.Token,
 	}, nil
 }
@@ -179,15 +179,15 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
 	}
 
 	return &a.TokenResponse{
-		AccessToken:  accessToken.Token,
+		AccessToken:  string(accessToken),
 		RefreshToken: refreshToken.Token,
 	}, nil
 }
 
-func (s *Service) generateTokens(ctx context.Context, user *models.User) (*token.AccessToken, *models.RefreshToken, error) {
+func (s *Service) generateTokens(ctx context.Context, user *models.User) (token.AccessToken, *models.RefreshToken, error) {
 	var wg sync.WaitGroup
 	var refreshToken *models.RefreshToken
-	var accessToken *token.AccessToken
+	var accessToken token.AccessToken
 	var refreshErr, accessErr error
 
 	wg.Add(2)
@@ -205,10 +205,10 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (*token
 	wg.Wait()
 
 	if refreshErr != nil {
-		return nil, nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
+		return "", nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
 	}
 	if accessErr != nil {
-		return nil, nil, fmt.Errorf("error create access_token: %w", accessErr)
+		return "", nil, fmt.Errorf("error create access_token: %w", accessErr)
 	}
 
 	return accessToken, refreshToken, nil

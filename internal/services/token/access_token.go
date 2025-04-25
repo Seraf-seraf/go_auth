@@ -8,11 +8,9 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 )
 
-type AccessToken struct {
-	Token string
-}
+type AccessToken string
 
-func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
+func (s *Service) CreateAccessToken(user *models.User) (AccessToken, error) {
 	alg := jwt.SigningMethodRS256
 
 	claims := jwt.MapClaims{
@@ -35,10 +33,8 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
 
 	signedToken, err := token.SignedString(s.keyService.PrivateKey())
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 
-	return &AccessToken{
-		Token: signedToken,
-	}, nil
+	return AccessToken(signedToken), nil
 }

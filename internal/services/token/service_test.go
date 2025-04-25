@@ -54,7 +54,7 @@ func TestParseToken(t *testing.T) {
 	someUser := &models.User{}
 	signedToken, _ := s.CreateAccessToken(someUser)
 
-	parsedToken, err := s.ParseSignedToken(signedToken.Token)
+	parsedToken, err := s.ParseSignedToken(string(signedToken))
 	claims, ok := parsedToken.Claims.(jwt.MapClaims)
 
 	assert.IsType(t, parsedToken, &jwt.Token{})

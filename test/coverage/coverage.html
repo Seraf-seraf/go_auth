@@ -1787,7 +1787,7 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
         }</span>
 
         <span class="cov8" title="1">return &amp;a.TokenResponse{
-                AccessToken:  newAccessToken.Token,
+                AccessToken:  string(newAccessToken),
                 RefreshToken: newRefreshToken.Token,
         }, nil</span>
 }
@@ -1833,15 +1833,15 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
         }</span>
 
         <span class="cov8" title="1">return &amp;a.TokenResponse{
-                AccessToken:  accessToken.Token,
+                AccessToken:  string(accessToken),
                 RefreshToken: refreshToken.Token,
         }, nil</span>
 }
 
-func (s *Service) generateTokens(ctx context.Context, user *models.User) (*token.AccessToken, *models.RefreshToken, error) <span class="cov8" title="1">{
+func (s *Service) generateTokens(ctx context.Context, user *models.User) (token.AccessToken, *models.RefreshToken, error) <span class="cov8" title="1">{
         var wg sync.WaitGroup
         var refreshToken *models.RefreshToken
-        var accessToken *token.AccessToken
+        var accessToken token.AccessToken
         var refreshErr, accessErr error
 
         wg.Add(2)
@@ -1859,10 +1859,10 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (*token
         <span class="cov8" title="1">wg.Wait()
 
         if refreshErr != nil </span><span class="cov0" title="0">{
-                return nil, nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
+                return "", nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
         }</span>
         <span class="cov8" title="1">if accessErr != nil </span><span class="cov0" title="0">{
-                return nil, nil, fmt.Errorf("error create access_token: %w", accessErr)
+                return "", nil, fmt.Errorf("error create access_token: %w", accessErr)
         }</span>
 
         <span class="cov8" title="1">return accessToken, refreshToken, nil</span>
@@ -2149,11 +2149,9 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 )
 
-type AccessToken struct {
-        Token string
-}
+type AccessToken string
 
-func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <span class="cov8" title="1">{
+func (s *Service) CreateAccessToken(user *models.User) (AccessToken, error) <span class="cov8" title="1">{
         alg := jwt.SigningMethodRS256
 
         claims := jwt.MapClaims{
@@ -2176,12 +2174,10 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <sp
 
         signedToken, err := token.SignedString(s.keyService.PrivateKey())
         if err != nil </span><span class="cov0" title="0">{
-                return nil, err
+                return "", err
         }</span>
 
-        <span class="cov8" title="1">return &amp;AccessToken{
-                Token: signedToken,
-        }, nil</span>
+        <span class="cov8" title="1">return AccessToken(signedToken), nil</span>
 }
 </pre>
 		
