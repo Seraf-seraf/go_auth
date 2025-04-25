@@ -3,11 +3,12 @@ package token
 import (
 	"context"
 	"crypto/rand"
-	"crypto/rsa"
 	"encoding/base64"
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -15,11 +16,8 @@ import (
 type Service struct {
 	refreshTokenRepo       i.RefreshTokenRepository
 	resetPasswordTokenRepo i.ResetPasswordTokenRepository
-	jwkRepo                i.JwkRepository
-	privateKey             *rsa.PrivateKey
-	publicKey              *rsa.PublicKey
+	keyService             *key.Service
 	cfg                    *config.Config
-	lastKid                string
 }
 
 func NewTokenService(
@@ -31,16 +29,29 @@ func NewTokenService(
 	s := &Service{
 		refreshTokenRepo:       refreshTokenRepo,
 		resetPasswordTokenRepo: resetPasswordTokenRepo,
-		jwkRepo:                jwkRepo,
 		cfg:                    cfg,
 	}
 
-	err := s.RotateKeys(context.Background())
+	keyService, err := key.NewKeyService(jwkRepo)
 	if err != nil {
 		return nil, err
 	}
 
+	s.keyService = keyService
+
 	return s, nil
+}
+
+func (s *Service) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) {
+	set, err := s.keyService.GetJwkSet(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return set, nil
+}
+
+func (s *Service) RotateKeys(ctx context.Context) error {
+	return s.keyService.RotateKeys(ctx)
 }
 
 func (s *Service) ParseSignedToken(signedToken string) (*jwt.Token, error) {
@@ -49,7 +60,7 @@ func (s *Service) ParseSignedToken(signedToken string) (*jwt.Token, error) {
 			return nil, status.Error(codes.FailedPrecondition, "неверный метод подписи")
 		}
 
-		return s.publicKey, nil
+		return s.keyService.PublicKey(), nil
 	})
 
 	if err != nil {

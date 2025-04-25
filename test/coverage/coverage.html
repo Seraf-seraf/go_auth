@@ -121,39 +121,37 @@
 				
 				<option value="file32">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database/database.go (0.0%)</option>
 				
-				<option value="file33">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping/service.go (66.7%)</option>
+				<option value="file33">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key/service.go (0.0%)</option>
 				
-				<option value="file34">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis/redis.go (0.0%)</option>
+				<option value="file34">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping/service.go (66.7%)</option>
 				
-				<option value="file35">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (88.9%)</option>
+				<option value="file35">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis/redis.go (0.0%)</option>
 				
-				<option value="file36">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/jwk.go (76.5%)</option>
+				<option value="file36">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (88.9%)</option>
 				
-				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/keys.go (75.0%)</option>
+				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (78.9%)</option>
 				
-				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (78.9%)</option>
+				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/reset_password_token.go (77.8%)</option>
 				
-				<option value="file39">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/reset_password_token.go (77.8%)</option>
+				<option value="file39">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/service.go (65.4%)</option>
 				
-				<option value="file40">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/service.go (80.0%)</option>
+				<option value="file40">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (100.0%)</option>
 				
-				<option value="file41">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (100.0%)</option>
+				<option value="file41">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/helper.go (100.0%)</option>
 				
-				<option value="file42">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/helper.go (100.0%)</option>
+				<option value="file42">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/redis.go (100.0%)</option>
 				
-				<option value="file43">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/redis.go (100.0%)</option>
+				<option value="file43">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/server.go (100.0%)</option>
 				
-				<option value="file44">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/server.go (100.0%)</option>
+				<option value="file44">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_jwk_repository.go (0.0%)</option>
 				
-				<option value="file45">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_jwk_repository.go (0.0%)</option>
+				<option value="file45">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_refresh_token_repository.go (0.0%)</option>
 				
-				<option value="file46">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_refresh_token_repository.go (0.0%)</option>
+				<option value="file46">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_reset_password_token_repository.go (0.0%)</option>
 				
-				<option value="file47">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_reset_password_token_repository.go (0.0%)</option>
+				<option value="file47">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit/token_service.go (100.0%)</option>
 				
-				<option value="file48">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit/token_service.go (100.0%)</option>
-				
-				<option value="file49">gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
+				<option value="file48">gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
 				
 				</select>
 			</div>
@@ -1957,7 +1955,114 @@ func (db *Client) Close() error <span class="cov0" title="0">{
 var ErrGormIsNil = status.Error(codes.Internal, "не инициализирован клиент gorm")
 </pre>
 		
-		<pre class="file" id="file33" style="display: none">package ping
+		<pre class="file" id="file33" style="display: none">package key
+
+import (
+        "context"
+        "crypto/rsa"
+        "crypto/x509"
+        "encoding/base64"
+        "encoding/pem"
+        "github.com/google/uuid"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+        "math/big"
+)
+
+type Service struct {
+        jwkRepo    interfaces.JwkRepository
+        publicKey  *rsa.PublicKey
+        privateKey *rsa.PrivateKey
+        lastKid    string
+}
+
+func NewKeyService(jwkRepo interfaces.JwkRepository) (*Service, error) <span class="cov0" title="0">{
+        s := &amp;Service{
+                jwkRepo: jwkRepo,
+        }
+        if err := s.RotateKeys(context.Background()); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return s, nil</span>
+}
+
+func (s *Service) PublicKey() *rsa.PublicKey <span class="cov0" title="0">{
+        return s.publicKey
+}</span>
+
+func (s *Service) PrivateKey() *rsa.PrivateKey <span class="cov0" title="0">{
+        return s.privateKey
+}</span>
+
+func (s *Service) LastKid() string <span class="cov0" title="0">{
+        return s.lastKid
+}</span>
+
+func (s *Service) RotateKeys(ctx context.Context) error <span class="cov0" title="0">{
+        privateKey, publicKey, err := utils.GenerateNewKeys()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">s.privateKey, s.publicKey = privateKey, publicKey
+
+        newJwk, err := s.CreateNewJwk(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">err = s.jwkRepo.SaveJwk(ctx, newJwk)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">s.lastKid = newJwk.Kid
+
+        return nil</span>
+}
+
+func (s *Service) CreateNewJwk(ctx context.Context) (*auth.JWK, error) <span class="cov0" title="0">{
+        n := base64.RawURLEncoding.EncodeToString(s.publicKey.N.Bytes())
+        e := base64.RawURLEncoding.EncodeToString(big.NewInt(int64(s.publicKey.E)).Bytes())
+        kid, err := uuid.NewUUID()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">pubASN1, err := x509.MarshalPKIXPublicKey(s.publicKey)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">pubKey := pem.EncodeToMemory(&amp;pem.Block{Type: "PUBLIC KEY", Bytes: pubASN1})
+
+        jwk := &amp;auth.JWK{
+                Kty:       "RSA",
+                N:         n,
+                E:         e,
+                Alg:       "RS256",
+                Kid:       kid.String(),
+                PublicKey: string(pubKey),
+        }
+
+        if err := s.jwkRepo.SaveJwk(ctx, jwk); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return jwk, nil</span>
+}
+
+func (s *Service) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) <span class="cov0" title="0">{
+        set, err := s.jwkRepo.GetJwkSet(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">return set, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file34" style="display: none">package ping
 
 import (
         "context"
@@ -1979,7 +2084,7 @@ func (s *Service) Ping(_ context.Context, req *p.PingRequest) (*p.PingResponse, 
 }
 </pre>
 		
-		<pre class="file" id="file34" style="display: none">package redis
+		<pre class="file" id="file35" style="display: none">package redis
 
 import (
         "context"
@@ -2034,7 +2139,7 @@ func (c *Client) Close() error <span class="cov0" title="0">{
 var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")
 </pre>
 		
-		<pre class="file" id="file35" style="display: none">package token
+		<pre class="file" id="file36" style="display: none">package token
 
 import (
         "fmt"
@@ -2056,12 +2161,12 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <sp
                 "sub":        fmt.Sprintf("%v", user.ID),
                 "iat":        time.Now().UTC().Unix(),
                 "exp":        time.Now().Add(s.cfg.Token.AccessTTL).UTC().Unix(),
-                "kid":        s.lastKid,
+                "kid":        s.keyService.LastKid(),
                 "token_type": "access_token",
         }
 
         header := jwt.MapClaims{
-                "kid": s.lastKid,
+                "kid": s.keyService.LastKid(),
                 "alg": alg.Alg(),
                 "typ": "JWT",
         }
@@ -2069,7 +2174,7 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <sp
         token := jwt.NewWithClaims(alg, claims)
         token.Header = header
 
-        signedToken, err := token.SignedString(s.privateKey)
+        signedToken, err := token.SignedString(s.keyService.PrivateKey())
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -2080,89 +2185,7 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) <sp
 }
 </pre>
 		
-		<pre class="file" id="file36" style="display: none">package token
-
-import (
-        "context"
-        "crypto/x509"
-        "encoding/base64"
-        "encoding/pem"
-        "github.com/google/uuid"
-        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-        "math/big"
-)
-
-func (s *Service) CreateNewJwk(ctx context.Context) (*auth.JWK, error) <span class="cov8" title="1">{
-        n := base64.RawURLEncoding.EncodeToString(s.publicKey.N.Bytes())
-        e := base64.RawURLEncoding.EncodeToString(big.NewInt(int64(s.publicKey.E)).Bytes())
-        kid, err := uuid.NewUUID()
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
-        <span class="cov8" title="1">pubASN1, err := x509.MarshalPKIXPublicKey(s.publicKey)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-        <span class="cov8" title="1">pubKey := pem.EncodeToMemory(&amp;pem.Block{Type: "PUBLIC KEY", Bytes: pubASN1})
-
-        jwk := &amp;auth.JWK{
-                Kty:       "RSA",
-                N:         n,
-                E:         e,
-                Alg:       "RS256",
-                Kid:       kid.String(),
-                PublicKey: string(pubKey),
-        }
-
-        if err := s.jwkRepo.SaveJwk(ctx, jwk); err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
-        <span class="cov8" title="1">return jwk, nil</span>
-}
-
-func (s *Service) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) <span class="cov8" title="1">{
-        set, err := s.jwkRepo.GetJwkSet(ctx)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-        <span class="cov8" title="1">return set, nil</span>
-}
-</pre>
-		
 		<pre class="file" id="file37" style="display: none">package token
-
-import (
-        "context"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
-)
-
-func (s *Service) RotateKeys(ctx context.Context) error <span class="cov8" title="1">{
-        privateKey, publicKey, err := utils.GenerateNewKeys()
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov8" title="1">s.privateKey, s.publicKey = privateKey, publicKey
-
-        newJwk, err := s.CreateNewJwk(ctx)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov8" title="1">err = s.jwkRepo.SaveJwk(ctx, newJwk)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov8" title="1">s.lastKid = newJwk.Kid
-
-        return nil</span>
-}
-</pre>
-		
-		<pre class="file" id="file38" style="display: none">package token
 
 import (
         "context"
@@ -2225,7 +2248,7 @@ func (s *Service) GetValidRefreshToken(
 }
 </pre>
 		
-		<pre class="file" id="file39" style="display: none">package token
+		<pre class="file" id="file38" style="display: none">package token
 
 import (
         "context"
@@ -2260,16 +2283,17 @@ func (s *Service) CreateResetPasswordToken(
 }
 </pre>
 		
-		<pre class="file" id="file40" style="display: none">package token
+		<pre class="file" id="file39" style="display: none">package token
 
 import (
         "context"
         "crypto/rand"
-        "crypto/rsa"
         "encoding/base64"
         "github.com/golang-jwt/jwt/v5"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
+        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
 )
@@ -2277,11 +2301,8 @@ import (
 type Service struct {
         refreshTokenRepo       i.RefreshTokenRepository
         resetPasswordTokenRepo i.ResetPasswordTokenRepository
-        jwkRepo                i.JwkRepository
-        privateKey             *rsa.PrivateKey
-        publicKey              *rsa.PublicKey
+        keyService             *key.Service
         cfg                    *config.Config
-        lastKid                string
 }
 
 func NewTokenService(
@@ -2293,17 +2314,30 @@ func NewTokenService(
         s := &amp;Service{
                 refreshTokenRepo:       refreshTokenRepo,
                 resetPasswordTokenRepo: resetPasswordTokenRepo,
-                jwkRepo:                jwkRepo,
                 cfg:                    cfg,
         }
 
-        err := s.RotateKeys(context.Background())
+        keyService, err := key.NewKeyService(jwkRepo)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">return s, nil</span>
+        <span class="cov8" title="1">s.keyService = keyService
+
+        return s, nil</span>
 }
+
+func (s *Service) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) <span class="cov0" title="0">{
+        set, err := s.keyService.GetJwkSet(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">return set, nil</span>
+}
+
+func (s *Service) RotateKeys(ctx context.Context) error <span class="cov0" title="0">{
+        return s.keyService.RotateKeys(ctx)
+}</span>
 
 func (s *Service) ParseSignedToken(signedToken string) (*jwt.Token, error) <span class="cov8" title="1">{
         token, err := jwt.Parse(signedToken, func(token *jwt.Token) (interface{}, error) </span><span class="cov8" title="1">{
@@ -2311,7 +2345,7 @@ func (s *Service) ParseSignedToken(signedToken string) (*jwt.Token, error) <span
                         return nil, status.Error(codes.FailedPrecondition, "неверный метод подписи")
                 }</span>
 
-                <span class="cov8" title="1">return s.publicKey, nil</span>
+                <span class="cov8" title="1">return s.keyService.PublicKey(), nil</span>
         })
 
         <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
@@ -2342,7 +2376,7 @@ func (s *Service) ExtractTokenFromContext(ctx context.Context) (string, error) <
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")
 </pre>
 		
-		<pre class="file" id="file41" style="display: none">package feature
+		<pre class="file" id="file40" style="display: none">package feature
 
 import (
         "context"
@@ -2421,7 +2455,7 @@ func getMigrationsPath() string <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file42" style="display: none">package feature
+		<pre class="file" id="file41" style="display: none">package feature
 
 import (
         "context"
@@ -2440,7 +2474,7 @@ func TerminateContainerWithTimeoutCtx(
 }</span>
 </pre>
 		
-		<pre class="file" id="file43" style="display: none">package feature
+		<pre class="file" id="file42" style="display: none">package feature
 
 import (
         "context"
@@ -2490,7 +2524,7 @@ func (c *TestRedisContainer) Close(t *testing.T) <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file44" style="display: none">package feature
+		<pre class="file" id="file43" style="display: none">package feature
 
 import (
         "github.com/stretchr/testify/require"
@@ -2552,7 +2586,7 @@ func NewTestSerer(t *testing.T) *httptest.Server <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file45" style="display: none">package mock
+		<pre class="file" id="file44" style="display: none">package mock
 
 import (
         "context"
@@ -2586,7 +2620,7 @@ func (r *jwkRepository) GetJwkSet(context.Context) ([]*auth.JWK, error) <span cl
 }</span>
 </pre>
 		
-		<pre class="file" id="file46" style="display: none">package mock
+		<pre class="file" id="file45" style="display: none">package mock
 
 import (
         "context"
@@ -2705,7 +2739,7 @@ func (r *refreshTokenRepository) DeleteUserTokens(
 }
 </pre>
 		
-		<pre class="file" id="file47" style="display: none">package mock
+		<pre class="file" id="file46" style="display: none">package mock
 
 import (
         "context"
@@ -2760,7 +2794,7 @@ func (r *resetPasswordTokenRepository) DeleteUserTokens(
 }</span>
 </pre>
 		
-		<pre class="file" id="file48" style="display: none">package unit
+		<pre class="file" id="file47" style="display: none">package unit
 
 import (
         "github.com/stretchr/testify/require"
@@ -2803,7 +2837,7 @@ func NewTestTokenService(t *testing.T) *token.Service <span class="cov8" title="
 }</span>
 </pre>
 		
-		<pre class="file" id="file49" style="display: none">package migrator
+		<pre class="file" id="file48" style="display: none">package migrator
 
 import (
         "errors"

@@ -20,12 +20,12 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
 		"sub":        fmt.Sprintf("%v", user.ID),
 		"iat":        time.Now().UTC().Unix(),
 		"exp":        time.Now().Add(s.cfg.Token.AccessTTL).UTC().Unix(),
-		"kid":        s.lastKid,
+		"kid":        s.keyService.LastKid(),
 		"token_type": "access_token",
 	}
 
 	header := jwt.MapClaims{
-		"kid": s.lastKid,
+		"kid": s.keyService.LastKid(),
 		"alg": alg.Alg(),
 		"typ": "JWT",
 	}
@@ -33,7 +33,7 @@ func (s *Service) CreateAccessToken(user *models.User) (*AccessToken, error) {
 	token := jwt.NewWithClaims(alg, claims)
 	token.Header = header
 
-	signedToken, err := token.SignedString(s.privateKey)
+	signedToken, err := token.SignedString(s.keyService.PrivateKey())
 	if err != nil {
 		return nil, err
 	}
