@@ -2,12 +2,12 @@ package token_test
 
 import (
 	"context"
-	"fmt"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit"
+	"strconv"
 	"testing"
 )
 
@@ -58,7 +58,7 @@ func TestParseToken(t *testing.T) {
 	claims, ok := parsedToken.Claims.(jwt.MapClaims)
 
 	assert.IsType(t, parsedToken, &jwt.Token{})
-	assert.Equal(t, fmt.Sprint(someUser.ID), claims["sub"])
+	assert.Equal(t, strconv.Itoa(int(someUser.ID)), claims["sub"])
 	assert.Equal(t, "access_token", claims["token_type"])
 	assert.NoError(t, err, "Ошибка парсинга токена")
 	assert.True(t, parsedToken.Valid, "Невалидный токен")
