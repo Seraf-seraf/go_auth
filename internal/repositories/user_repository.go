@@ -52,35 +52,22 @@ func (r *userRepository) CreateUser(
 func (r *userRepository) UpdateUser(
 	ctx context.Context,
 	user *models.User,
-) (*models.User, error) {
-	if result := r.db.WithContext(ctx).Save(user); result.Error != nil {
-		return nil, result.Error
-	}
-
-	return user, nil
+) error {
+	return r.db.WithContext(ctx).Save(user).Error
 }
 
 func (r *userRepository) SoftDeleteUser(
 	ctx context.Context,
 	user *models.User,
 ) error {
-	if result := r.db.WithContext(ctx).Delete(user); result.Error != nil {
-		return result.Error
-	}
-
-	return nil
+	return r.db.WithContext(ctx).Delete(user).Error
 }
 
 func (r *userRepository) ForceDeleteUser(
 	ctx context.Context,
 	user *models.User,
 ) error {
-	result := r.db.WithContext(ctx).Unscoped().Delete(user)
-	if result.Error != nil {
-		return result.Error
-	}
-
-	return nil
+	return r.db.WithContext(ctx).Unscoped().Delete(user).Error
 }
 
 func (r *userRepository) FindById(
