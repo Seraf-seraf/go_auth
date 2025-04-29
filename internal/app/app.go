@@ -8,7 +8,9 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
 	"log"
 )
 
@@ -68,11 +70,26 @@ func createRepoManagerAndTokenService(
 		return nil, nil, err
 	}
 
-	tokenService, err := token.NewTokenService(
-		cfg,
+	keyService, err := key.NewKeyService(repositoryManager.JwkRepo)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	tokenValidator, err := validator.NewValidator(
 		repositoryManager.RefreshTokenRepo,
 		repositoryManager.ResetPasswordTokenRepo,
-		repositoryManager.JwkRepo,
+		keyService,
+	)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	tokenService, err := token.NewTokenService(
+		repositoryManager.RefreshTokenRepo,
+		repositoryManager.ResetPasswordTokenRepo,
+		keyService,
+		tokenValidator,
+		cfg,
 	)
 	if err != nil {
 		return nil, nil, err

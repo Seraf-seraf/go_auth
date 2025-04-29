@@ -81,13 +81,20 @@ func NewAuthMiddleware(
 				return
 			}
 
-			extract, ok := Extract(r)
-			if !ok {
+			extractedToken, tokenType, err := Extract(r)
+			if err != nil {
+				log.Printf("Extract: %v", err)
 				errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
 				return
 			}
 
-			ctx = context.WithValue(r.Context(), "token", extract)
+			err = tokenService.ValidateTokenByType(ctx, extractedToken, tokenType)
+			if err != nil {
+				errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				return
+			}
+
+			ctx = context.WithValue(r.Context(), "token", extractedToken)
 			next(w, r.WithContext(ctx), pathParams)
 		}
 	}, nil
@@ -100,7 +107,6 @@ func isAuthRoute(method, path string) bool {
 
 func isProtectedRoute(method, path string) bool {
 	normalized := normalizePath(path)
-	log.Println(normalized)
 	_, ok := protectedRoutes[Route{method, normalized}]
 	return ok
 }

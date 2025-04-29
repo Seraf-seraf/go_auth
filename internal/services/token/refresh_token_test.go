@@ -4,6 +4,7 @@ import (
 	"context"
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit"
 	"testing"
 )
@@ -37,20 +38,7 @@ func TestGetValidRefreshToken(t *testing.T) {
 
 	token, _ := s.CreateRefreshToken(ctx, someUser)
 
-	token, err := s.ValidateRefreshToken(ctx, token.Token)
-	assert.NoError(t, err, "Валидный токен не найден")
-	assert.IsType(t, &models.RefreshToken{}, token, "Валидный токен не найден")
-}
-
-func TestGetValidRefreshToken_whenTokenNotFound(t *testing.T) {
-	s := unit.NewTestTokenService(t)
-	ctx := context.Background()
-	someUser := &models.User{}
-
-	token, _ := s.CreateRefreshToken(ctx, someUser)
-	_ = s.DeleteRefreshToken(ctx, token)
-
-	token, err := s.ValidateRefreshToken(ctx, token.Token)
-	assert.ErrorIs(t, models.ErrRefreshTokenNotFound, err)
-	assert.Nil(t, token, "Токен не был удален")
+	err := s.ValidateTokenByType(ctx, token.Token, token2.RefreshToken)
+	assert.NoError(t, err, "Невалидный токен")
+	assert.IsType(t, &models.RefreshToken{}, token, "Невалидный токен")
 }

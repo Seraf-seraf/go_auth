@@ -9,7 +9,9 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -43,11 +45,22 @@ func NewTestSerer(t *testing.T) *httptest.Server {
 	repositoryManager, err := repository_manager.NewRepositoryManager(cfg, pg.Client, redis.Client)
 	require.NoError(t, err)
 
-	tokenService, err := token2.NewTokenService(
-		cfg,
+	keyService, err := key.NewKeyService(repositoryManager.JwkRepo)
+	require.NoError(t, err)
+
+	tokenValidator, err := validator.NewValidator(
 		repositoryManager.RefreshTokenRepo,
 		repositoryManager.ResetPasswordTokenRepo,
-		repositoryManager.JwkRepo,
+		keyService,
+	)
+	require.NoError(t, err)
+
+	tokenService, err := token2.NewTokenService(
+		repositoryManager.RefreshTokenRepo,
+		repositoryManager.ResetPasswordTokenRepo,
+		keyService,
+		tokenValidator,
+		cfg,
 	)
 	require.NoError(t, err)
 

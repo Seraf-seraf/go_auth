@@ -54,12 +54,12 @@ func TestParseToken(t *testing.T) {
 	someUser := &models.User{}
 	signedToken, _ := s.CreateAccessToken(someUser)
 
-	parsedToken, err := s.ParseSignedToken(string(signedToken))
+	parsedToken, err := s.ParseSignedToken(signedToken)
 	claims, ok := parsedToken.Claims.(jwt.MapClaims)
 
 	assert.IsType(t, parsedToken, &jwt.Token{})
 	assert.Equal(t, strconv.Itoa(int(someUser.ID)), claims["sub"])
-	assert.Equal(t, "access_token", claims["token_type"])
+	assert.Equal(t, "accessToken", claims["token_type"])
 	assert.NoError(t, err, "Ошибка парсинга токена")
 	assert.True(t, parsedToken.Valid, "Невалидный токен")
 	assert.True(t, ok)

@@ -44,14 +44,9 @@ func (s *Service) DeleteRefreshToken(
 	return s.refreshTokenRepo.DeleteRefreshToken(ctx, token)
 }
 
-func (s *Service) ValidateRefreshToken(
+func (s *Service) FindRefreshToken(
 	ctx context.Context,
 	token string,
 ) (*models.RefreshToken, error) {
-	refreshToken, err := s.validator.ValidateRefreshToken(ctx, token)
-	if err != nil {
-		return nil, err
-	}
-
-	return refreshToken, nil
+	return s.refreshTokenRepo.FindRefreshToken(ctx, token)
 }

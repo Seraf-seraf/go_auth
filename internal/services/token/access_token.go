@@ -2,15 +2,14 @@ package token
 
 import (
 	"fmt"
+	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/token"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 )
 
-type AccessToken string
-
-func (s *Service) CreateAccessToken(user *models.User) (AccessToken, error) {
+func (s *Service) CreateAccessToken(user *models.User) (string, error) {
 	alg := jwt.SigningMethodRS256
 
 	claims := jwt.MapClaims{
@@ -19,7 +18,7 @@ func (s *Service) CreateAccessToken(user *models.User) (AccessToken, error) {
 		"iat":        time.Now().UTC().Unix(),
 		"exp":        time.Now().Add(s.cfg.Token.AccessTTL).UTC().Unix(),
 		"kid":        s.keyService.LastKid(),
-		"token_type": "access_token",
+		"token_type": tokenTypes.AccessToken,
 	}
 
 	header := jwt.MapClaims{
@@ -31,10 +30,5 @@ func (s *Service) CreateAccessToken(user *models.User) (AccessToken, error) {
 	token := jwt.NewWithClaims(alg, claims)
 	token.Header = header
 
-	signedToken, err := token.SignedString(s.keyService.PrivateKey())
-	if err != nil {
-		return "", err
-	}
-
-	return AccessToken(signedToken), nil
+	return token.SignedString(s.keyService.PrivateKey())
 }

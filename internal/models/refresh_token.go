@@ -16,6 +16,6 @@ type RefreshToken struct {
 }
 
 var (
-	ErrRefreshTokenNotFound = status.Error(codes.NotFound, "refresh_token не найден")
-	ErrRefreshTokenExpired  = status.Error(codes.Unauthenticated, "невалидный refresh_token")
+	ErrRefreshTokenNotFound = status.Error(codes.NotFound, "refreshToken не найден")
+	ErrRefreshTokenExpired  = status.Error(codes.Unauthenticated, "невалидный refreshToken")
 )
