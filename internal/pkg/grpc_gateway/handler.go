@@ -8,13 +8,15 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors"
 	auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/throttle"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user"
 	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
+	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
 	"net/http"
 )
 
@@ -47,6 +49,11 @@ func NewGatewayHandler(
 	}
 
 	err = p.RegisterPingHandlerServer(ctx, handler, &ping.Service{})
+	if err != nil {
+		return nil, err
+	}
+
+	err = u.RegisterUserHandlerServer(ctx, handler, user.NewService(repositoryManager.UserRepo))
 	if err != nil {
 		return nil, err
 	}

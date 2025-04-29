@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
 	"gorm.io/gorm"
 )
 
@@ -35,11 +35,10 @@ func (r *resetPasswordTokenRepository) FindResetPasswordToken(
 	ctx context.Context,
 	token string,
 ) (*models.ResetPasswordToken, error) {
-	var resetPasswordToken *models.ResetPasswordToken
-
+	resetPasswordToken := &models.ResetPasswordToken{}
 	result := r.db.WithContext(ctx).
 		Where(&models.ResetPasswordToken{Token: token}).
-		First(&resetPasswordToken)
+		First(resetPasswordToken)
 
 	if result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
@@ -56,24 +55,14 @@ func (r *resetPasswordTokenRepository) DeleteResetPasswordToken(
 	ctx context.Context,
 	token *models.ResetPasswordToken,
 ) error {
-	result := r.db.WithContext(ctx).Delete(token)
-	if result.Error != nil {
-		return result.Error
-	}
-
-	return nil
+	return r.db.WithContext(ctx).Delete(token).Error
 }
 
 func (r *resetPasswordTokenRepository) DeleteUserTokens(
 	ctx context.Context,
 	user *models.User,
 ) error {
-	result := r.db.WithContext(ctx).
-		Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID)
-
-	if result.Error != nil {
-		return result.Error
-	}
-
-	return nil
+	return r.db.WithContext(ctx).
+		Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID).
+		Error
 }

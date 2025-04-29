@@ -44,17 +44,13 @@ func (s *Service) DeleteRefreshToken(
 	return s.refreshTokenRepo.DeleteRefreshToken(ctx, token)
 }
 
-func (s *Service) GetValidRefreshToken(
+func (s *Service) ValidateRefreshToken(
 	ctx context.Context,
 	token string,
 ) (*models.RefreshToken, error) {
-	refreshToken, err := s.refreshTokenRepo.FindRefreshToken(ctx, token)
+	refreshToken, err := s.validator.ValidateRefreshToken(ctx, token)
 	if err != nil {
 		return nil, err
-	}
-
-	if refreshToken.ExpiresAt.Before(time.Now()) {
-		return nil, models.ErrRefreshTokenExpired
 	}
 
 	return refreshToken, nil

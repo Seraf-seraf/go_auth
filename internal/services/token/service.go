@@ -8,6 +8,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -17,6 +18,7 @@ type Service struct {
 	refreshTokenRepo       i.RefreshTokenRepository
 	resetPasswordTokenRepo i.ResetPasswordTokenRepository
 	keyService             *key.Service
+	validator              *validator.Validator
 	cfg                    *config.Config
 }
 
@@ -38,6 +40,7 @@ func NewTokenService(
 	}
 
 	s.keyService = keyService
+	s.validator = validator.NewValidator(s.refreshTokenRepo)
 
 	return s, nil
 }

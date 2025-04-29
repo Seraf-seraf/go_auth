@@ -3,11 +3,11 @@ package app
 import (
 	"context"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/cron"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"log"
 )

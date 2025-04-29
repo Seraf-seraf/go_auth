@@ -37,7 +37,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil && !errors.Is(err, models.ErrUserNotFound) {
-		return nil, fmt.Errorf("error during find user by email: %w", err)
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	if existingUser != nil {
@@ -46,7 +46,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return nil, fmt.Errorf("error hashing password: %w", err)
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	user := &models.User{
@@ -89,7 +89,7 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
 		return nil, models.ErrUnauthenticated
 	}
 
-	refreshToken, err := s.tokenSrv.GetValidRefreshToken(ctx, stringRefreshToken)
+	refreshToken, err := s.tokenSrv.ValidateRefreshToken(ctx, stringRefreshToken)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
@@ -112,7 +112,7 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 		return nil, models.ErrUnauthenticated
 	}
 
-	validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(ctx, refreshToken)
+	validRefreshToken, err := s.tokenSrv.ValidateRefreshToken(ctx, refreshToken)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}

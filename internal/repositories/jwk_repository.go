@@ -7,8 +7,8 @@ import (
 	"fmt"
 	redis2 "github.com/redis/go-redis/v9"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"log"
 	"time"
@@ -42,12 +42,7 @@ func (r *jwkRepository) SaveJwk(ctx context.Context, jwk *auth.JWK) error {
 		return err
 	}
 
-	err = r.client.Redis.Set(ctx, key, data, r.jwkTTL).Err()
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return r.client.Redis.Set(ctx, key, data, r.jwkTTL).Err()
 }
 
 func (r *jwkRepository) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) {

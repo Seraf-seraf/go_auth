@@ -37,7 +37,7 @@ func TestGetValidRefreshToken(t *testing.T) {
 
 	token, _ := s.CreateRefreshToken(ctx, someUser)
 
-	token, err := s.GetValidRefreshToken(ctx, token.Token)
+	token, err := s.ValidateRefreshToken(ctx, token.Token)
 	assert.NoError(t, err, "Валидный токен не найден")
 	assert.IsType(t, &models.RefreshToken{}, token, "Валидный токен не найден")
 }
@@ -50,7 +50,7 @@ func TestGetValidRefreshToken_whenTokenNotFound(t *testing.T) {
 	token, _ := s.CreateRefreshToken(ctx, someUser)
 	_ = s.DeleteRefreshToken(ctx, token)
 
-	token, err := s.GetValidRefreshToken(ctx, token.Token)
+	token, err := s.ValidateRefreshToken(ctx, token.Token)
 	assert.ErrorIs(t, models.ErrRefreshTokenNotFound, err)
 	assert.Nil(t, token, "Токен не был удален")
 }
