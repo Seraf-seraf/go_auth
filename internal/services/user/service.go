@@ -24,7 +24,12 @@ func NewService(
 }
 
 func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.UpdateUserResponse, error) {
-	if ctx.Value("userID").(uint) != uint(req.ID) {
+	userID, ok := ctx.Value("userID").(uint)
+	if !ok {
+		return nil, status.Error(codes.Internal, "user ID not found")
+	}
+
+	if userID != uint(req.ID) {
 		return nil, status.Error(codes.PermissionDenied, "Permission denied")
 	}
 
