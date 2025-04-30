@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func (s *Service) CreateRefreshToken(
+func (s *Service) NewRefreshToken(
 	ctx context.Context,
 	user *models.User,
 ) (*models.RefreshToken, error) {

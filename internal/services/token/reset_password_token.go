@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func (s *Service) CreateResetPasswordToken(
+func (s *Service) NewResetPasswordToken(
 	ctx context.Context,
 	user *models.User,
 ) (*models.ResetPasswordToken, error) {

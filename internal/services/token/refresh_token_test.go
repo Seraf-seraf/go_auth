@@ -14,7 +14,7 @@ func TestCreateRefreshToken(t *testing.T) {
 	ctx := context.Background()
 	someUser := &models.User{}
 
-	token, err := s.CreateRefreshToken(ctx, someUser)
+	token, err := s.NewRefreshToken(ctx, someUser)
 
 	assert.NoError(t, err, "Ошибка при создании refresh_token")
 	assert.IsType(t, &models.RefreshToken{}, token, "Не создан refresh_token")
@@ -25,7 +25,7 @@ func TestDeleteRefreshToken(t *testing.T) {
 	ctx := context.Background()
 	someUser := &models.User{}
 
-	token, _ := s.CreateRefreshToken(ctx, someUser)
+	token, _ := s.NewRefreshToken(ctx, someUser)
 
 	err := s.DeleteRefreshToken(ctx, token)
 	assert.NoError(t, err, "Ошибка при удалении токена")
@@ -36,7 +36,7 @@ func TestGetValidRefreshToken(t *testing.T) {
 	ctx := context.Background()
 	someUser := &models.User{}
 
-	refreshToken, _ := s.CreateRefreshToken(ctx, someUser)
+	refreshToken, _ := s.NewRefreshToken(ctx, someUser)
 
 	token, err := s.ValidateTokenByType(ctx, refreshToken.Token, token2.RefreshToken)
 	assert.NoError(t, err, "Невалидный токен")
@@ -48,7 +48,7 @@ func TestFindRefreshToken(t *testing.T) {
 	ctx := context.Background()
 	someUser := &models.User{}
 
-	refreshToken, _ := s.CreateRefreshToken(ctx, someUser)
+	refreshToken, _ := s.NewRefreshToken(ctx, someUser)
 
 	token, err := s.FindRefreshToken(ctx, refreshToken.Token)
 	assert.NoError(t, err, "Невалидный токен")

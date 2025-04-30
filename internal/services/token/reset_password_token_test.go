@@ -13,7 +13,7 @@ func TestCreateResetPasswordToken(t *testing.T) {
 	ctx := context.Background()
 	someUser := &models.User{}
 
-	refreshToken, err := tokenService.CreateResetPasswordToken(ctx, someUser)
+	refreshToken, err := tokenService.NewResetPasswordToken(ctx, someUser)
 	assert.NoError(t, err)
 	assert.IsType(t, &models.ResetPasswordToken{}, refreshToken)
 	assert.NotEmpty(t, refreshToken.Token)

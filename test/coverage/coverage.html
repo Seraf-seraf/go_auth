@@ -131,7 +131,7 @@
 				
 				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (90.0%)</option>
 				
-				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (71.4%)</option>
+				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (78.6%)</option>
 				
 				<option value="file39">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/reset_password_token.go (77.8%)</option>
 				
@@ -2002,7 +2002,7 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (*model
 
         go func() </span><span class="cov8" title="1">{
                 defer wg.Done()
-                refreshToken, refreshErr = s.tokenSrv.CreateRefreshToken(ctx, user)
+                refreshToken, refreshErr = s.tokenSrv.NewRefreshToken(ctx, user)
         }</span>()
 
         <span class="cov8" title="1">go func() </span><span class="cov8" title="1">{
@@ -2231,7 +2231,7 @@ import (
         "time"
 )
 
-func (s *Service) CreateRefreshToken(
+func (s *Service) NewRefreshToken(
         ctx context.Context,
         user *models.User,
 ) (*models.RefreshToken, error) <span class="cov8" title="1">{
@@ -2272,7 +2272,7 @@ func (s *Service) DeleteRefreshToken(
 func (s *Service) FindRefreshToken(
         ctx context.Context,
         token string,
-) (*models.RefreshToken, error) <span class="cov0" title="0">{
+) (*models.RefreshToken, error) <span class="cov8" title="1">{
         return s.refreshTokenRepo.FindRefreshToken(ctx, token)
 }</span>
 </pre>
@@ -2285,7 +2285,7 @@ import (
         "time"
 )
 
-func (s *Service) CreateResetPasswordToken(
+func (s *Service) NewResetPasswordToken(
         ctx context.Context,
         user *models.User,
 ) (*models.ResetPasswordToken, error) <span class="cov8" title="1">{
@@ -2762,7 +2762,14 @@ import (
         "time"
 )
 
-func NewTestSerer(t *testing.T) *httptest.Server <span class="cov8" title="1">{
+type TestServer struct {
+        Server            *httptest.Server
+        Cfg               *config.Config
+        RepositoryManager *repository_manager.RepositoryManager
+        TokenService      *token2.Service
+}
+
+func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
         cfg := &amp;config.Config{
                 HttpServer: &amp;http_server.Config{
                         Host:               "localhost.test",
@@ -2814,7 +2821,12 @@ func NewTestSerer(t *testing.T) *httptest.Server <span class="cov8" title="1">{
 
         server := httptest.NewServer(handler)
 
-        return server
+        return &amp;TestServer{
+                Server:            server,
+                Cfg:               cfg,
+                RepositoryManager: repositoryManager,
+                TokenService:      tokenService,
+        }
 }</span>
 </pre>
 		

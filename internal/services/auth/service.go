@@ -181,7 +181,7 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (*model
 
 	go func() {
 		defer wg.Done()
-		refreshToken, refreshErr = s.tokenSrv.CreateRefreshToken(ctx, user)
+		refreshToken, refreshErr = s.tokenSrv.NewRefreshToken(ctx, user)
 	}()
 
 	go func() {
