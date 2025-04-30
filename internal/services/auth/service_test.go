@@ -20,7 +20,7 @@ type AuthServiceTestSuite struct {
 
 func TestAuthServiceTestSuite(t *testing.T) {
 	suite.Run(t, &AuthServiceTestSuite{
-		testServer: feature.NewTestSerer(t),
+		testServer: feature.NewTestServer(t).Server,
 	})
 }
 

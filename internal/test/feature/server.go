@@ -17,7 +17,14 @@ import (
 	"time"
 )
 
-func NewTestSerer(t *testing.T) *httptest.Server {
+type TestServer struct {
+	Server            *httptest.Server
+	Cfg               *config.Config
+	RepositoryManager *repository_manager.RepositoryManager
+	TokenService      *token2.Service
+}
+
+func NewTestServer(t *testing.T) *TestServer {
 	cfg := &config.Config{
 		HttpServer: &http_server.Config{
 			Host:               "localhost.test",
@@ -69,5 +76,10 @@ func NewTestSerer(t *testing.T) *httptest.Server {
 
 	server := httptest.NewServer(handler)
 
-	return server
+	return &TestServer{
+		Server:            server,
+		Cfg:               cfg,
+		RepositoryManager: repositoryManager,
+		TokenService:      tokenService,
+	}
 }

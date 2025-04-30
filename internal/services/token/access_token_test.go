@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestCreateAccessToken(t *testing.T) {
+func TestNewAccessToken(t *testing.T) {
 	s := unit.NewTestTokenService(t)
 
 	someUser := &models.User{}
