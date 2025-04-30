@@ -4,7 +4,7 @@ import (
 	"context"
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
-	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/token"
+	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit"
 	"testing"
 )

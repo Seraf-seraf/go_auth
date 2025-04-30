@@ -3,7 +3,7 @@ package auth_test
 import (
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
 	"net/http"
 	"testing"
 )
@@ -20,7 +20,7 @@ func TestExtract(t *testing.T) {
 		headerName    string
 		headerValue   string
 		expectedToken string
-		tokenType     token.Type
+		tokenType     types.Type
 		wantErr       bool
 	}{
 		{
@@ -28,7 +28,7 @@ func TestExtract(t *testing.T) {
 			headerName:    "Authorization",
 			headerValue:   "Bearer test_token",
 			expectedToken: "test_token",
-			tokenType:     token.AccessToken,
+			tokenType:     types.AccessToken,
 			wantErr:       false,
 		},
 		{
@@ -44,7 +44,7 @@ func TestExtract(t *testing.T) {
 			headerName:    "X-Refresh-Token",
 			headerValue:   "token",
 			expectedToken: "token",
-			tokenType:     token.RefreshToken,
+			tokenType:     types.RefreshToken,
 			wantErr:       false,
 		},
 		{
@@ -52,7 +52,7 @@ func TestExtract(t *testing.T) {
 			headerName:    "X-Reset-Password-Token",
 			headerValue:   "token",
 			expectedToken: "token",
-			tokenType:     token.ResetPasswordToken,
+			tokenType:     types.ResetPasswordToken,
 			wantErr:       false,
 		},
 		{

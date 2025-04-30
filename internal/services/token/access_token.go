@@ -2,7 +2,7 @@ package token
 
 import (
 	"fmt"
-	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/token"
+	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"

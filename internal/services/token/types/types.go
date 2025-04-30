@@ -1,4 +1,4 @@
-package token
+package types
 
 import (
 	"google.golang.org/grpc/codes"
