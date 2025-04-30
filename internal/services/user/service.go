@@ -24,11 +24,15 @@ func NewService(
 }
 
 func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.UpdateUserResponse, error) {
+	if ctx.Value("userID").(uint) != uint(req.ID) {
+		return nil, status.Error(codes.PermissionDenied, "Permission denied")
+	}
+
 	if err := req.ValidateAll(); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	existingUser, err := s.userRepo.FindById(ctx, uint(req.Id))
+	existingUser, err := s.userRepo.FindById(ctx, uint(req.ID))
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
@@ -40,17 +44,20 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
 	if req.NewPassword != nil {
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(*req.NewPassword), bcrypt.DefaultCost)
 		if err != nil {
-			return nil, status.Error(codes.InvalidArgument, err.Error())
+			return nil, status.Error(codes.Internal, err.Error())
 		}
 
 		existingUser.Password = string(hashedPassword)
 	}
 
 	_, err = s.userRepo.UpdateUser(ctx, existingUser)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
 
 	return &u.UpdateUserResponse{
-		Data: &u.UpdateUserResponseDTO{
-			Id:        uint64(existingUser.ID),
+		Data: &u.UserDTO{
+			ID:        uint64(existingUser.ID),
 			Email:     existingUser.Email,
 			CreatedAt: existingUser.CreatedAt.UTC().String(),
 			UpdatedAt: existingUser.UpdatedAt.UTC().String(),
