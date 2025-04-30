@@ -139,7 +139,7 @@
 				
 				<option value="file41">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator/validator.go (0.0%)</option>
 				
-				<option value="file42">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (84.2%)</option>
+				<option value="file42">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (81.8%)</option>
 				
 				<option value="file43">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (100.0%)</option>
 				
@@ -2548,7 +2548,12 @@ func NewService(
 }</span>
 
 func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.UpdateUserResponse, error) <span class="cov8" title="1">{
-        if ctx.Value("userID").(uint) != uint(req.ID) </span><span class="cov8" title="1">{
+        userID, ok := ctx.Value("userID").(uint)
+        if !ok </span><span class="cov0" title="0">{
+                return nil, status.Error(codes.Internal, "user ID not found")
+        }</span>
+
+        <span class="cov8" title="1">if userID != uint(req.ID) </span><span class="cov8" title="1">{
                 return nil, status.Error(codes.PermissionDenied, "Permission denied")
         }</span>
 
