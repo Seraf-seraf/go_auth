@@ -15,6 +15,10 @@ type ResetPasswordToken struct {
 	User      *User      `gorm:"foreignkey:UserID;references:ID;onUpdate:CASCADE;onDelete:CASCADE"`
 }
 
+func (t *ResetPasswordToken) GetUserID() (uint, error) {
+	return t.UserID, nil
+}
+
 var (
 	ErrResetPasswordTokenNotFound = status.Error(codes.NotFound, "resetPasswordToken не найден")
 	ErrResetPasswordTokenExpired  = status.Error(codes.Unauthenticated, "невалидный resetPasswordToken")

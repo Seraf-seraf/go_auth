@@ -19,12 +19,9 @@ type AuthServiceTestSuite struct {
 }
 
 func TestAuthServiceTestSuite(t *testing.T) {
-	suite.Run(t, &AuthServiceTestSuite{})
-}
-
-func (s *AuthServiceTestSuite) SetupSuite() {
-	t := s.T()
-	s.testServer = feature.NewTestSerer(t)
+	suite.Run(t, &AuthServiceTestSuite{
+		testServer: feature.NewTestSerer(t),
+	})
 }
 
 func (s *AuthServiceTestSuite) TearDownSuite() {

@@ -166,15 +166,15 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
 	}
 
 	return &a.TokenResponse{
-		AccessToken:  accessToken,
+		AccessToken:  accessToken.Jwt.Raw,
 		RefreshToken: refreshToken.Token,
 	}, nil
 }
 
-func (s *Service) generateTokens(ctx context.Context, user *models.User) (string, *models.RefreshToken, error) {
+func (s *Service) generateTokens(ctx context.Context, user *models.User) (*models.AccessToken, *models.RefreshToken, error) {
 	var wg sync.WaitGroup
 	var refreshToken *models.RefreshToken
-	var accessToken string
+	var accessToken *models.AccessToken
 	var refreshErr, accessErr error
 
 	wg.Add(2)
@@ -186,16 +186,16 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (string
 
 	go func() {
 		defer wg.Done()
-		accessToken, accessErr = s.tokenSrv.CreateAccessToken(user)
+		accessToken, accessErr = s.tokenSrv.NewAccessToken(user)
 	}()
 
 	wg.Wait()
 
 	if refreshErr != nil {
-		return "", nil, status.Errorf(codes.Internal, "error create refreshToken: %v", refreshErr)
+		return nil, nil, status.Errorf(codes.Internal, "error create refreshToken: %v", refreshErr)
 	}
 	if accessErr != nil {
-		return "", nil, status.Errorf(codes.Internal, "error create accessToken: %v", refreshErr)
+		return nil, nil, status.Errorf(codes.Internal, "error create accessToken: %v", refreshErr)
 	}
 
 	return accessToken, refreshToken, nil

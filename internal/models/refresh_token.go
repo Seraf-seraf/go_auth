@@ -15,6 +15,10 @@ type RefreshToken struct {
 	User      *User      `gorm:"foreignkey:UserID;references:ID;onUpdate:CASCADE;onDelete:CASCADE"`
 }
 
+func (t *RefreshToken) GetUserID() (uint, error) {
+	return t.UserID, nil
+}
+
 var (
 	ErrRefreshTokenNotFound = status.Error(codes.NotFound, "refreshToken не найден")
 	ErrRefreshTokenExpired  = status.Error(codes.Unauthenticated, "невалидный refreshToken")

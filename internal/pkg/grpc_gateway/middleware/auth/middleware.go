@@ -88,13 +88,19 @@ func NewAuthMiddleware(
 				return
 			}
 
-			err = tokenService.ValidateTokenByType(ctx, extractedToken, tokenType)
+			tokenWithPayload, err := tokenService.ValidateTokenByType(ctx, extractedToken, tokenType)
 			if err != nil {
 				errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
 				return
 			}
 
+			userID, err := tokenWithPayload.GetUserID()
+			if err != nil {
+				errors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+			}
+
 			ctx = context.WithValue(r.Context(), "token", extractedToken)
+			ctx = context.WithValue(ctx, "userID", userID)
 			next(w, r.WithContext(ctx), pathParams)
 		}
 	}, nil

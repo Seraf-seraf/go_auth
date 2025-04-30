@@ -39,6 +39,10 @@ func NewTokenService(
 	}, nil
 }
 
+type Token interface {
+	GetUserID() (uint, error)
+}
+
 func (s *Service) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) {
 	set, err := s.keyService.GetJwkSet(ctx)
 	if err != nil {
@@ -85,7 +89,7 @@ func (s *Service) ExtractTokenFromContext(ctx context.Context) (string, error) {
 	return t, nil
 }
 
-func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tokenTypes.Type) error {
+func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tokenTypes.Type) (Token, error) {
 	switch typ {
 	case tokenTypes.AccessToken:
 		return s.validator.ValidateAccessToken(ctx, token)
@@ -94,7 +98,7 @@ func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tok
 	case tokenTypes.ResetPasswordToken:
 		return s.validator.ValidateResetPasswordToken(ctx, token)
 	default:
-		return tokenTypes.ErrInvalidTokenType
+		return nil, tokenTypes.ErrInvalidTokenType
 	}
 }
 

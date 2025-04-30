@@ -33,36 +33,36 @@ func NewValidator(
 func (v *Validator) ValidateRefreshToken(
 	ctx context.Context,
 	token string,
-) error {
+) (*models.RefreshToken, error) {
 	refreshToken, err := v.refreshTokenRepo.FindRefreshToken(ctx, token)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if refreshToken.ExpiresAt.Before(time.Now()) {
-		return models.ErrRefreshTokenExpired
+		return nil, models.ErrRefreshTokenExpired
 	}
 
-	return nil
+	return refreshToken, nil
 }
 
 func (v *Validator) ValidateResetPasswordToken(
 	ctx context.Context,
 	token string,
-) error {
+) (*models.ResetPasswordToken, error) {
 	resetPasswordToken, err := v.resetPasswordTokenRepo.FindResetPasswordToken(ctx, token)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if resetPasswordToken.ExpiresAt.Before(time.Now()) {
-		return models.ErrResetPasswordTokenExpired
+		return nil, models.ErrResetPasswordTokenExpired
 	}
 
-	return nil
+	return resetPasswordToken, nil
 }
 
-func (v *Validator) ValidateAccessToken(ctx context.Context, tokenStr string) error {
+func (v *Validator) ValidateAccessToken(ctx context.Context, tokenStr string) (*models.AccessToken, error) {
 	token, err := jwt.Parse(tokenStr, func(token *jwt.Token) (interface{}, error) {
 		if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
 			return nil, status.Errorf(codes.Unauthenticated, "unexpected signing method: %v", token.Header["alg"])
@@ -82,18 +82,20 @@ func (v *Validator) ValidateAccessToken(ctx context.Context, tokenStr string) er
 	}, jwt.WithValidMethods([]string{jwt.SigningMethodRS256.Alg()}))
 
 	if err != nil {
-		return status.Errorf(codes.Unauthenticated, "token parse error: %v", err)
+		return nil, status.Errorf(codes.Unauthenticated, "token parse error: %v", err)
 	}
 
 	claims, ok := token.Claims.(jwt.MapClaims)
 	if !ok || !token.Valid {
-		return status.Error(codes.Unauthenticated, "invalid JWT token")
+		return nil, status.Error(codes.Unauthenticated, "invalid JWT token")
 	}
 
 	tokenTypeStr, ok := claims["token_type"].(string)
 	if !ok || tokenTypes.Type(tokenTypeStr) != tokenTypes.AccessToken {
-		return status.Errorf(codes.Unauthenticated, "unexpected token_type: %v", claims["token_type"])
+		return nil, status.Errorf(codes.Unauthenticated, "unexpected token_type: %v", claims["token_type"])
 	}
 
-	return nil
+	return &models.AccessToken{
+		Jwt: token,
+	}, nil
 }

@@ -36,9 +36,9 @@ func TestGetValidRefreshToken(t *testing.T) {
 	ctx := context.Background()
 	someUser := &models.User{}
 
-	token, _ := s.CreateRefreshToken(ctx, someUser)
+	refreshToken, _ := s.CreateRefreshToken(ctx, someUser)
 
-	err := s.ValidateTokenByType(ctx, token.Token, token2.RefreshToken)
+	token, err := s.ValidateTokenByType(ctx, refreshToken.Token, token2.RefreshToken)
 	assert.NoError(t, err, "Невалидный токен")
 	assert.IsType(t, &models.RefreshToken{}, token, "Невалидный токен")
 }
