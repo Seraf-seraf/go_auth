@@ -6,9 +6,11 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
@@ -20,8 +22,11 @@ import (
 type TestServer struct {
 	Server            *httptest.Server
 	Cfg               *config.Config
-	RepositoryManager *repository_manager.RepositoryManager
+	RepositoryManager *manager.RepositoryManager
 	TokenService      *token2.Service
+	KeyService        *key.Service
+	DatabaseClient    *database.Client
+	RedisClient       *redis.Client
 }
 
 func NewTestServer(t *testing.T) *TestServer {
@@ -47,9 +52,9 @@ func NewTestServer(t *testing.T) *TestServer {
 	}
 
 	pg := NewTestPostgresContainer(t)
-	redis := NewTestRedisContainer(t)
+	redisContainer := NewTestRedisContainer(t)
 
-	repositoryManager, err := repository_manager.NewRepositoryManager(cfg, pg.Client, redis.Client)
+	repositoryManager, err := manager.NewRepositoryManager(cfg, pg.Client, redisContainer.Client)
 	require.NoError(t, err)
 
 	keyService, err := key.NewKeyService(repositoryManager.JwkRepo)
@@ -71,7 +76,7 @@ func NewTestServer(t *testing.T) *TestServer {
 	)
 	require.NoError(t, err)
 
-	handler, err := grpc_gateway.NewGatewayHandler(cfg, redis.Client, repositoryManager, tokenService)
+	handler, err := grpc_gateway.NewGatewayHandler(cfg, redisContainer.Client, repositoryManager, tokenService)
 	require.NoError(t, err)
 
 	server := httptest.NewServer(handler)
@@ -81,5 +86,8 @@ func NewTestServer(t *testing.T) *TestServer {
 		Cfg:               cfg,
 		RepositoryManager: repositoryManager,
 		TokenService:      tokenService,
+		KeyService:        keyService,
+		DatabaseClient:    pg.Client,
+		RedisClient:       redisContainer.Client,
 	}
 }

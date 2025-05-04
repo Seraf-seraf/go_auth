@@ -9,7 +9,7 @@ import (
 	auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/throttle"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
@@ -23,7 +23,7 @@ import (
 func NewGatewayHandler(
 	cfg *config.Config,
 	redisClient *redis.Client,
-	repositoryManager *repository_manager.RepositoryManager,
+	repositoryManager *manager.RepositoryManager,
 	tokenService *token.Service,
 ) (http.Handler, error) {
 	ctx := context.Background()

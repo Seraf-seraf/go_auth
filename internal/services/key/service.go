@@ -92,7 +92,7 @@ func (s *Service) CreateNewJwk(ctx context.Context) (*auth.JWK, error) {
 		PublicKey: string(pubKey),
 	}
 
-	if err := s.jwkRepo.SaveJwk(ctx, jwk); err != nil {
+	if err = s.jwkRepo.SaveJwk(ctx, jwk); err != nil {
 		return nil, err
 	}
 

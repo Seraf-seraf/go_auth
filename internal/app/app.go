@@ -7,7 +7,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
@@ -61,11 +61,11 @@ func createRepoManagerAndTokenService(
 	db *database.Client,
 	redisClient *redis.Client,
 ) (
-	*repository_manager.RepositoryManager,
+	*manager.RepositoryManager,
 	*token.Service,
 	error,
 ) {
-	repositoryManager, err := repository_manager.NewRepositoryManager(cfg, db, redisClient)
+	repositoryManager, err := manager.NewRepositoryManager(cfg, db, redisClient)
 	if err != nil {
 		return nil, nil, err
 	}

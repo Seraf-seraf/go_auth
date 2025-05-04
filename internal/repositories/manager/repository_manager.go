@@ -1,4 +1,4 @@
-package repository_manager
+package manager
 
 import (
 	"fmt"
