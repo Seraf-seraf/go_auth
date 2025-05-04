@@ -5,7 +5,9 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
 	mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
 	"testing"
 	"time"
@@ -29,11 +31,22 @@ func NewTestTokenService(t *testing.T) *token.Service {
 	resetPasswordTokenRepo := mock.NewResetPasswordTokenRepository()
 	jwkRepo := mock.NewJwkRepository()
 
-	s, err := token.NewTokenService(
-		mockCfg,
+	keyService, err := key.NewKeyService(jwkRepo)
+	require.NoError(t, err)
+
+	tokenValidator, err := validator.NewValidator(
 		refreshTokenRepo,
 		resetPasswordTokenRepo,
-		jwkRepo,
+		keyService,
+	)
+	require.NoError(t, err)
+
+	s, err := token.NewTokenService(
+		refreshTokenRepo,
+		resetPasswordTokenRepo,
+		keyService,
+		tokenValidator,
+		mockCfg,
 	)
 	require.NoError(t, err)
 

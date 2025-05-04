@@ -102,7 +102,7 @@
         ],
         "security": [
           {
-            "BearerRefreshToken": []
+            "BearerAuth": []
           }
         ]
       }
@@ -175,7 +175,7 @@
         ],
         "security": [
           {
-            "BearerAccessToken": []
+            "BearerAuth": []
           }
         ]
       }
@@ -217,7 +217,7 @@
     "/api/v1/reset_password": {
       "post": {
         "summary": "Сброс пароля",
-        "description": "Принимает reset_password_token в заголовке Authorization и новый пароль",
+        "description": "Принимает reset_password_token в заголовке Authorization и новый пароль в теле",
         "operationId": "Auth_ResetPassword",
         "responses": {
           "200": {
@@ -248,7 +248,7 @@
         ],
         "security": [
           {
-            "BearerResetPasswordToken": []
+            "BearerAuth": []
           }
         ]
       }
@@ -388,21 +388,9 @@
     }
   },
   "securityDefinitions": {
-    "BearerAccessToken": {
+    "BearerAuth": {
       "type": "apiKey",
-      "description": "Bearer {BearerAccessToken}",
-      "name": "Authorization",
-      "in": "header"
-    },
-    "BearerRefreshToken": {
-      "type": "apiKey",
-      "description": "Bearer {BearerRefreshToken}",
-      "name": "Authorization",
-      "in": "header"
-    },
-    "BearerResetPasswordToken": {
-      "type": "apiKey",
-      "description": "Bearer {BearerResetPasswordToken}",
+      "description": "Bearer {TokenType}: передавайте токен в Authorization. В зависимости от запроса это Access, Refresh или Reset Password Token.",
       "name": "Authorization",
       "in": "header"
     }

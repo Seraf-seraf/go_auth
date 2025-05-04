@@ -6,10 +6,13 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"math/big"
 )
 
@@ -89,7 +92,7 @@ func (s *Service) CreateNewJwk(ctx context.Context) (*auth.JWK, error) {
 		PublicKey: string(pubKey),
 	}
 
-	if err := s.jwkRepo.SaveJwk(ctx, jwk); err != nil {
+	if err = s.jwkRepo.SaveJwk(ctx, jwk); err != nil {
 		return nil, err
 	}
 
@@ -102,4 +105,28 @@ func (s *Service) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) {
 		return nil, err
 	}
 	return set, nil
+}
+
+func (s *Service) GetPublicKeyByKid(ctx context.Context, kid string) (*rsa.PublicKey, error) {
+	jwk, err := s.getJwkByKid(ctx, kid)
+	if err != nil {
+		return nil, err
+	}
+
+	return jwt.ParseRSAPublicKeyFromPEM([]byte(jwk.PublicKey))
+}
+
+func (s *Service) getJwkByKid(ctx context.Context, kid string) (*auth.JWK, error) {
+	set, err := s.GetJwkSet(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, jwk := range set {
+		if jwk.Kid == kid {
+			return jwk, nil
+		}
+	}
+
+	return nil, status.Error(codes.NotFound, "jwk not found")
 }

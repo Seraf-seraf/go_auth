@@ -19,12 +19,9 @@ type AuthServiceTestSuite struct {
 }
 
 func TestAuthServiceTestSuite(t *testing.T) {
-	suite.Run(t, &AuthServiceTestSuite{})
-}
-
-func (s *AuthServiceTestSuite) SetupSuite() {
-	t := s.T()
-	s.testServer = feature.NewTestSerer(t)
+	suite.Run(t, &AuthServiceTestSuite{
+		testServer: feature.NewTestServer(t).Server,
+	})
 }
 
 func (s *AuthServiceTestSuite) TearDownSuite() {
@@ -167,42 +164,40 @@ func (s *AuthServiceTestSuite) TestLogout() {
 
 	tests := []struct {
 		name       string
+		header     string
 		token      string
 		httpStatus int
 	}{
 		{
-			name:       "Неправильный префикс Bearer",
-			token:      "Beare_r " + tokenResp.RefreshToken,
-			httpStatus: http.StatusUnauthorized,
-		},
-		{
-			name:       "Отсутствует заголовок Authorization",
-			token:      "",
-			httpStatus: http.StatusUnauthorized,
-		},
-		{
-			name:       "Пустой токен",
-			token:      "Bearer ",
+			name:       "Неправильный заголовок",
+			header:     "Authorization",
+			token:      tokenResp.RefreshToken,
 			httpStatus: http.StatusUnauthorized,
 		},
 		{
 			name:       "Неправильный токен",
-			token:      "Bearer " + tokenResp.AccessToken,
+			header:     "X-Refresh-Token",
+			token:      tokenResp.AccessToken,
 			httpStatus: http.StatusUnauthorized,
 		},
 		{
 			name:       "Успешный выход",
-			token:      "Bearer " + tokenResp.RefreshToken,
+			header:     "X-Refresh-Token",
+			token:      tokenResp.RefreshToken,
 			httpStatus: http.StatusOK,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.httpStatus == http.StatusOK {
+			}
+
 			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/logout", nil)
 			assert.NoError(t, err)
 
-			req.Header.Set("Authorization", tt.token)
+			req.Header = http.Header{}
+			req.Header.Set(tt.header, tt.token)
 
 			client := &http.Client{}
 			respLogout, err := client.Do(req)
@@ -277,15 +272,7 @@ func (s *AuthServiceTestSuite) TestResetPassword() {
 	resp, err := client.Do(req)
 	assert.NoError(t, err)
 	defer resp.Body.Close()
-
-	var resPassResp auth.ResetPasswordResponse
-	body, err := io.ReadAll(resp.Body)
-	assert.NoError(t, err)
-	err = json.Unmarshal(body, &resPassResp)
-	assert.NoError(t, err)
-	assert.IsType(t, &auth.ResetPasswordResponse{}, &resPassResp)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-	assert.Equal(t, "unimplemented handler", resPassResp.Message)
+	assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 }
 
 func (s *AuthServiceTestSuite) TestRefreshTokens() {
@@ -309,28 +296,33 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 
 	tests := []struct {
 		name       string
+		header     string
 		token      string
 		httpStatus int
 	}{
 		{
-			"валидный access токен",
-			"Bearer " + tokenResp.RefreshToken,
-			http.StatusOK,
+			name:       "валидный refresh токен и заголовок",
+			header:     "X-Refresh-Token",
+			token:      tokenResp.RefreshToken,
+			httpStatus: http.StatusOK,
 		},
 		{
-			"неверный токен",
-			"Bearer " + tokenResp.AccessToken,
-			http.StatusUnauthorized,
+			name:       "невалидный refresh токен",
+			header:     "X-Refresh-Token",
+			token:      tokenResp.AccessToken,
+			httpStatus: http.StatusUnauthorized,
 		},
 		{
-			"нет префикса у токена",
-			"",
-			http.StatusUnauthorized,
+			name:       "невалидный refresh токен и заголовок",
+			header:     "Authorization",
+			token:      tokenResp.AccessToken,
+			httpStatus: http.StatusUnauthorized,
 		},
 		{
-			"пустой токен",
-			"Bearer ",
-			http.StatusUnauthorized,
+			name:       "невалидный заголовок",
+			header:     "Authorization",
+			token:      tokenResp.RefreshToken,
+			httpStatus: http.StatusUnauthorized,
 		},
 	}
 
@@ -339,7 +331,7 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/refresh_tokens", nil)
 			assert.NoError(t, err)
 
-			req.Header.Set("Authorization", tt.token)
+			req.Header.Set(tt.header, tt.token)
 
 			client := &http.Client{}
 			resp, err := client.Do(req)

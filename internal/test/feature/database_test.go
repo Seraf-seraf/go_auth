@@ -3,7 +3,7 @@ package feature
 import (
 	"github.com/stretchr/testify/assert"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"testing"
 )
 

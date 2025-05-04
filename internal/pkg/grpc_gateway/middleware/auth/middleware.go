@@ -7,11 +7,31 @@ import (
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
-	redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
+	redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"google.golang.org/grpc/codes"
+	"log"
 	"net/http"
+	"strconv"
+	"strings"
 )
+
+type Route struct {
+	Method string
+	Path   string
+}
+
+var authRoutes = map[Route]struct{}{
+	{http.MethodPost, "/api/v1/login"}:    {},
+	{http.MethodPost, "/api/v1/register"}: {},
+}
+
+var protectedRoutes = map[Route]struct{}{
+	{http.MethodPost, "/api/v1/logout"}:         {},
+	{http.MethodPost, "/api/v1/refresh_tokens"}: {},
+	{http.MethodPost, "/api/v1/reset_password"}: {},
+	{http.MethodPatch, "/api/v1/users/{param}"}: {},
+}
 
 func NewAuthMiddleware(
 	cfg *config.Config,
@@ -28,17 +48,12 @@ func NewAuthMiddleware(
 		return nil, config.ErrConfigIsNil
 	}
 
-	protectedUrl := map[string]bool{
-		"/api/v1/logout":         true,
-		"/api/v1/refresh_tokens": true,
-		"/api/v1/reset_password": true,
-	}
-
 	return func(next runtime.HandlerFunc) runtime.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request, pathParams map[string]string) {
 			ctx := context.Background()
+			path := r.URL.Path
 
-			if isAuthRoute(r.URL.Path) {
+			if isAuthRoute(r.Method, path) {
 				clientIP := r.RemoteAddr
 				if clientIP == "" {
 					errors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
@@ -61,27 +76,57 @@ func NewAuthMiddleware(
 				}
 			}
 
-			if _, ok := protectedUrl[r.URL.Path]; !ok {
-				next(w, r, pathParams)
+			if !isProtectedRoute(r.Method, path) {
+				next(w, r.WithContext(ctx), pathParams)
 				return
 			}
 
-			extract, ok := Extract(r)
-			if !ok {
+			extractedToken, tokenType, err := Extract(r)
+			if err != nil {
+				log.Printf("Extract: %v", err)
 				errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
 				return
 			}
 
-			ctx = context.WithValue(r.Context(), "token", extract)
+			tokenWithPayload, err := tokenService.ValidateTokenByType(ctx, extractedToken, tokenType)
+			if err != nil {
+				errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				return
+			}
+
+			userID, err := tokenWithPayload.GetUserID()
+			if err != nil {
+				errors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+			}
+
+			ctx = context.WithValue(r.Context(), "token", extractedToken)
+			ctx = context.WithValue(ctx, "userID", userID)
 			next(w, r.WithContext(ctx), pathParams)
 		}
 	}, nil
 }
 
-func isAuthRoute(uri string) bool {
-	authRoutes := map[string]bool{
-		"/api/v1/login":    true,
-		"/api/v1/register": true,
+func isAuthRoute(method, path string) bool {
+	_, ok := authRoutes[Route{method, path}]
+	return ok
+}
+
+func isProtectedRoute(method, path string) bool {
+	normalized := normalizePath(path)
+	_, ok := protectedRoutes[Route{method, normalized}]
+	return ok
+}
+
+func normalizePath(path string) string {
+	parts := strings.Split(path, "/")
+	for i, part := range parts {
+		if part == "" {
+			continue
+		}
+		if _, err := strconv.Atoi(part); err == nil {
+			parts[i] = "{param}"
+			continue
+		}
 	}
-	return authRoutes[uri]
+	return strings.Join(parts, "/")
 }

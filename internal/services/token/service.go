@@ -8,12 +8,15 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
+	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
 type Service struct {
+	validator              *validator.Validator
 	refreshTokenRepo       i.RefreshTokenRepository
 	resetPasswordTokenRepo i.ResetPasswordTokenRepository
 	keyService             *key.Service
@@ -21,25 +24,23 @@ type Service struct {
 }
 
 func NewTokenService(
-	cfg *config.Config,
 	refreshTokenRepo i.RefreshTokenRepository,
 	resetPasswordTokenRepo i.ResetPasswordTokenRepository,
-	jwkRepo i.JwkRepository,
+	keyService *key.Service,
+	validator *validator.Validator,
+	cfg *config.Config,
 ) (*Service, error) {
-	s := &Service{
+	return &Service{
+		validator:              validator,
 		refreshTokenRepo:       refreshTokenRepo,
 		resetPasswordTokenRepo: resetPasswordTokenRepo,
+		keyService:             keyService,
 		cfg:                    cfg,
-	}
+	}, nil
+}
 
-	keyService, err := key.NewKeyService(jwkRepo)
-	if err != nil {
-		return nil, err
-	}
-
-	s.keyService = keyService
-
-	return s, nil
+type Token interface {
+	GetUserID() (uint, error)
 }
 
 func (s *Service) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) {
@@ -86,6 +87,19 @@ func (s *Service) ExtractTokenFromContext(ctx context.Context) (string, error) {
 		return "", status.Error(codes.NotFound, "token not found")
 	}
 	return t, nil
+}
+
+func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tokenTypes.Type) (Token, error) {
+	switch typ {
+	case tokenTypes.AccessToken:
+		return s.validator.ValidateAccessToken(ctx, token)
+	case tokenTypes.RefreshToken:
+		return s.validator.ValidateRefreshToken(ctx, token)
+	case tokenTypes.ResetPasswordToken:
+		return s.validator.ValidateResetPasswordToken(ctx, token)
+	default:
+		return nil, tokenTypes.ErrInvalidTokenType
+	}
 }
 
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")

@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"fmt"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
@@ -37,7 +36,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil && !errors.Is(err, models.ErrUserNotFound) {
-		return nil, fmt.Errorf("error during find user by email: %w", err)
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	if existingUser != nil {
@@ -46,7 +45,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		return nil, fmt.Errorf("error hashing password: %w", err)
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	user := &models.User{
@@ -72,7 +71,7 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 		return nil, models.ErrInvalidCredentials
 	}
 
-	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
+	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
 		return nil, models.ErrInvalidCredentials
 	}
 
@@ -89,7 +88,7 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
 		return nil, models.ErrUnauthenticated
 	}
 
-	refreshToken, err := s.tokenSrv.GetValidRefreshToken(ctx, stringRefreshToken)
+	refreshToken, err := s.tokenSrv.FindRefreshToken(ctx, stringRefreshToken)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
@@ -107,42 +106,30 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	refreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
+	stringRefreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
 
-	validRefreshToken, err := s.tokenSrv.GetValidRefreshToken(ctx, refreshToken)
+	refreshToken, err := s.tokenSrv.FindRefreshToken(ctx, stringRefreshToken)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
 
-	user, err := s.userRepo.FindById(ctx, validRefreshToken.UserID)
+	user, err := s.userRepo.FindById(ctx, refreshToken.UserID)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
 	}
 
-	newAccessToken, newRefreshToken, err := s.generateTokens(ctx, user)
-	if err != nil {
-		return nil, err
-	}
-
-	err = s.tokenSrv.DeleteRefreshToken(ctx, validRefreshToken)
+	err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "Ошибка при удалении refresh токена")
 	}
 
-	return &a.TokenResponse{
-		AccessToken:  string(newAccessToken),
-		RefreshToken: newRefreshToken.Token,
-	}, nil
+	return s.generateTokenResponse(ctx, user)
 }
 
-func (s *Service) GetJwkSet(ctx context.Context, req *a.GetJwkSetRequest) (*a.GetJwkSetResponse, error) {
-	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
-	}
-
+func (s *Service) GetJwkSet(ctx context.Context, _ *a.GetJwkSetRequest) (*a.GetJwkSetResponse, error) {
 	jwkSet, err := s.tokenSrv.GetJwkSet(ctx)
 	if err != nil {
 		return nil, err
@@ -179,36 +166,36 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
 	}
 
 	return &a.TokenResponse{
-		AccessToken:  string(accessToken),
+		AccessToken:  accessToken.Jwt.Raw,
 		RefreshToken: refreshToken.Token,
 	}, nil
 }
 
-func (s *Service) generateTokens(ctx context.Context, user *models.User) (token.AccessToken, *models.RefreshToken, error) {
+func (s *Service) generateTokens(ctx context.Context, user *models.User) (*models.AccessToken, *models.RefreshToken, error) {
 	var wg sync.WaitGroup
 	var refreshToken *models.RefreshToken
-	var accessToken token.AccessToken
+	var accessToken *models.AccessToken
 	var refreshErr, accessErr error
 
 	wg.Add(2)
 
 	go func() {
 		defer wg.Done()
-		refreshToken, refreshErr = s.tokenSrv.CreateRefreshToken(ctx, user)
+		refreshToken, refreshErr = s.tokenSrv.NewRefreshToken(ctx, user)
 	}()
 
 	go func() {
 		defer wg.Done()
-		accessToken, accessErr = s.tokenSrv.CreateAccessToken(user)
+		accessToken, accessErr = s.tokenSrv.NewAccessToken(user)
 	}()
 
 	wg.Wait()
 
 	if refreshErr != nil {
-		return "", nil, fmt.Errorf("error create refresh_token: %w", refreshErr)
+		return nil, nil, status.Errorf(codes.Internal, "error create refreshToken: %v", refreshErr)
 	}
 	if accessErr != nil {
-		return "", nil, fmt.Errorf("error create access_token: %w", accessErr)
+		return nil, nil, status.Errorf(codes.Internal, "error create accessToken: %v", refreshErr)
 	}
 
 	return accessToken, refreshToken, nil

@@ -6,11 +6,11 @@ import (
 	"github.com/go-redis/redis_rate/v10"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"google.golang.org/grpc/codes"
 	"net/http"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/redis"
 )
 
 func NewThrottleMiddleware(
