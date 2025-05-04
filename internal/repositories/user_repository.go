@@ -3,9 +3,10 @@ package repositories
 import (
 	"context"
 	"errors"
+	"github.com/jackc/pgx/v5/pgconn"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/database"
 	"gorm.io/gorm"
 )
 
@@ -26,13 +27,11 @@ func (r *userRepository) FindByEmail(
 	email string,
 ) (*models.User, error) {
 	user := &models.User{}
-
-	result := r.db.WithContext(ctx).Where("email = ?", email).First(user)
-	if result.Error != nil {
-		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+	if err := r.db.WithContext(ctx).Where("email = ?", email).First(user).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrUserNotFound
 		}
-		return nil, result.Error
+		return nil, err
 	}
 
 	return user, nil
@@ -53,7 +52,16 @@ func (r *userRepository) UpdateUser(
 	ctx context.Context,
 	user *models.User,
 ) (*models.User, error) {
-	if result := r.db.WithContext(ctx).Save(user); result.Error != nil {
+	if result := r.db.WithContext(ctx).Model(&user).Updates(user); result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			return nil, models.ErrUserNotFound
+		}
+
+		var pgErr *pgconn.PgError
+		if errors.As(result.Error, &pgErr) && pgErr.Code == "23505" {
+			return nil, models.ErrEmailAlreadyExists
+		}
+
 		return nil, result.Error
 	}
 
@@ -64,23 +72,14 @@ func (r *userRepository) SoftDeleteUser(
 	ctx context.Context,
 	user *models.User,
 ) error {
-	if result := r.db.WithContext(ctx).Delete(user); result.Error != nil {
-		return result.Error
-	}
-
-	return nil
+	return r.db.WithContext(ctx).Delete(user).Error
 }
 
 func (r *userRepository) ForceDeleteUser(
 	ctx context.Context,
 	user *models.User,
 ) error {
-	result := r.db.WithContext(ctx).Unscoped().Delete(user)
-	if result.Error != nil {
-		return result.Error
-	}
-
-	return nil
+	return r.db.WithContext(ctx).Unscoped().Delete(user).Error
 }
 
 func (r *userRepository) FindById(
@@ -88,9 +87,7 @@ func (r *userRepository) FindById(
 	id uint,
 ) (*models.User, error) {
 	user := &models.User{}
-
-	result := r.db.WithContext(ctx).First(user, id)
-	if result.Error != nil {
+	if result := r.db.WithContext(ctx).First(user, id); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 			return nil, models.ErrUserNotFound
 		}

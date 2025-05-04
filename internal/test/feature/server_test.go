@@ -7,6 +7,6 @@ import (
 )
 
 func TestNewTestSerer(t *testing.T) {
-	testServer := feature.NewTestSerer(t)
-	assert.NotNil(t, testServer)
+	testServer := feature.NewTestServer(t)
+	assert.IsType(t, &feature.TestServer{}, testServer)
 }

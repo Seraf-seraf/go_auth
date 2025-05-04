@@ -11,7 +11,7 @@ services:
     networks:
       - ritm_sail
 
-  sso_app:
+  app:
     build:
       context: .
       dockerfile: ./build/package/local/Dockerfile

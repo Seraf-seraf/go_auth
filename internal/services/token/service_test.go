@@ -2,7 +2,6 @@ package token_test
 
 import (
 	"context"
-	"fmt"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
@@ -52,14 +51,16 @@ func TestExtractTokenFromContext(t *testing.T) {
 func TestParseToken(t *testing.T) {
 	s := unit.NewTestTokenService(t)
 	someUser := &models.User{}
-	signedToken, _ := s.CreateAccessToken(someUser)
+	accessToken, _ := s.NewAccessToken(someUser)
 
-	parsedToken, err := s.ParseSignedToken(signedToken.Token)
+	parsedToken, err := s.ParseSignedToken(accessToken.Jwt.Raw)
 	claims, ok := parsedToken.Claims.(jwt.MapClaims)
 
+	id, err := accessToken.GetUserID()
+	assert.NoError(t, err)
 	assert.IsType(t, parsedToken, &jwt.Token{})
-	assert.Equal(t, fmt.Sprint(someUser.ID), claims["sub"])
-	assert.Equal(t, "access_token", claims["token_type"])
+	assert.Equal(t, someUser.ID, id)
+	assert.Equal(t, "accessToken", claims["token_type"])
 	assert.NoError(t, err, "Ошибка парсинга токена")
 	assert.True(t, parsedToken.Valid, "Невалидный токен")
 	assert.True(t, ok)

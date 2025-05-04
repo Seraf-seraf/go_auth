@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func (s *Service) CreateRefreshToken(
+func (s *Service) NewRefreshToken(
 	ctx context.Context,
 	user *models.User,
 ) (*models.RefreshToken, error) {
@@ -44,18 +44,9 @@ func (s *Service) DeleteRefreshToken(
 	return s.refreshTokenRepo.DeleteRefreshToken(ctx, token)
 }
 
-func (s *Service) GetValidRefreshToken(
+func (s *Service) FindRefreshToken(
 	ctx context.Context,
 	token string,
 ) (*models.RefreshToken, error) {
-	refreshToken, err := s.refreshTokenRepo.FindRefreshToken(ctx, token)
-	if err != nil {
-		return nil, err
-	}
-
-	if refreshToken.ExpiresAt.Before(time.Now()) {
-		return nil, models.ErrRefreshTokenExpired
-	}
-
-	return refreshToken, nil
+	return s.refreshTokenRepo.FindRefreshToken(ctx, token)
 }

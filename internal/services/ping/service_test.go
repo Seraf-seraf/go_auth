@@ -11,7 +11,7 @@ import (
 )
 
 func TestPing(t *testing.T) {
-	server := feature.NewTestSerer(t)
+	server := feature.NewTestServer(t).Server
 	defer server.Close()
 
 	resp, err := http.Get(server.URL + "/api/v1/ping")

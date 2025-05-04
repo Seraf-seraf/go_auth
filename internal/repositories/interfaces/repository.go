@@ -30,9 +30,9 @@ type UserRepository interface {
 	FindByEmail(context.Context, string) (*models.User, error)
 	CreateUser(context.Context, *models.User) (*models.User, error)
 	UpdateUser(context.Context, *models.User) (*models.User, error)
+	FindById(context.Context, uint) (*models.User, error)
 	SoftDeleteUser(context.Context, *models.User) error
 	ForceDeleteUser(context.Context, *models.User) error
-	FindById(context.Context, uint) (*models.User, error)
 }
 
 type JwkRepository interface {
