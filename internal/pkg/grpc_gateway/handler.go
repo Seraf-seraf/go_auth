@@ -43,7 +43,7 @@ func NewGatewayHandler(
 		runtime.WithErrorHandler(errors.NewErrorHandler()),
 	)
 
-	err = a.RegisterAuthHandlerServer(ctx, handler, auth.NewService(tokenService, repositoryManager.UserRepo))
+	err = a.RegisterAuthHandlerServer(ctx, handler, auth.NewAuthService(tokenService, repositoryManager.UserRepo))
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,7 @@ func NewGatewayHandler(
 		return nil, err
 	}
 
-	err = u.RegisterUserHandlerServer(ctx, handler, user.NewService(repositoryManager.UserRepo))
+	err = u.RegisterUserHandlerServer(ctx, handler, user.NewUserService(repositoryManager.UserRepo))
 	if err != nil {
 		return nil, err
 	}

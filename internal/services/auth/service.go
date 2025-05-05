@@ -19,7 +19,7 @@ type Service struct {
 	tokenSrv *token.Service
 }
 
-func NewService(
+func NewAuthService(
 	tokenSrv *token.Service,
 	userRepo interfaces.UserRepository,
 ) a.AuthServer {
