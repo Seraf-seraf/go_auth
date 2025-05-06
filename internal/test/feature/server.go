@@ -1,6 +1,7 @@
 package feature
 
 import (
+	"context"
 	"github.com/stretchr/testify/require"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
@@ -14,6 +15,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+	mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -27,16 +29,24 @@ type TestServer struct {
 	KeyService        *key.Service
 	DatabaseClient    *database.Client
 	RedisClient       *redis.Client
+	Mailer            *mock.MailerMock
 }
 
 func NewTestServer(t *testing.T) *TestServer {
+	privateKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/key.test")
+	require.NoError(t, err)
+
+	publicKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/crt.test")
+	require.NoError(t, err)
+
 	cfg := &config.Config{
 		HttpServer: &http_server.Config{
+			Domain:             "localhost.test",
 			Host:               "localhost.test",
 			Port:               "123456",
 			RequestPerMin:      50,
-			PrivateKeyPath:     utils.GetPathFromProjectRoot("internal/test/testdata/key.test"),
-			PublicKeyPath:      utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
+			PrivateKeyPath:     privateKeyPath,
+			PublicKeyPath:      publicKeyPath,
 			InsecureSkipVerify: true,
 		},
 		Token: &token.Config{
@@ -51,32 +61,44 @@ func NewTestServer(t *testing.T) *TestServer {
 		},
 	}
 
-	pg := NewTestPostgresContainer(t)
+	pgContainer := NewTestPostgresContainer(t)
 	redisContainer := NewTestRedisContainer(t)
 
-	repositoryManager, err := manager.NewRepositoryManager(cfg, pg.Client, redisContainer.Client)
+	repoManager, err := manager.NewRepositoryManager(cfg, pgContainer.Client, redisContainer.Client)
 	require.NoError(t, err)
 
-	keyService, err := key.NewKeyService(repositoryManager.JwkRepo)
+	keyService, err := key.NewKeyService(repoManager.JwkRepo)
 	require.NoError(t, err)
 
 	tokenValidator, err := validator.NewValidator(
-		repositoryManager.RefreshTokenRepo,
-		repositoryManager.ResetPasswordTokenRepo,
+		repoManager.RefreshTokenRepo,
+		repoManager.ResetPasswordTokenRepo,
 		keyService,
 	)
 	require.NoError(t, err)
 
 	tokenService, err := token2.NewTokenService(
-		repositoryManager.RefreshTokenRepo,
-		repositoryManager.ResetPasswordTokenRepo,
+		repoManager.RefreshTokenRepo,
+		repoManager.ResetPasswordTokenRepo,
 		keyService,
 		tokenValidator,
 		cfg,
 	)
 	require.NoError(t, err)
 
-	handler, err := grpc_gateway.NewGatewayHandler(cfg, redisContainer.Client, repositoryManager, tokenService)
+	mailer := &mock.MailerMock{}
+
+	deps := grpc_gateway.GatewayDependencies{
+		Context:       context.Background(),
+		Config:        cfg,
+		DBClient:      pgContainer.Client,
+		RedisClient:   redisContainer.Client,
+		RepositoryMgr: repoManager,
+		TokenService:  tokenService,
+		Mailer:        mailer,
+	}
+
+	handler, err := grpc_gateway.NewGatewayHandler(deps)
 	require.NoError(t, err)
 
 	server := httptest.NewServer(handler)
@@ -84,10 +106,11 @@ func NewTestServer(t *testing.T) *TestServer {
 	return &TestServer{
 		Server:            server,
 		Cfg:               cfg,
-		RepositoryManager: repositoryManager,
+		RepositoryManager: repoManager,
 		TokenService:      tokenService,
 		KeyService:        keyService,
-		DatabaseClient:    pg.Client,
+		DatabaseClient:    pgContainer.Client,
 		RedisClient:       redisContainer.Client,
+		Mailer:            mailer,
 	}
 }

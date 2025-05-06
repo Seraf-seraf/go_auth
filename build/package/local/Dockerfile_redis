@@ -22,4 +22,4 @@ RUN chmod 600 /usr/local/etc/redis/secrets/*.key \
 COPY ./certs/redis/ca.crt /usr/local/share/ca-certificates/ca.crt
 RUN update-ca-certificates
 
-CMD redis-server /usr/local/etc/redis/redis.conf --requirepass $REDISCLI_AUTH
+CMD ["/bin/sh", "-c", "redis-server /usr/local/etc/redis/redis.conf --requirepass $REDISCLI_AUTH"]

@@ -1,31 +1,39 @@
 package auth_test
 
 import (
+	"context"
 	"encoding/json"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gorm.io/gorm"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 type AuthServiceTestSuite struct {
 	suite.Suite
-	testServer *httptest.Server
+	testServer *feature.TestServer
+}
+
+func (s *AuthServiceTestSuite) SetupTest() {
+	s.testServer = feature.NewTestServer(s.T())
 }
 
 func TestAuthServiceTestSuite(t *testing.T) {
 	suite.Run(t, &AuthServiceTestSuite{
-		testServer: feature.NewTestServer(t).Server,
+		testServer: feature.NewTestServer(t),
 	})
 }
 
 func (s *AuthServiceTestSuite) TearDownSuite() {
-	s.testServer.Close()
+	s.testServer.Server.Close()
 }
 
 func (s *AuthServiceTestSuite) TestRegister() {
@@ -55,7 +63,7 @@ func (s *AuthServiceTestSuite) TestRegister() {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/register", strings.NewReader(tt.payload))
+			req, err := http.NewRequest(http.MethodPost, s.testServer.Server.URL+"/api/v1/register", strings.NewReader(tt.payload))
 			assert.NoError(t, err)
 			req.Header.Set("Content-Type", "application/json")
 
@@ -84,7 +92,7 @@ func (s *AuthServiceTestSuite) TestLogin() {
 
 	// test user for login
 	resp, err := http.Post(
-		s.testServer.URL+"/api/v1/register",
+		s.testServer.Server.URL+"/api/v1/register",
 		"application/json",
 		strings.NewReader(`{"email": "test_login@test.com", "password": "password"}`),
 	)
@@ -121,7 +129,7 @@ func (s *AuthServiceTestSuite) TestLogin() {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			resp, err = http.Post(
-				s.testServer.URL+"/api/v1/login",
+				s.testServer.Server.URL+"/api/v1/login",
 				"application/json",
 				strings.NewReader(tt.payload),
 			)
@@ -147,7 +155,7 @@ func (s *AuthServiceTestSuite) TestLogout() {
 	t := s.T()
 
 	resp, err := http.Post(
-		s.testServer.URL+"/api/v1/register",
+		s.testServer.Server.URL+"/api/v1/register",
 		"application/json",
 		strings.NewReader(`{"email": "test_logout@test.com", "password": "password"}`),
 	)
@@ -193,7 +201,7 @@ func (s *AuthServiceTestSuite) TestLogout() {
 			if tt.httpStatus == http.StatusOK {
 			}
 
-			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/logout", nil)
+			req, err := http.NewRequest(http.MethodPost, s.testServer.Server.URL+"/api/v1/logout", nil)
 			assert.NoError(t, err)
 
 			req.Header = http.Header{}
@@ -220,7 +228,7 @@ func (s *AuthServiceTestSuite) TestLogout() {
 func (s *AuthServiceTestSuite) TestGetJWK() {
 	t := s.T()
 
-	resp, err := http.Get(s.testServer.URL + "/api/v1/.well-known/jwks.json")
+	resp, err := http.Get(s.testServer.Server.URL + "/api/v1/.well-known/jwks.json")
 	defer resp.Body.Close()
 	assert.NoError(t, err)
 
@@ -233,16 +241,26 @@ func (s *AuthServiceTestSuite) TestGetJWK() {
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
 
-// unimplemented handler
 func (s *AuthServiceTestSuite) TestGenerateResetPasswordToken() {
 	t := s.T()
+	ctx := context.Background()
+	userRepo := s.testServer.RepositoryManager.UserRepo
+	s.testServer.Mailer.
+		On("SendRecoveryPasswordEmail", mock.Anything, "test_reset_password@test.com", mock.Anything).
+		Return(nil)
+
+	userRepo.CreateUser(ctx, &models.User{
+		Model: gorm.Model{
+			ID: 1,
+		},
+		Email: "test_reset_password@test.com",
+	})
 
 	resp, err := http.Post(
-		s.testServer.URL+"/api/v1/recovery_password",
+		s.testServer.Server.URL+"/api/v1/recovery_password",
 		"application/json",
 		strings.NewReader(`{"email": "test_reset_password@test.com"}`),
 	)
-	defer resp.Body.Close()
 	assert.NoError(t, err)
 
 	var genResPassToken auth.ResetPasswordResponse
@@ -252,34 +270,49 @@ func (s *AuthServiceTestSuite) TestGenerateResetPasswordToken() {
 	assert.NoError(t, err)
 	assert.IsType(t, &auth.ResetPasswordResponse{}, &genResPassToken)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
-	assert.Equal(t, "unimplemented handler", genResPassToken.Message)
+
+	s.testServer.Mailer.AssertExpectations(t)
 }
 
-// unimplemented handler
 func (s *AuthServiceTestSuite) TestResetPassword() {
 	t := s.T()
+	resetPasswordTokenRepo := s.testServer.RepositoryManager.ResetPasswordTokenRepo
+	ctx := context.Background()
+
+	resetPasswordToken := &models.ResetPasswordToken{
+		Token:     "example",
+		ExpiresAt: time.Now().UTC().Add(24 * time.Hour),
+		User: &models.User{
+			Model: gorm.Model{
+				ID: 1,
+			},
+			Email: "test_reset_password@test.com",
+		},
+	}
+
+	resetPasswordToken, err := resetPasswordTokenRepo.CreateResetPasswordToken(ctx, resetPasswordToken)
 
 	req, err := http.NewRequest(
 		http.MethodPost,
-		s.testServer.URL+"/api/v1/reset_password",
+		s.testServer.Server.URL+"/api/v1/reset_password",
 		strings.NewReader(`{"newPassword": "new_password"}`),
 	)
 	assert.NoError(t, err)
 
-	req.Header.Set("Authorization", "Bearer unimplemented token")
+	req.Header.Set("X-Reset-Password-Token", resetPasswordToken.Token)
 
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	assert.NoError(t, err)
 	defer resp.Body.Close()
-	assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
 
 func (s *AuthServiceTestSuite) TestRefreshTokens() {
 	t := s.T()
 
 	resp, err := http.Post(
-		s.testServer.URL+"/api/v1/register",
+		s.testServer.Server.URL+"/api/v1/register",
 		"application/json",
 		strings.NewReader(`{"email": "test_refresh_tokens@test.com", "password": "password"}`),
 	)
@@ -328,7 +361,7 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			req, err := http.NewRequest(http.MethodPost, s.testServer.URL+"/api/v1/refresh_tokens", nil)
+			req, err := http.NewRequest(http.MethodPost, s.testServer.Server.URL+"/api/v1/refresh_tokens", nil)
 			assert.NoError(t, err)
 
 			req.Header.Set(tt.header, tt.token)
@@ -351,4 +384,13 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 			}
 		})
 	}
+}
+
+func (s *AuthServiceTestSuite) TestResetPasswordPage() {
+	t := s.T()
+
+	resp, err := http.Get(s.testServer.Server.URL + "/api/v1/reset_password?token=abc")
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }

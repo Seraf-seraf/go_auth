@@ -7,6 +7,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/mailer"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
@@ -29,13 +30,19 @@ type Config struct {
 	HttpServer *http_server.Config
 	Token      *token.Config
 	Redis      *redis.Config
+	Mailer     *mailer.Config
 }
 
 var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config {
 	once.Do(func() {
-		if err := godotenv.Load(utils.GetPathFromProjectRoot(".env")); err != nil {
+		path, err := utils.GetPathFromProjectRoot(".env")
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		if err = godotenv.Load(path); err != nil {
 			log.Fatalf("Ошибка загрузки .env: %v", err)
 		}
 
@@ -44,14 +51,19 @@ func MustLoad() *Config {
 			log.Fatal("APP_ENV must be set")
 		}
 
+		path, err = utils.GetPathFromProjectRoot("configs")
+		if err != nil {
+			log.Fatal(err)
+		}
+
 		configPath := filepath.Join(
-			utils.GetPathFromProjectRoot("configs"),
+			path,
 			fmt.Sprintf("config.%s.yaml", env),
 		)
 		viper.SetConfigFile(configPath)
 		viper.SetConfigType("yaml")
 
-		if err := viper.ReadInConfig(); err != nil {
+		if err = viper.ReadInConfig(); err != nil {
 			log.Fatalf("Ошибка чтения конфига: %v", err)
 		}
 
@@ -61,6 +73,7 @@ func MustLoad() *Config {
 			HttpServer: http_server.Load(),
 			Token:      token.Load(),
 			Redis:      redis.Load(),
+			Mailer:     mailer.Load(),
 		}
 	})
 

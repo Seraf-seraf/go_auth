@@ -4,12 +4,8 @@ import (
 	"context"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gorm.io/gorm"
 )
-
-type BlackListTokenRepository interface {
-	AddToken(context.Context, string) error
-	IsBlocked(context.Context, string) (bool, error)
-}
 
 type RefreshTokenRepository interface {
 	CreateRefreshToken(context.Context, *models.RefreshToken) (*models.RefreshToken, error)
@@ -17,6 +13,7 @@ type RefreshTokenRepository interface {
 	DeleteRefreshToken(context.Context, *models.RefreshToken) error
 	DeleteOldestUserToken(context.Context, *models.User) error
 	DeleteUserTokens(context.Context, *models.User) error
+	WithTx(tx *gorm.DB) RefreshTokenRepository
 }
 
 type ResetPasswordTokenRepository interface {
@@ -24,6 +21,7 @@ type ResetPasswordTokenRepository interface {
 	FindResetPasswordToken(context.Context, string) (*models.ResetPasswordToken, error)
 	DeleteResetPasswordToken(context.Context, *models.ResetPasswordToken) error
 	DeleteUserTokens(context.Context, *models.User) error
+	WithTx(tx *gorm.DB) ResetPasswordTokenRepository
 }
 
 type UserRepository interface {
@@ -33,6 +31,7 @@ type UserRepository interface {
 	FindById(context.Context, uint) (*models.User, error)
 	SoftDeleteUser(context.Context, *models.User) error
 	ForceDeleteUser(context.Context, *models.User) error
+	WithTx(tx *gorm.DB) UserRepository
 }
 
 type JwkRepository interface {

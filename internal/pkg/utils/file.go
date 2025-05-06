@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 )
 
-func GetPathFromProjectRoot(path string) string {
+func GetPathFromProjectRoot(path string) (string, error) {
 	if filepath.IsAbs(path) {
-		return path
+		return path, nil
 	}
 
 	dir, err := os.Getwd()
@@ -18,7 +18,7 @@ func GetPathFromProjectRoot(path string) string {
 
 	for {
 		if _, err = os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir + "/" + path
+			return dir + "/" + path, nil
 		}
 
 		parent := filepath.Dir(dir)

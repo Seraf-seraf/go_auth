@@ -66,3 +66,9 @@ func (r *resetPasswordTokenRepository) DeleteUserTokens(
 		Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID).
 		Error
 }
+
+func (r *resetPasswordTokenRepository) WithTx(tx *gorm.DB) i.ResetPasswordTokenRepository {
+	return &resetPasswordTokenRepository{
+		db: tx,
+	}
+}

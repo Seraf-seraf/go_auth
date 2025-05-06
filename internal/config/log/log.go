@@ -11,7 +11,13 @@ var logFile *os.File
 
 func SetUp() {
 	var err error
-	logFile, err = os.OpenFile(utils.GetPathFromProjectRoot("internal/storage/logs/app.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+
+	logFilePath, err := utils.GetPathFromProjectRoot("internal/storage/logs/app.log")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	logFile, err = os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
 	if err != nil {
 		log.Fatal(err)
 	}

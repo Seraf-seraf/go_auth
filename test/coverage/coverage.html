@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="">
+<html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 		<title>app: Go Coverage Report</title>
@@ -53,124 +53,132 @@
 	<body>
 		<div id="topbar">
 			<div id="nav">
-                <label for="files"></label><select id="files">
-
+				<select id="files">
+				
 				<option value="file0">gitlab.event-horizon.systems/tasurtspb/ritm-sso/cmd/app/main.go (0.0%)</option>
-
+				
 				<option value="file1">gitlab.event-horizon.systems/tasurtspb/ritm-sso/cmd/tools/cli/migrate.go (0.0%)</option>
-
+				
 				<option value="file2">gitlab.event-horizon.systems/tasurtspb/ritm-sso/cmd/tools/cli/root.go (0.0%)</option>
-
+				
 				<option value="file3">gitlab.event-horizon.systems/tasurtspb/ritm-sso/cmd/tools/main.go (0.0%)</option>
-
+				
 				<option value="file4">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/app/app.go (0.0%)</option>
-
+				
 				<option value="file5">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth/config.go (0.0%)</option>
-
+				
 				<option value="file6">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/config.go (0.0%)</option>
-
+				
 				<option value="file7">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database/config.go (0.0%)</option>
-
+				
 				<option value="file8">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server/config.go (0.0%)</option>
-
+				
 				<option value="file9">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log/log.go (0.0%)</option>
-
-				<option value="file10">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis/config.go (0.0%)</option>
-
-				<option value="file11">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token/config.go (0.0%)</option>
-
-				<option value="file12">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/access_token.go (0.0%)</option>
-
-				<option value="file13">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/refresh_token.go (0.0%)</option>
-
-				<option value="file14">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/reset_password_token.go (0.0%)</option>
-
-				<option value="file15">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron/jwk_rotation.go (0.0%)</option>
-
-				<option value="file16">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database/database.go (0.0%)</option>
-
-				<option value="file17">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/handler.go (0.0%)</option>
-
-				<option value="file18">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/json.go (0.0%)</option>
-
-				<option value="file19">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors/cors.go (100.0%)</option>
-
-				<option value="file20">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/handler.go (0.0%)</option>
-
-				<option value="file21">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth/middleware.go (0.0%)</option>
-
-				<option value="file22">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth/token_extractor.go (100.0%)</option>
-
-				<option value="file23">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/throttle/middleware.go (0.0%)</option>
-
-				<option value="file24">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/server.go (0.0%)</option>
-
-				<option value="file25">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis/redis.go (0.0%)</option>
-
-				<option value="file26">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/tls/config.go (0.0%)</option>
-
-				<option value="file27">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/file.go (0.0%)</option>
-
-				<option value="file28">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/keys.go (0.0%)</option>
-
-				<option value="file29">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/jwk_repository.go (70.8%)</option>
-
-				<option value="file30">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager.go (0.0%)</option>
-
-				<option value="file31">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/refresh_token_repository.go (81.2%)</option>
-
-				<option value="file32">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/reset_password_token_repository.go (86.7%)</option>
-
-				<option value="file33">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/user_repository.go (71.4%)</option>
-
-				<option value="file34">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth/service.go (74.4%)</option>
-
-				<option value="file35">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key/service.go (80.9%)</option>
-
-				<option value="file36">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping/service.go (66.7%)</option>
-
-				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (90.0%)</option>
-
-				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (78.6%)</option>
-
-				<option value="file39">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/reset_password_token.go (77.8%)</option>
-
-				<option value="file40">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/service.go (57.7%)</option>
-
-				<option value="file41">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator/validator.go (81.2%)</option>
-
-				<option value="file42">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (81.8%)</option>
-
-				<option value="file43">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (100.0%)</option>
-
-				<option value="file44">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/helper.go (100.0%)</option>
-
-				<option value="file45">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/redis.go (100.0%)</option>
-
-				<option value="file46">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/server.go (100.0%)</option>
-
-				<option value="file47">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_jwk_repository.go (0.0%)</option>
-
-				<option value="file48">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_refresh_token_repository.go (0.0%)</option>
-
-				<option value="file49">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_reset_password_token_repository.go (0.0%)</option>
-
-				<option value="file50">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit/token_service.go (100.0%)</option>
-
-				<option value="file51">gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
-
+				
+				<option value="file10">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/mailer/config.go (0.0%)</option>
+				
+				<option value="file11">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis/config.go (0.0%)</option>
+				
+				<option value="file12">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token/config.go (0.0%)</option>
+				
+				<option value="file13">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/access_token.go (0.0%)</option>
+				
+				<option value="file14">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/refresh_token.go (0.0%)</option>
+				
+				<option value="file15">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/reset_password_token.go (0.0%)</option>
+				
+				<option value="file16">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron/jwk_rotation.go (0.0%)</option>
+				
+				<option value="file17">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database/database.go (0.0%)</option>
+				
+				<option value="file18">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/handler.go (0.0%)</option>
+				
+				<option value="file19">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/json.go (0.0%)</option>
+				
+				<option value="file20">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors/cors.go (100.0%)</option>
+				
+				<option value="file21">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/handler.go (0.0%)</option>
+				
+				<option value="file22">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth/middleware.go (0.0%)</option>
+				
+				<option value="file23">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth/token_extractor.go (100.0%)</option>
+				
+				<option value="file24">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/throttle/middleware.go (0.0%)</option>
+				
+				<option value="file25">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/server.go (0.0%)</option>
+				
+				<option value="file26">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer/mailer.go (0.0%)</option>
+				
+				<option value="file27">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis/redis.go (0.0%)</option>
+				
+				<option value="file28">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/template/template.go (0.0%)</option>
+				
+				<option value="file29">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/tls/config.go (0.0%)</option>
+				
+				<option value="file30">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/file.go (0.0%)</option>
+				
+				<option value="file31">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/keys.go (0.0%)</option>
+				
+				<option value="file32">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/jwk_repository.go (70.8%)</option>
+				
+				<option value="file33">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager.go (0.0%)</option>
+				
+				<option value="file34">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/refresh_token_repository.go (76.5%)</option>
+				
+				<option value="file35">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/reset_password_token_repository.go (81.2%)</option>
+				
+				<option value="file36">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/user_repository.go (69.0%)</option>
+				
+				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth/service.go (67.2%)</option>
+				
+				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key/service.go (80.9%)</option>
+				
+				<option value="file39">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping/service.go (66.7%)</option>
+				
+				<option value="file40">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (90.0%)</option>
+				
+				<option value="file41">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (78.6%)</option>
+				
+				<option value="file42">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/reset_password_token.go (63.6%)</option>
+				
+				<option value="file43">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/service.go (57.7%)</option>
+				
+				<option value="file44">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator/validator.go (81.2%)</option>
+				
+				<option value="file45">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (81.8%)</option>
+				
+				<option value="file46">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (100.0%)</option>
+				
+				<option value="file47">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/helper.go (100.0%)</option>
+				
+				<option value="file48">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/redis.go (100.0%)</option>
+				
+				<option value="file49">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/server.go (100.0%)</option>
+				
+				<option value="file50">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_jwk_repository.go (0.0%)</option>
+				
+				<option value="file51">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_mailer.go (0.0%)</option>
+				
+				<option value="file52">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_refresh_token_repository.go (0.0%)</option>
+				
+				<option value="file53">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_reset_password_token_repository.go (0.0%)</option>
+				
+				<option value="file54">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit/token_service.go (100.0%)</option>
+				
+				<option value="file55">gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator/migrator.go (0.0%)</option>
+				
 				</select>
 			</div>
 			<div id="legend">
 				<span>not tracked</span>
-
+			
 				<span class="cov0">not covered</span>
 				<span class="cov8">covered</span>
-
+			
 			</div>
 		</div>
 		<div id="content">
-
+		
 		<pre class="file" id="file0" style="display: none">package main
 
 import (
@@ -198,7 +206,7 @@ func main() <span class="cov0" title="0">{
         shutdown()</span>
 }
 </pre>
-
+		
 		<pre class="file" id="file1" style="display: none">package cli
 
 import (
@@ -317,7 +325,7 @@ func newMigrateForceVersionCmd(cfg *config.Config) *cobra.Command <span class="c
         }
 }
 </pre>
-
+		
 		<pre class="file" id="file2" style="display: none">package cli
 
 import "github.com/spf13/cobra"
@@ -329,7 +337,7 @@ func NewRootCmd() *cobra.Command <span class="cov0" title="0">{
         }
 }</span>
 </pre>
-
+		
 		<pre class="file" id="file3" style="display: none">package main
 
 import (
@@ -349,7 +357,7 @@ func main() <span class="cov0" title="0">{
         }</span>
 }
 </pre>
-
+		
 		<pre class="file" id="file4" style="display: none">package app
 
 import (
@@ -358,6 +366,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
+        mailer2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
@@ -370,7 +379,7 @@ type ShutdownFunc func()
 
 func Run(ctx context.Context) (ShutdownFunc, error) <span class="cov0" title="0">{
         cfg := config.MustLoad()
-        db, err := database.NewClient(cfg)
+        dbClient, err := database.NewClient(cfg)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -382,14 +391,29 @@ func Run(ctx context.Context) (ShutdownFunc, error) <span class="cov0" title="0"
         }</span>
         <span class="cov0" title="0">log.Println("Успешное подключение к redis")
 
-        repoManager, tokenService, err := createRepoManagerAndTokenService(cfg, db, redisClient)
+        repoManager, tokenService, err := createRepoManagerAndTokenService(cfg, dbClient, redisClient)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
         <span class="cov0" title="0">go cron.StartJwkRotation(ctx, cfg.Token.JwkTTL, tokenService)
 
-        handler, err := grpc_gateway.NewGatewayHandler(cfg, redisClient, repoManager, tokenService)
+        mailer, err := mailer2.NewMailer()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">deps := grpc_gateway.GatewayDependencies{
+                Context:       ctx,
+                Config:        cfg,
+                DBClient:      dbClient,
+                RedisClient:   redisClient,
+                RepositoryMgr: repoManager,
+                TokenService:  tokenService,
+                Mailer:        mailer,
+        }
+
+        handler, err := grpc_gateway.NewGatewayHandler(deps)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -403,7 +427,7 @@ func Run(ctx context.Context) (ShutdownFunc, error) <span class="cov0" title="0"
 
         return func() </span><span class="cov0" title="0">{
                 httpServer.Shutdown()
-                db.Close()
+                dbClient.Close()
                 redisClient.Close()
         }</span>, nil
 }
@@ -450,7 +474,7 @@ func createRepoManagerAndTokenService(
         <span class="cov0" title="0">return repositoryManager, tokenService, nil</span>
 }
 </pre>
-
+		
 		<pre class="file" id="file5" style="display: none">package auth
 
 import (
@@ -469,7 +493,7 @@ func Load() *Config <span class="cov0" title="0">{
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
-
+		
 		<pre class="file" id="file6" style="display: none">package config
 
 import (
@@ -479,6 +503,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/mailer"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
@@ -501,13 +526,19 @@ type Config struct {
         HttpServer *http_server.Config
         Token      *token.Config
         Redis      *redis.Config
+        Mailer     *mailer.Config
 }
 
 var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config <span class="cov0" title="0">{
         once.Do(func() </span><span class="cov0" title="0">{
-                if err := godotenv.Load(utils.GetPathFromProjectRoot(".env")); err != nil </span><span class="cov0" title="0">{
+                path, err := utils.GetPathFromProjectRoot(".env")
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Fatal(err)
+                }</span>
+
+                <span class="cov0" title="0">if err = godotenv.Load(path); err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("Ошибка загрузки .env: %v", err)
                 }</span>
 
@@ -516,14 +547,19 @@ func MustLoad() *Config <span class="cov0" title="0">{
                         log.Fatal("APP_ENV must be set")
                 }</span>
 
+                <span class="cov0" title="0">path, err = utils.GetPathFromProjectRoot("configs")
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Fatal(err)
+                }</span>
+
                 <span class="cov0" title="0">configPath := filepath.Join(
-                        utils.GetPathFromProjectRoot("configs"),
+                        path,
                         fmt.Sprintf("config.%s.yaml", env),
                 )
                 viper.SetConfigFile(configPath)
                 viper.SetConfigType("yaml")
 
-                if err := viper.ReadInConfig(); err != nil </span><span class="cov0" title="0">{
+                if err = viper.ReadInConfig(); err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("Ошибка чтения конфига: %v", err)
                 }</span>
 
@@ -533,13 +569,14 @@ func MustLoad() *Config <span class="cov0" title="0">{
                         HttpServer: http_server.Load(),
                         Token:      token.Load(),
                         Redis:      redis.Load(),
+                        Mailer:     mailer.Load(),
                 }</span>
         })
 
         <span class="cov0" title="0">return cfg</span>
 }
 </pre>
-
+		
 		<pre class="file" id="file7" style="display: none">package database
 
 import (
@@ -568,7 +605,7 @@ func Load() *Config <span class="cov0" title="0">{
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
-
+		
 		<pre class="file" id="file8" style="display: none">package http_server
 
 import (
@@ -576,6 +613,7 @@ import (
 )
 
 type Config struct {
+        Domain             string `mapstructure:"domain"`
         Host               string `mapstructure:"host"`
         Port               string `mapstructure:"port"`
         RequestPerMin      int    `mapstructure:"request_per_min"`
@@ -592,7 +630,7 @@ func Load() *Config <span class="cov0" title="0">{
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
-
+		
 		<pre class="file" id="file9" style="display: none">package log
 
 import (
@@ -606,7 +644,13 @@ var logFile *os.File
 
 func SetUp() <span class="cov0" title="0">{
         var err error
-        logFile, err = os.OpenFile(utils.GetPathFromProjectRoot("internal/storage/logs/app.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
+
+        logFilePath, err := utils.GetPathFromProjectRoot("internal/storage/logs/app.log")
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal(err)
+        }</span>
+
+        <span class="cov0" title="0">logFile, err = os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0666)
         if err != nil </span><span class="cov0" title="0">{
                 log.Fatal(err)
         }</span>
@@ -624,8 +668,39 @@ func CloseLogFile() <span class="cov0" title="0">{
         <span class="cov0" title="0">log.Println("Лог файл не был закрыт")</span>
 }
 </pre>
+		
+		<pre class="file" id="file10" style="display: none">package mailer
 
-		<pre class="file" id="file10" style="display: none">package redis
+import (
+        "github.com/spf13/viper"
+)
+
+type Config struct {
+        Host     string `mapstructure:"host"`
+        Port     string `mapstructure:"port"`
+        Username string `mapstructure:"username"`
+        Password string `mapstructure:"password"`
+        From     string `mapstructure:"from"`
+}
+
+func Load() *Config <span class="cov0" title="0">{
+        var cfg Config
+
+        viper.BindEnv("mailer.username", "MAILER_USERNAME")
+        viper.BindEnv("mailer.password", "MAILER_PASSWORD")
+
+        if err := viper.Sub("mailer").Unmarshal(&amp;cfg); err != nil </span><span class="cov0" title="0">{
+                panic(err.Error())</span>
+        }
+
+        <span class="cov0" title="0">cfg.Username = viper.GetString("mailer.username")
+        cfg.Password = viper.GetString("mailer.password")
+
+        return &amp;cfg</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package redis
 
 import (
         "github.com/spf13/viper"
@@ -649,8 +724,8 @@ func Load() *Config <span class="cov0" title="0">{
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
-
-		<pre class="file" id="file11" style="display: none">package token
+		
+		<pre class="file" id="file12" style="display: none">package token
 
 import (
         "github.com/spf13/viper"
@@ -673,8 +748,8 @@ func Load() *Config <span class="cov0" title="0">{
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
-
-		<pre class="file" id="file12" style="display: none">package models
+		
+		<pre class="file" id="file13" style="display: none">package models
 
 import (
         "github.com/golang-jwt/jwt/v5"
@@ -701,8 +776,8 @@ func (t *AccessToken) GetUserID() (uint, error) <span class="cov0" title="0">{
         return id, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file13" style="display: none">package models
+		
+		<pre class="file" id="file14" style="display: none">package models
 
 import (
         "google.golang.org/grpc/codes"
@@ -728,8 +803,8 @@ var (
         ErrRefreshTokenExpired  = status.Error(codes.Unauthenticated, "невалидный refreshToken")
 )
 </pre>
-
-		<pre class="file" id="file14" style="display: none">package models
+		
+		<pre class="file" id="file15" style="display: none">package models
 
 import (
         "google.golang.org/grpc/codes"
@@ -755,8 +830,8 @@ var (
         ErrResetPasswordTokenExpired  = status.Error(codes.Unauthenticated, "невалидный resetPasswordToken")
 )
 </pre>
-
-		<pre class="file" id="file15" style="display: none">package cron
+		
+		<pre class="file" id="file16" style="display: none">package cron
 
 import (
         "context"
@@ -782,8 +857,8 @@ func StartJwkRotation(ctx context.Context, d time.Duration, tokenService *token.
         }()
 }
 </pre>
-
-		<pre class="file" id="file16" style="display: none">package database
+		
+		<pre class="file" id="file17" style="display: none">package database
 
 import (
         "fmt"
@@ -841,8 +916,8 @@ func (db *Client) Close() error <span class="cov0" title="0">{
 
 var ErrGormIsNil = status.Error(codes.Internal, "не инициализирован клиент gorm")
 </pre>
-
-		<pre class="file" id="file17" style="display: none">package errors
+		
+		<pre class="file" id="file18" style="display: none">package errors
 
 import (
         "context"
@@ -878,8 +953,8 @@ func NewErrorHandler() runtime.ErrorHandlerFunc <span class="cov0" title="0">{
         }
 }
 </pre>
-
-		<pre class="file" id="file18" style="display: none">package errors
+		
+		<pre class="file" id="file19" style="display: none">package errors
 
 import (
         "encoding/json"
@@ -900,8 +975,8 @@ func ErrorJsonWrapper(w http.ResponseWriter, message string, statusCode codes.Co
         })
 }</span>
 </pre>
-
-		<pre class="file" id="file19" style="display: none">package cors
+		
+		<pre class="file" id="file20" style="display: none">package cors
 
 import (
         "github.com/rs/cors"
@@ -924,17 +999,19 @@ func NewCorsHandler() *cors.Cors <span class="cov8" title="1">{
         })
 }</span>
 </pre>
-
-		<pre class="file" id="file20" style="display: none">package grpc_gateway
+		
+		<pre class="file" id="file21" style="display: none">package grpc_gateway
 
 import (
         "context"
         "github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors"
         auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/throttle"
+        m "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth"
@@ -947,20 +1024,25 @@ import (
         "net/http"
 )
 
-func NewGatewayHandler(
-        cfg *config.Config,
-        redisClient *redis.Client,
-        repositoryManager *manager.RepositoryManager,
-        tokenService *token.Service,
-) (http.Handler, error) <span class="cov0" title="0">{
-        ctx := context.Background()
+type GatewayDependencies struct {
+        Context       context.Context
+        Config        *config.Config
+        DBClient      *database.Client
+        RedisClient   *redis.Client
+        RepositoryMgr *manager.RepositoryManager
+        TokenService  *token.Service
+        Mailer        m.MailSender
+}
 
-        throttleMiddleware, err := throttle.NewThrottleMiddleware(cfg, redisClient)
+func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) <span class="cov0" title="0">{
+        ctx := deps.Context
+
+        throttleMiddleware, err := throttle.NewThrottleMiddleware(deps.Config, deps.RedisClient)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">authMiddleware, err := auth2.NewAuthMiddleware(cfg, redisClient, tokenService)
+        <span class="cov0" title="0">authMiddleware, err := auth2.NewAuthMiddleware(deps.Config, deps.RedisClient, deps.TokenService)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -970,7 +1052,9 @@ func NewGatewayHandler(
                 runtime.WithErrorHandler(errors.NewErrorHandler()),
         )
 
-        err = a.RegisterAuthHandlerServer(ctx, handler, auth.NewService(tokenService, repositoryManager.UserRepo))
+        err = a.RegisterAuthHandlerServer(
+                ctx, handler, auth.NewAuthService(deps.TokenService, deps.RepositoryMgr.UserRepo, deps.DBClient, deps.Mailer),
+        )
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -980,16 +1064,28 @@ func NewGatewayHandler(
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">err = u.RegisterUserHandlerServer(ctx, handler, user.NewService(repositoryManager.UserRepo))
+        <span class="cov0" title="0">err = u.RegisterUserHandlerServer(ctx, handler, user.NewUserService(deps.RepositoryMgr.UserRepo))
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
-        <span class="cov0" title="0">return cors.NewCorsHandler().Handler(handler), nil</span>
+        <span class="cov0" title="0">addHandleFunctions(handler)
+
+        return cors.NewCorsHandler().Handler(handler), nil</span>
+}
+
+func addHandleFunctions(mux *runtime.ServeMux) error <span class="cov0" title="0">{
+        // страница с формой ввода
+        err := mux.HandlePath(http.MethodGet, "/api/v1/reset_password", auth.ResetPasswordPage)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
 }
 </pre>
-
-		<pre class="file" id="file21" style="display: none">package auth
+		
+		<pre class="file" id="file22" style="display: none">package auth
 
 import (
         "context"
@@ -1122,8 +1218,8 @@ func normalizePath(path string) string <span class="cov0" title="0">{
         <span class="cov0" title="0">return strings.Join(parts, "/")</span>
 }
 </pre>
-
-		<pre class="file" id="file22" style="display: none">package auth
+		
+		<pre class="file" id="file23" style="display: none">package auth
 
 import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
@@ -1154,8 +1250,8 @@ func Extract(r *http.Request) (string, types.Type, error) <span class="cov8" tit
         <span class="cov8" title="1">return "", "", status.Error(codes.NotFound, "token not found")</span>
 }
 </pre>
-
-		<pre class="file" id="file23" style="display: none">package throttle
+		
+		<pre class="file" id="file24" style="display: none">package throttle
 
 import (
         "context"
@@ -1204,8 +1300,8 @@ func NewThrottleMiddleware(
         }, nil
 }
 </pre>
-
-		<pre class="file" id="file24" style="display: none">package grpc_gateway
+		
+		<pre class="file" id="file25" style="display: none">package grpc_gateway
 
 import (
         "context"
@@ -1295,8 +1391,124 @@ func (s *Server) Shutdown() <span class="cov0" title="0">{
         <span class="cov0" title="0">log.Println("Сервер успешно остановлен")</span>
 }
 </pre>
+		
+		<pre class="file" id="file26" style="display: none">package mailer
 
-		<pre class="file" id="file25" style="display: none">package redis
+import (
+        "context"
+        "errors"
+        "fmt"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/mailer"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/template"
+        "google.golang.org/grpc/codes"
+        "google.golang.org/grpc/status"
+        "log"
+        "net/smtp"
+        "strings"
+        "time"
+)
+
+type MailSender interface {
+        SendEmail(ctx context.Context, message EmailMessage) error
+        SendRecoveryPasswordEmail(ctx context.Context, email string, recoveryLink string) error
+}
+
+type Mailer struct {
+        cfg  *mailer.Config
+        auth smtp.Auth
+}
+
+func NewMailer() (*Mailer, error) <span class="cov0" title="0">{
+        cfg := config.MustLoad().Mailer
+
+        username := cfg.Username
+        password := cfg.Password
+        host := cfg.Host
+
+        if username == "" || password == "" || host == "" </span><span class="cov0" title="0">{
+                log.Println("NewMailer(): empty username or from or password")
+                return nil, status.Error(codes.InvalidArgument, "invalid mailer config")
+        }</span>
+
+        <span class="cov0" title="0">auth := smtp.PlainAuth("", username, password, host)
+
+        return &amp;Mailer{
+                cfg:  cfg,
+                auth: auth,
+        }, nil</span>
+}
+
+type EmailMessage struct {
+        To      []string
+        Subject string
+        Body    string
+}
+
+func (m *Mailer) SendEmail(ctx context.Context, message EmailMessage) error <span class="cov0" title="0">{
+        addr := fmt.Sprintf("%s:%s", m.cfg.Host, m.cfg.Port)
+
+        msg := []byte(fmt.Sprintf(
+                "From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-version: 1.0\r\nContent-Type: text/html; charset=\"UTF-8\"\r\n\r\n%s",
+                m.cfg.From,
+                strings.Join(message.To, ", "),
+                message.Subject,
+                message.Body,
+        ))
+
+        errCn := make(chan error, 1)
+
+        go func() </span><span class="cov0" title="0">{
+                err := smtp.SendMail(addr, m.auth, m.cfg.From, message.To, msg)
+                errCn &lt;- err
+        }</span>()
+
+        <span class="cov0" title="0">select </span>{
+        case err := &lt;-errCn:<span class="cov0" title="0">
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("SendEmail: %v", err)
+                }</span>
+                <span class="cov0" title="0">return err</span>
+        case &lt;-ctx.Done():<span class="cov0" title="0">
+                log.Printf("SendEmail canceled: %v", ctx.Err())
+                return ctx.Err()</span>
+        }
+}
+
+func (m *Mailer) SendRecoveryPasswordEmail(
+        ctx context.Context,
+        email string,
+        recoveryLink string,
+) error <span class="cov0" title="0">{
+        ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+        defer cancel()
+
+        m, err := NewMailer()
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.New(fmt.Sprintf("SendRecoveryPasswordEmail: %v", err))
+        }</span>
+
+        <span class="cov0" title="0">body, err := template.RenderHTMLTemplate("web/templates/recovery.html", map[string]string{
+                "Email":        email,
+                "RecoveryLink": recoveryLink,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.New(fmt.Sprintf("SendRecoveryPasswordEmail: %v", err))
+        }</span>
+
+        <span class="cov0" title="0">if err = m.SendEmail(ctx, EmailMessage{
+                To:      []string{email},
+                Subject: "Восстановление пароля",
+                Body:    body,
+        }); err != nil </span><span class="cov0" title="0">{
+                return errors.New(fmt.Sprintf("SendRecoveryPasswordEmail: %v", err))
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file27" style="display: none">package redis
 
 import (
         "context"
@@ -1350,8 +1562,42 @@ func (c *Client) Close() error <span class="cov0" title="0">{
 
 var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")
 </pre>
+		
+		<pre class="file" id="file28" style="display: none">package template
 
-		<pre class="file" id="file26" style="display: none">package tls
+import (
+        "bytes"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
+        "html/template"
+        "os"
+)
+
+func RenderHTMLTemplate(path string, data any) (string, error) <span class="cov0" title="0">{
+        path, err := utils.GetPathFromProjectRoot(path)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">content, err := os.ReadFile(path)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">tmpl, err := template.New("template").Parse(string(content))
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">var buffer bytes.Buffer
+        if err = tmpl.Execute(&amp;buffer, data); err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">return buffer.String(), nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file29" style="display: none">package tls
 
 import (
         "crypto/tls"
@@ -1378,8 +1624,8 @@ func NewConfig(
         return tlsConfig, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file27" style="display: none">package utils
+		
+		<pre class="file" id="file30" style="display: none">package utils
 
 import (
         "log"
@@ -1387,9 +1633,9 @@ import (
         "path/filepath"
 )
 
-func GetPathFromProjectRoot(path string) string <span class="cov0" title="0">{
+func GetPathFromProjectRoot(path string) (string, error) <span class="cov0" title="0">{
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
-                return path
+                return path, nil
         }</span>
 
         <span class="cov0" title="0">dir, err := os.Getwd()
@@ -1399,7 +1645,7 @@ func GetPathFromProjectRoot(path string) string <span class="cov0" title="0">{
 
         <span class="cov0" title="0">for </span><span class="cov0" title="0">{
                 if _, err = os.Stat(filepath.Join(dir, "go.mod")); err == nil </span><span class="cov0" title="0">{
-                        return dir + "/" + path
+                        return dir + "/" + path, nil
                 }</span>
 
                 <span class="cov0" title="0">parent := filepath.Dir(dir)
@@ -1410,8 +1656,8 @@ func GetPathFromProjectRoot(path string) string <span class="cov0" title="0">{
         }
 }
 </pre>
-
-		<pre class="file" id="file28" style="display: none">package utils
+		
+		<pre class="file" id="file31" style="display: none">package utils
 
 import (
         "crypto/rand"
@@ -1426,8 +1672,8 @@ func GenerateNewKeys() (*rsa.PrivateKey, *rsa.PublicKey, error) <span class="cov
         <span class="cov0" title="0">return privateKey, &amp;privateKey.PublicKey, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file29" style="display: none">package repositories
+		
+		<pre class="file" id="file32" style="display: none">package repositories
 
 import (
         "context"
@@ -1502,8 +1748,8 @@ func (r *jwkRepository) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) <spa
         <span class="cov8" title="1">return jwkSet, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file30" style="display: none">package manager
+		
+		<pre class="file" id="file33" style="display: none">package manager
 
 import (
         "fmt"
@@ -1551,8 +1797,8 @@ func NewRepositoryManager(cfg *config.Config, db *database.Client, rdb *redis.Cl
         }, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file31" style="display: none">package repositories
+		
+		<pre class="file" id="file34" style="display: none">package repositories
 
 import (
         "context"
@@ -1646,9 +1892,16 @@ func (r *refreshTokenRepository) DeleteUserTokens(
                 user.ID,
         ).Error
 }</span>
-</pre>
 
-		<pre class="file" id="file32" style="display: none">package repositories
+func (r *refreshTokenRepository) WithTx(tx *gorm.DB) i.RefreshTokenRepository <span class="cov0" title="0">{
+        return &amp;refreshTokenRepository{
+                db:         tx,
+                tokenLimit: r.tokenLimit,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file35" style="display: none">package repositories
 
 import (
         "context"
@@ -1716,9 +1969,15 @@ func (r *resetPasswordTokenRepository) DeleteUserTokens(
                 Exec(`DELETE FROM reset_password_tokens WHERE user_id = ?`, user.ID).
                 Error
 }</span>
-</pre>
 
-		<pre class="file" id="file33" style="display: none">package repositories
+func (r *resetPasswordTokenRepository) WithTx(tx *gorm.DB) i.ResetPasswordTokenRepository <span class="cov0" title="0">{
+        return &amp;resetPasswordTokenRepository{
+                db: tx,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file36" style="display: none">package repositories
 
 import (
         "context"
@@ -1817,36 +2076,55 @@ func (r *userRepository) FindById(
 
         <span class="cov8" title="1">return user, nil</span>
 }
-</pre>
 
-		<pre class="file" id="file34" style="display: none">package auth
+func (r *userRepository) WithTx(tx *gorm.DB) interfaces.UserRepository <span class="cov0" title="0">{
+        return &amp;userRepository{db: tx}
+}</span>
+</pre>
+		
+		<pre class="file" id="file37" style="display: none">package auth
 
 import (
         "context"
         "errors"
+        "fmt"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
+        m "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/template"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
         "golang.org/x/crypto/bcrypt"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
-        "sync"
+        "gorm.io/gorm"
+        "log"
+        "net/http"
+        "net/url"
 )
 
 type Service struct {
         a.AuthServer
         userRepo interfaces.UserRepository
         tokenSrv *token.Service
+        dbClient *database.Client
+        mailer   m.MailSender
 }
 
-func NewService(
+func NewAuthService(
         tokenSrv *token.Service,
         userRepo interfaces.UserRepository,
+        client *database.Client,
+        mailer m.MailSender,
 ) a.AuthServer <span class="cov8" title="1">{
         return &amp;Service{
                 userRepo: userRepo,
                 tokenSrv: tokenSrv,
+                dbClient: client,
+                mailer:   mailer,
         }
 }</span>
 
@@ -1866,7 +2144,8 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 
         <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, status.Error(codes.InvalidArgument, err.Error())
+                log.Printf("Register: %v", err)
+                return nil, status.Error(codes.Internal, err.Error())
         }</span>
 
         <span class="cov8" title="1">user := &amp;models.User{
@@ -1876,7 +2155,8 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 
         createdUser, err := s.userRepo.CreateUser(ctx, user)
         if err != nil </span><span class="cov0" title="0">{
-                return nil, models.ErrUserNotFound
+                log.Printf("Register: %v", err)
+                return nil, status.Error(codes.Internal, err.Error())
         }</span>
 
         <span class="cov8" title="1">return s.generateTokenResponse(ctx, createdUser)</span>
@@ -1916,6 +2196,7 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
 
         <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
         if err != nil </span><span class="cov0" title="0">{
+                log.Printf("Logout: %v", err)
                 return nil, status.Errorf(codes.Internal, "error deleting refresh token: %v", err)
         }</span>
 
@@ -1944,6 +2225,7 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 
         <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
         if err != nil </span><span class="cov0" title="0">{
+                log.Printf("RefreshTokens: %v", err)
                 return nil, status.Error(codes.Internal, "Ошибка при удалении refresh токена")
         }</span>
 
@@ -1959,23 +2241,114 @@ func (s *Service) GetJwkSet(ctx context.Context, _ *a.GetJwkSetRequest) (*a.GetJ
         <span class="cov8" title="1">return &amp;a.GetJwkSetResponse{Keys: jwkSet}, nil</span>
 }
 
-func (s *Service) GenerateResetPasswordToken(_ context.Context, req *a.GenerateResetPasswordTokenRequest) (*a.ResetPasswordResponse, error) <span class="cov8" title="1">{
+func (s *Service) GenerateResetPasswordToken(
+        ctx context.Context,
+        req *a.GenerateResetPasswordTokenRequest,
+) (*a.ResetPasswordResponse, error) <span class="cov8" title="1">{
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
 
+        <span class="cov8" title="1">user, err := s.userRepo.FindByEmail(ctx, req.Email)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, models.ErrUnauthenticated
+        }</span>
+
+        <span class="cov8" title="1">recoveryPasswordToken, err := s.tokenSrv.NewResetPasswordToken(ctx, user)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("GenerateResetPasswordToken: %v", err)
+                return nil, status.Error(codes.Internal, err.Error())
+        }</span>
+
+        <span class="cov8" title="1">baseUrl := config.MustLoad().HttpServer.Host + "/api/v1/reset_password"
+        params := url.Values{}
+        params.Add("token", recoveryPasswordToken.Token)
+        fullURL := fmt.Sprintf("%s?%s", baseUrl, params.Encode())
+
+        go func() </span><span class="cov8" title="1">{
+                if err = s.mailer.SendRecoveryPasswordEmail(ctx, req.Email, fullURL); err != nil </span><span class="cov0" title="0">{
+                        log.Println(err)
+                }</span>
+        }()
+
         <span class="cov8" title="1">return &amp;a.ResetPasswordResponse{
-                Message: "unimplemented handler",
+                Message: "Ссылка для восстановления пароля отправлена на почту",
         }, nil</span>
 }
 
-func (s *Service) ResetPassword(_ context.Context, req *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) <span class="cov0" title="0">{
+func ResetPasswordPage(w http.ResponseWriter, r *http.Request, _ map[string]string) <span class="cov8" title="1">{
+        t := r.URL.Query().Get("token")
+
+        html, err := template.RenderHTMLTemplate("web/templates/reset_password_form.html", map[string]string{
+                "ResetPasswordToken": t,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("ResetPasswordPage: %v", err)
+                http.Error(w, err.Error(), http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov8" title="1">w.Header().Set("Content-Type", "text/html")
+        fmt.Fprint(w, html)</span>
+}
+
+func (s *Service) ResetPassword(ctx context.Context, req *a.ResetPasswordRequest) (*a.ResetPasswordResponse, error) <span class="cov8" title="1">{
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
 
-        <span class="cov0" title="0">return &amp;a.ResetPasswordResponse{
-                Message: "unimplemented handler",
+        <span class="cov8" title="1">userID, ok := ctx.Value("userID").(uint)
+        if !ok </span><span class="cov0" title="0">{
+                return nil, models.ErrUnauthenticated
+        }</span>
+
+        <span class="cov8" title="1">stringResetPasswordToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("ResetPassword: %v", err)
+                return nil, status.Error(codes.Internal, err.Error())
+        }</span>
+
+        <span class="cov8" title="1">resetPasswordToken, err := s.tokenSrv.FindResetPasswordToken(ctx, stringResetPasswordToken)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, models.ErrUnauthenticated
+        }</span>
+
+        <span class="cov8" title="1">user, err := s.userRepo.FindById(ctx, userID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, models.ErrUnauthenticated
+        }</span>
+
+        <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("ResetPassword: %v", err)
+                return nil, status.Error(codes.Internal, err.Error())
+        }</span>
+
+        <span class="cov8" title="1">err = s.dbClient.DB.Transaction(func(tx *gorm.DB) error </span><span class="cov8" title="1">{
+                userRepo := s.userRepo.WithTx(tx)
+
+                user.Password = string(hashedPassword)
+                user, err = userRepo.UpdateUser(ctx, user)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ResetPassword: %v", err)
+                        return err
+                }</span>
+
+                <span class="cov8" title="1">resetPasswordTokenRepo, err := repositories.NewResetPasswordTokenRepository(tx)
+                if err != nil </span><span class="cov0" title="0">{
+                        log.Printf("ResetPassword: %v", err)
+                        return err
+                }</span>
+
+                <span class="cov8" title="1">return resetPasswordTokenRepo.DeleteResetPasswordToken(ctx, resetPasswordToken)</span>
+        })
+
+        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
+                return nil, status.Error(codes.Internal, err.Error())
+        }</span>
+
+        <span class="cov8" title="1">return &amp;a.ResetPasswordResponse{
+                Message: "Пароль был обновлен",
         }, nil</span>
 }
 
@@ -1993,37 +2366,27 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
 }
 
 func (s *Service) generateTokens(ctx context.Context, user *models.User) (*models.AccessToken, *models.RefreshToken, error) <span class="cov8" title="1">{
-        var wg sync.WaitGroup
         var refreshToken *models.RefreshToken
         var accessToken *models.AccessToken
         var refreshErr, accessErr error
 
-        wg.Add(2)
-
-        go func() </span><span class="cov8" title="1">{
-                defer wg.Done()
-                refreshToken, refreshErr = s.tokenSrv.NewRefreshToken(ctx, user)
-        }</span>()
-
-        <span class="cov8" title="1">go func() </span><span class="cov8" title="1">{
-                defer wg.Done()
-                accessToken, accessErr = s.tokenSrv.NewAccessToken(user)
-        }</span>()
-
-        <span class="cov8" title="1">wg.Wait()
+        refreshToken, refreshErr = s.tokenSrv.NewRefreshToken(ctx, user)
+        accessToken, accessErr = s.tokenSrv.NewAccessToken(user)
 
         if refreshErr != nil </span><span class="cov0" title="0">{
+                log.Printf("generateTokens: %v", refreshErr)
                 return nil, nil, status.Errorf(codes.Internal, "error create refreshToken: %v", refreshErr)
         }</span>
         <span class="cov8" title="1">if accessErr != nil </span><span class="cov0" title="0">{
+                log.Printf("generateTokens: %v", refreshErr)
                 return nil, nil, status.Errorf(codes.Internal, "error create accessToken: %v", refreshErr)
         }</span>
 
         <span class="cov8" title="1">return accessToken, refreshToken, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file35" style="display: none">package key
+		
+		<pre class="file" id="file38" style="display: none">package key
 
 import (
         "context"
@@ -2156,8 +2519,8 @@ func (s *Service) getJwkByKid(ctx context.Context, kid string) (*auth.JWK, error
         <span class="cov8" title="1">return nil, status.Error(codes.NotFound, "jwk not found")</span>
 }
 </pre>
-
-		<pre class="file" id="file36" style="display: none">package ping
+		
+		<pre class="file" id="file39" style="display: none">package ping
 
 import (
         "context"
@@ -2178,8 +2541,8 @@ func (s *Service) Ping(_ context.Context, req *p.PingRequest) (*p.PingResponse, 
         <span class="cov8" title="1">return &amp;p.PingResponse{Message: "pong"}, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file37" style="display: none">package token
+		
+		<pre class="file" id="file40" style="display: none">package token
 
 import (
         "fmt"
@@ -2222,8 +2585,8 @@ func (s *Service) NewAccessToken(user *models.User) (*models.AccessToken, error)
         }, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file38" style="display: none">package token
+		
+		<pre class="file" id="file41" style="display: none">package token
 
 import (
         "context"
@@ -2276,8 +2639,8 @@ func (s *Service) FindRefreshToken(
         return s.refreshTokenRepo.FindRefreshToken(ctx, token)
 }</span>
 </pre>
-
-		<pre class="file" id="file39" style="display: none">package token
+		
+		<pre class="file" id="file42" style="display: none">package token
 
 import (
         "context"
@@ -2310,9 +2673,23 @@ func (s *Service) NewResetPasswordToken(
 
         <span class="cov8" title="1">return tokenModel, nil</span>
 }
-</pre>
 
-		<pre class="file" id="file40" style="display: none">package token
+func (s *Service) FindResetPasswordToken(
+        ctx context.Context,
+        token string,
+) (*models.ResetPasswordToken, error) <span class="cov0" title="0">{
+        return s.resetPasswordTokenRepo.FindResetPasswordToken(ctx, token)
+}</span>
+
+func (s *Service) DeleteResetPasswordToken(
+        ctx context.Context,
+        token *models.ResetPasswordToken,
+) error <span class="cov0" title="0">{
+        return s.resetPasswordTokenRepo.DeleteResetPasswordToken(ctx, token)
+}</span>
+</pre>
+		
+		<pre class="file" id="file43" style="display: none">package token
 
 import (
         "context"
@@ -2418,8 +2795,8 @@ func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tok
 
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")
 </pre>
-
-		<pre class="file" id="file41" style="display: none">package validator
+		
+		<pre class="file" id="file44" style="display: none">package validator
 
 import (
         "context"
@@ -2521,8 +2898,8 @@ func (v *Validator) ValidateAccessToken(ctx context.Context, tokenStr string) (*
         }, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file42" style="display: none">package user
+		
+		<pre class="file" id="file45" style="display: none">package user
 
 import (
         "context"
@@ -2539,7 +2916,7 @@ type Service struct {
         userRepo interfaces.UserRepository
 }
 
-func NewService(
+func NewUserService(
         userRepo interfaces.UserRepository,
 ) u.UserServer <span class="cov8" title="1">{
         return &amp;Service{
@@ -2594,8 +2971,8 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
         }, nil</span>
 }
 </pre>
-
-		<pre class="file" id="file43" style="display: none">package feature
+		
+		<pre class="file" id="file46" style="display: none">package feature
 
 import (
         "context"
@@ -2673,8 +3050,8 @@ func getMigrationsPath() string <span class="cov8" title="1">{
         return "file://" + filepath.Join(basePath, "../../../internal/database/migrations")
 }</span>
 </pre>
-
-		<pre class="file" id="file44" style="display: none">package feature
+		
+		<pre class="file" id="file47" style="display: none">package feature
 
 import (
         "context"
@@ -2692,8 +3069,8 @@ func TerminateContainerWithTimeoutCtx(
         return closure(ctx)
 }</span>
 </pre>
-
-		<pre class="file" id="file45" style="display: none">package feature
+		
+		<pre class="file" id="file48" style="display: none">package feature
 
 import (
         "context"
@@ -2742,10 +3119,11 @@ func (c *TestRedisContainer) Close(t *testing.T) <span class="cov8" title="1">{
         require.NoError(t, TerminateContainerWithTimeoutCtx(time.Minute, c.instance.Terminate))
 }</span>
 </pre>
-
-		<pre class="file" id="file46" style="display: none">package feature
+		
+		<pre class="file" id="file49" style="display: none">package feature
 
 import (
+        "context"
         "github.com/stretchr/testify/require"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
@@ -2759,6 +3137,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
         token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+        mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
         "net/http/httptest"
         "testing"
         "time"
@@ -2772,16 +3151,24 @@ type TestServer struct {
         KeyService        *key.Service
         DatabaseClient    *database.Client
         RedisClient       *redis.Client
+        Mailer            *mock.MailerMock
 }
 
 func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
+        privateKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/key.test")
+        require.NoError(t, err)
+
+        publicKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/crt.test")
+        require.NoError(t, err)
+
         cfg := &amp;config.Config{
                 HttpServer: &amp;http_server.Config{
+                        Domain:             "localhost.test",
                         Host:               "localhost.test",
                         Port:               "123456",
                         RequestPerMin:      50,
-                        PrivateKeyPath:     utils.GetPathFromProjectRoot("internal/test/testdata/key.test"),
-                        PublicKeyPath:      utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
+                        PrivateKeyPath:     privateKeyPath,
+                        PublicKeyPath:      publicKeyPath,
                         InsecureSkipVerify: true,
                 },
                 Token: &amp;token.Config{
@@ -2796,32 +3183,44 @@ func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
                 },
         }
 
-        pg := NewTestPostgresContainer(t)
-        redis := NewTestRedisContainer(t)
+        pgContainer := NewTestPostgresContainer(t)
+        redisContainer := NewTestRedisContainer(t)
 
-        repositoryManager, err := manager.NewRepositoryManager(cfg, pg.Client, redis.Client)
+        repoManager, err := manager.NewRepositoryManager(cfg, pgContainer.Client, redisContainer.Client)
         require.NoError(t, err)
 
-        keyService, err := key.NewKeyService(repositoryManager.JwkRepo)
+        keyService, err := key.NewKeyService(repoManager.JwkRepo)
         require.NoError(t, err)
 
         tokenValidator, err := validator.NewValidator(
-                repositoryManager.RefreshTokenRepo,
-                repositoryManager.ResetPasswordTokenRepo,
+                repoManager.RefreshTokenRepo,
+                repoManager.ResetPasswordTokenRepo,
                 keyService,
         )
         require.NoError(t, err)
 
         tokenService, err := token2.NewTokenService(
-                repositoryManager.RefreshTokenRepo,
-                repositoryManager.ResetPasswordTokenRepo,
+                repoManager.RefreshTokenRepo,
+                repoManager.ResetPasswordTokenRepo,
                 keyService,
                 tokenValidator,
                 cfg,
         )
         require.NoError(t, err)
 
-        handler, err := grpc_gateway.NewGatewayHandler(cfg, redis.Client, repositoryManager, tokenService)
+        mailer := &amp;mock.MailerMock{}
+
+        deps := grpc_gateway.GatewayDependencies{
+                Context:       context.Background(),
+                Config:        cfg,
+                DBClient:      pgContainer.Client,
+                RedisClient:   redisContainer.Client,
+                RepositoryMgr: repoManager,
+                TokenService:  tokenService,
+                Mailer:        mailer,
+        }
+
+        handler, err := grpc_gateway.NewGatewayHandler(deps)
         require.NoError(t, err)
 
         server := httptest.NewServer(handler)
@@ -2829,16 +3228,17 @@ func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
         return &amp;TestServer{
                 Server:            server,
                 Cfg:               cfg,
-                RepositoryManager: repositoryManager,
+                RepositoryManager: repoManager,
                 TokenService:      tokenService,
                 KeyService:        keyService,
-                DatabaseClient:    pg.Client,
-                RedisClient:       redis.Client,
+                DatabaseClient:    pgContainer.Client,
+                RedisClient:       redisContainer.Client,
+                Mailer:            mailer,
         }
 }</span>
 </pre>
-
-		<pre class="file" id="file47" style="display: none">package mock
+		
+		<pre class="file" id="file50" style="display: none">package mocks
 
 import (
         "context"
@@ -2871,13 +3271,37 @@ func (r *jwkRepository) GetJwkSet(context.Context) ([]*auth.JWK, error) <span cl
         }, nil
 }</span>
 </pre>
+		
+		<pre class="file" id="file51" style="display: none">package mocks
 
-		<pre class="file" id="file48" style="display: none">package mock
+import (
+        "context"
+        "github.com/stretchr/testify/mock"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
+)
+
+type MailerMock struct {
+        mock.Mock
+}
+
+func (m *MailerMock) SendEmail(ctx context.Context, message mailer.EmailMessage) error <span class="cov0" title="0">{
+        args := m.Called(ctx, message)
+        return args.Error(0)
+}</span>
+
+func (m *MailerMock) SendRecoveryPasswordEmail(ctx context.Context, email string, recoveryLink string) error <span class="cov0" title="0">{
+        args := m.Called(ctx, email, recoveryLink)
+        return args.Error(0)
+}</span>
+</pre>
+		
+		<pre class="file" id="file52" style="display: none">package mocks
 
 import (
         "context"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+        "gorm.io/gorm"
         "sort"
         "sync"
 )
@@ -2989,14 +3413,19 @@ func (r *refreshTokenRepository) DeleteUserTokens(
         }
         <span class="cov0" title="0">return nil</span>
 }
-</pre>
 
-		<pre class="file" id="file49" style="display: none">package mock
+func (r *refreshTokenRepository) WithTx(_ *gorm.DB) interfaces.RefreshTokenRepository <span class="cov0" title="0">{
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file53" style="display: none">package mocks
 
 import (
         "context"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+        "gorm.io/gorm"
         "time"
 )
 
@@ -3044,9 +3473,13 @@ func (r *resetPasswordTokenRepository) DeleteUserTokens(
 ) error <span class="cov0" title="0">{
         return nil
 }</span>
-</pre>
 
-		<pre class="file" id="file50" style="display: none">package unit
+func (r *resetPasswordTokenRepository) WithTx(_ *gorm.DB) interfaces.ResetPasswordTokenRepository <span class="cov0" title="0">{
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file54" style="display: none">package unit
 
 import (
         "github.com/stretchr/testify/require"
@@ -3101,8 +3534,8 @@ func NewTestTokenService(t *testing.T) *token.Service <span class="cov8" title="
         return s
 }</span>
 </pre>
-
-		<pre class="file" id="file51" style="display: none">package migrator
+		
+		<pre class="file" id="file55" style="display: none">package migrator
 
 import (
         "errors"
@@ -3176,7 +3609,7 @@ func (m *AppMigrator) ForceSetVersionMigration(version int) error <span class="c
         return m.migrator.Force(version)
 }</span>
 </pre>
-
+		
 		</div>
 	</body>
 	<script>

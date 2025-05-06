@@ -1,9 +1,10 @@
-package mock
+package mocks
 
 import (
 	"context"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gorm.io/gorm"
 	"time"
 )
 
@@ -49,5 +50,9 @@ func (r *resetPasswordTokenRepository) DeleteUserTokens(
 	_ context.Context,
 	_ *models.User,
 ) error {
+	return nil
+}
+
+func (r *resetPasswordTokenRepository) WithTx(_ *gorm.DB) interfaces.ResetPasswordTokenRepository {
 	return nil
 }

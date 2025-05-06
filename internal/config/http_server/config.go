@@ -5,6 +5,7 @@ import (
 )
 
 type Config struct {
+	Domain             string `mapstructure:"domain"`
 	Host               string `mapstructure:"host"`
 	Port               string `mapstructure:"port"`
 	RequestPerMin      int    `mapstructure:"request_per_min"`

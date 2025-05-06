@@ -15,7 +15,7 @@ type Service struct {
 	userRepo interfaces.UserRepository
 }
 
-func NewService(
+func NewUserService(
 	userRepo interfaces.UserRepository,
 ) u.UserServer {
 	return &Service{
