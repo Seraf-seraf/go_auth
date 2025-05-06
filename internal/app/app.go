@@ -6,6 +6,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
+	mailer2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
@@ -18,7 +19,7 @@ type ShutdownFunc func()
 
 func Run(ctx context.Context) (ShutdownFunc, error) {
 	cfg := config.MustLoad()
-	db, err := database.NewClient(cfg)
+	dbClient, err := database.NewClient(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -30,14 +31,29 @@ func Run(ctx context.Context) (ShutdownFunc, error) {
 	}
 	log.Println("Успешное подключение к redis")
 
-	repoManager, tokenService, err := createRepoManagerAndTokenService(cfg, db, redisClient)
+	repoManager, tokenService, err := createRepoManagerAndTokenService(cfg, dbClient, redisClient)
 	if err != nil {
 		return nil, err
 	}
 
 	go cron.StartJwkRotation(ctx, cfg.Token.JwkTTL, tokenService)
 
-	handler, err := grpc_gateway.NewGatewayHandler(cfg, redisClient, repoManager, tokenService)
+	mailer, err := mailer2.NewMailer()
+	if err != nil {
+		return nil, err
+	}
+
+	deps := grpc_gateway.GatewayDependencies{
+		Context:       ctx,
+		Config:        cfg,
+		DBClient:      dbClient,
+		RedisClient:   redisClient,
+		RepositoryMgr: repoManager,
+		TokenService:  tokenService,
+		Mailer:        mailer,
+	}
+
+	handler, err := grpc_gateway.NewGatewayHandler(deps)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +67,7 @@ func Run(ctx context.Context) (ShutdownFunc, error) {
 
 	return func() {
 		httpServer.Shutdown()
-		db.Close()
+		dbClient.Close()
 		redisClient.Close()
 	}, nil
 }

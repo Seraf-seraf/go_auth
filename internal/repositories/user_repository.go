@@ -97,3 +97,7 @@ func (r *userRepository) FindById(
 
 	return user, nil
 }
+
+func (r *userRepository) WithTx(tx *gorm.DB) interfaces.UserRepository {
+	return &userRepository{db: tx}
+}

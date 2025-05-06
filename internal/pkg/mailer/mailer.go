@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/mailer"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer/template"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/template"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"log"
@@ -14,6 +14,11 @@ import (
 	"strings"
 	"time"
 )
+
+type MailSender interface {
+	SendEmail(ctx context.Context, message EmailMessage) error
+	SendRecoveryPasswordEmail(ctx context.Context, email string, recoveryLink string) error
+}
 
 type Mailer struct {
 	cfg  *mailer.Config
@@ -76,7 +81,7 @@ func (m *Mailer) SendEmail(ctx context.Context, message EmailMessage) error {
 	}
 }
 
-func SendRecoveryPasswordEmail(
+func (m *Mailer) SendRecoveryPasswordEmail(
 	ctx context.Context,
 	email string,
 	recoveryLink string,
@@ -89,7 +94,7 @@ func SendRecoveryPasswordEmail(
 		return errors.New(fmt.Sprintf("SendRecoveryPasswordEmail: %v", err))
 	}
 
-	body, err := template.RenderHTMLTemplate("web/template/recovery.html", map[string]string{
+	body, err := template.RenderHTMLTemplate("web/templates/recovery.html", map[string]string{
 		"Email":        email,
 		"RecoveryLink": recoveryLink,
 	})

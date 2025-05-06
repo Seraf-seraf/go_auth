@@ -31,3 +31,17 @@ func (s *Service) NewResetPasswordToken(
 
 	return tokenModel, nil
 }
+
+func (s *Service) FindResetPasswordToken(
+	ctx context.Context,
+	token string,
+) (*models.ResetPasswordToken, error) {
+	return s.resetPasswordTokenRepo.FindResetPasswordToken(ctx, token)
+}
+
+func (s *Service) DeleteResetPasswordToken(
+	ctx context.Context,
+	token *models.ResetPasswordToken,
+) error {
+	return s.resetPasswordTokenRepo.DeleteResetPasswordToken(ctx, token)
+}

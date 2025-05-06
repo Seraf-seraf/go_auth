@@ -92,3 +92,10 @@ func (r *refreshTokenRepository) DeleteUserTokens(
 		user.ID,
 	).Error
 }
+
+func (r *refreshTokenRepository) WithTx(tx *gorm.DB) i.RefreshTokenRepository {
+	return &refreshTokenRepository{
+		db:         tx,
+		tokenLimit: r.tokenLimit,
+	}
+}

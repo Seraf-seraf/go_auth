@@ -1,9 +1,10 @@
-package mock
+package mocks
 
 import (
 	"context"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gorm.io/gorm"
 	"sort"
 	"sync"
 )
@@ -113,5 +114,9 @@ func (r *refreshTokenRepository) DeleteUserTokens(
 			delete(r.tokenStore.tokens, token)
 		}
 	}
+	return nil
+}
+
+func (r *refreshTokenRepository) WithTx(_ *gorm.DB) interfaces.RefreshTokenRepository {
 	return nil
 }
