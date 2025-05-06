@@ -34,3 +34,10 @@ redis:
   client_private_key_path: "./certs/redis/client.key"
   client_public_key_path: "./certs/redis/client.crt"
   insecure_skip_verify: true
+
+mailer:
+  from: "example@ritm.com"
+  host: "smtp.ethereal.email"
+  port: 587
+  username: "$MAILER_USERNAME"
+  password: "$MAILER_PASSWORD"
