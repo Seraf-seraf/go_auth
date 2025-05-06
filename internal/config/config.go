@@ -35,7 +35,12 @@ var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config {
 	once.Do(func() {
-		if err := godotenv.Load(utils.GetPathFromProjectRoot(".env")); err != nil {
+		path, err := utils.GetPathFromProjectRoot(".env")
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		if err = godotenv.Load(path); err != nil {
 			log.Fatalf("Ошибка загрузки .env: %v", err)
 		}
 
@@ -44,8 +49,13 @@ func MustLoad() *Config {
 			log.Fatal("APP_ENV must be set")
 		}
 
+		path, err = utils.GetPathFromProjectRoot("configs")
+		if err != nil {
+			log.Fatal(err)
+		}
+
 		configPath := filepath.Join(
-			utils.GetPathFromProjectRoot("configs"),
+			path,
 			fmt.Sprintf("config.%s.yaml", env),
 		)
 		viper.SetConfigFile(configPath)

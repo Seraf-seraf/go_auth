@@ -30,13 +30,19 @@ type TestServer struct {
 }
 
 func NewTestServer(t *testing.T) *TestServer {
+	privateKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/key.test")
+	require.NoError(t, err)
+
+	publicKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/crt.test")
+	require.NoError(t, err)
+
 	cfg := &config.Config{
 		HttpServer: &http_server.Config{
 			Host:               "localhost.test",
 			Port:               "123456",
 			RequestPerMin:      50,
-			PrivateKeyPath:     utils.GetPathFromProjectRoot("internal/test/testdata/key.test"),
-			PublicKeyPath:      utils.GetPathFromProjectRoot("internal/test/testdata/crt.test"),
+			PrivateKeyPath:     privateKeyPath,
+			PublicKeyPath:      publicKeyPath,
 			InsecureSkipVerify: true,
 		},
 		Token: &token.Config{
