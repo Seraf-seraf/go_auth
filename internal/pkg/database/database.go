@@ -3,10 +3,13 @@ package database
 import (
 	"fmt"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
+	"time"
 )
 
 type Client struct {
@@ -26,7 +29,23 @@ func NewClient(cfg *config.Config) (*Client, error) {
 		cfg.Database.ClientPublicKeyPath,
 	)
 
-	newDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	newLogger := logger.New(
+		log2.SetUp(),
+		logger.Config{
+			SlowThreshold:             5 * time.Second,
+			LogLevel:                  logger.Info,
+			IgnoreRecordNotFoundError: true,
+			Colorful:                  true,
+			ParameterizedQueries:      true,
+		},
+	)
+
+	newDB, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
+		Logger:                                   newLogger,
+		PrepareStmt:                              true,
+		DisableForeignKeyConstraintWhenMigrating: true,
+		IgnoreRelationshipsWhenMigrating:         true,
+	})
 	if err != nil {
 		return nil, err
 	}
