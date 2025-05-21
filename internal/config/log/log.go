@@ -9,7 +9,7 @@ import (
 
 var logFile *os.File
 
-func SetUp() {
+func SetUp() *log.Logger {
 	var err error
 
 	logFilePath, err := utils.GetPathFromProjectRoot("internal/storage/logs/app.log")
@@ -25,6 +25,8 @@ func SetUp() {
 	multiWriter := io.MultiWriter(os.Stdout, logFile)
 	log.SetOutput(multiWriter)
 	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
+
+	return log.New(multiWriter, "", log.Ldate|log.Ltime|log.Lshortfile)
 }
 
 func CloseLogFile() {
