@@ -18,16 +18,22 @@ type Client struct {
 
 func NewClient(cfg *config.Config) (*Client, error) {
 	dsn := fmt.Sprintf(
-		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s sslkey=%s sslcert=%s",
+		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s",
 		cfg.Database.Username,
 		cfg.Database.Password,
 		cfg.Database.Database,
 		cfg.Database.Host,
 		cfg.Database.Port,
 		cfg.Database.SslMode,
-		cfg.Database.ClientPrivateKeyPath,
-		cfg.Database.ClientPublicKeyPath,
 	)
+
+	if cfg.Database.ClientPrivateKeyPath != "" && cfg.Database.ClientPublicKeyPath != "" {
+		dsn += fmt.Sprintf(
+			" sslkey=%s sslcert=%s",
+			cfg.Database.ClientPrivateKeyPath,
+			cfg.Database.ClientPublicKeyPath,
+		)
+	}
 
 	newLogger := logger.New(
 		log2.SetUp(),

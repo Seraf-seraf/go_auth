@@ -7,7 +7,6 @@ import (
 type Config struct {
 	Host                 string `mapstructure:"host"`
 	Port                 string `mapstructure:"port"`
-	TlsPort              string `mapstructure:"tls_port"`
 	Password             string `mapstructure:"password"`
 	ClientPrivateKeyPath string `mapstructure:"client_private_key_path"`
 	ClientPublicKeyPath  string `mapstructure:"client_public_key_path"`
