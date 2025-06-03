@@ -81,7 +81,7 @@
     "/api/v1/logout": {
       "post": {
         "summary": "Логаут",
-        "description": "Инвалидация refresh_token, передавать refresh_token в заголовке Authorization",
+        "description": "Инвалидация refresh_token, передавать refresh_token в заголовке X-Refresh-Token",
         "operationId": "Auth_Logout",
         "responses": {
           "200": {
@@ -144,7 +144,7 @@
     "/api/v1/refresh_tokens": {
       "post": {
         "summary": "Перезагрузка токенов",
-        "description": "Перезагрузка токенов, передавать refresh_token в заголовке Authorization",
+        "description": "Перезагрузка токенов, передавать refresh_token в заголовке X-Refresh-Token",
         "operationId": "Auth_RefreshTokens",
         "responses": {
           "200": {
@@ -175,7 +175,7 @@
         ],
         "security": [
           {
-            "BearerAuth": []
+            "RefreshAuth": []
           }
         ]
       }
@@ -217,7 +217,7 @@
     "/api/v1/reset_password": {
       "post": {
         "summary": "Сброс пароля",
-        "description": "Принимает reset_password_token в заголовке Authorization и новый пароль в теле",
+        "description": "Принимает reset_password_token в заголовке X-Reset-Password-Token и новый пароль в теле",
         "operationId": "Auth_ResetPassword",
         "responses": {
           "200": {
@@ -248,7 +248,7 @@
         ],
         "security": [
           {
-            "BearerAuth": []
+            "ResetAuth": []
           }
         ]
       }
@@ -390,8 +390,20 @@
   "securityDefinitions": {
     "BearerAuth": {
       "type": "apiKey",
-      "description": "Bearer {TokenType}: передавайте токен в Authorization. В зависимости от запроса это Access, Refresh или Reset Password Token.",
+      "description": "Bearer {accessToken}: передавайте токен в Authorization",
       "name": "Authorization",
+      "in": "header"
+    },
+    "RefreshAuth": {
+      "type": "apiKey",
+      "description": "Refresh Token, передается в заголовке X-Refresh-Token для операций, связанных с обновлением токенов.",
+      "name": "X-Refresh-Token",
+      "in": "header"
+    },
+    "ResetAuth": {
+      "type": "apiKey",
+      "description": "Reset Password Token, передается в заголовке X-Reset-Password-Token при сбросе пароля.",
+      "name": "X-Reset-Password-Token",
       "in": "header"
     }
   }
