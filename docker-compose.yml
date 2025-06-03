@@ -65,20 +65,26 @@ services:
         - REDISCLI_AUTH=${REDISCLI_AUTH:-redis}
     restart: unless-stopped
     ports:
-      - "$REDIS_TLS_PORT:$REDIS_TLS_PORT"
+#      - "$REDIS_TLS_PORT:$REDIS_TLS_PORT"
 #      - "$REDIS_PORT:$REDIS_PORT" disabled by redis.conf
+      - $REDIS_PORT:$REDIS_PORT
     volumes:
       - "redis:/data"
     networks:
       - ritm_sail
     healthcheck:
+#      test: [
+#        "CMD",
+#        "redis-cli",
+#        "--tls",
+#        "--cert", "/usr/local/etc/redis/secrets/client.crt",
+#        "--key", "/usr/local/etc/redis/secrets/client.key",
+#        "-p", "$REDIS_TLS_PORT",
+#        "ping"
+#      ]
       test: [
         "CMD",
         "redis-cli",
-        "--tls",
-        "--cert", "/usr/local/etc/redis/secrets/client.crt",
-        "--key", "/usr/local/etc/redis/secrets/client.key",
-        "-p", "$REDIS_TLS_PORT",
         "ping"
       ]
       retries: 3

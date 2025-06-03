@@ -26,4 +26,5 @@ COPY ./configs/postgres/local/pg_hba.conf /etc/postgresql/pg_hba.conf
 USER postgres
 
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "hba_file=/etc/postgresql/pg_hba.conf"]
+#CMD ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "hba_file=/etc/postgresql/pg_hba.conf"]
+CMD ["postgres"]

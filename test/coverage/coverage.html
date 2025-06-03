@@ -129,7 +129,7 @@
 				
 				<option value="file36">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/user_repository.go (69.0%)</option>
 				
-				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth/service.go (67.2%)</option>
+				<option value="file37">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth/service.go (68.0%)</option>
 				
 				<option value="file38">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key/service.go (80.9%)</option>
 				
@@ -642,7 +642,7 @@ import (
 
 var logFile *os.File
 
-func SetUp() <span class="cov0" title="0">{
+func SetUp() *log.Logger <span class="cov0" title="0">{
         var err error
 
         logFilePath, err := utils.GetPathFromProjectRoot("internal/storage/logs/app.log")
@@ -657,7 +657,9 @@ func SetUp() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">multiWriter := io.MultiWriter(os.Stdout, logFile)
         log.SetOutput(multiWriter)
-        log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)</span>
+        log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
+
+        return log.New(multiWriter, "", log.Ldate|log.Ltime|log.Lshortfile)</span>
 }
 
 func CloseLogFile() <span class="cov0" title="0">{
@@ -709,7 +711,6 @@ import (
 type Config struct {
         Host                 string `mapstructure:"host"`
         Port                 string `mapstructure:"port"`
-        TlsPort              string `mapstructure:"tls_port"`
         Password             string `mapstructure:"password"`
         ClientPrivateKeyPath string `mapstructure:"client_private_key_path"`
         ClientPublicKeyPath  string `mapstructure:"client_public_key_path"`
@@ -863,10 +864,13 @@ func StartJwkRotation(ctx context.Context, d time.Duration, tokenService *token.
 import (
         "fmt"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+        log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
         "gorm.io/driver/postgres"
         "gorm.io/gorm"
+        "gorm.io/gorm/logger"
+        "time"
 )
 
 type Client struct {
@@ -875,18 +879,40 @@ type Client struct {
 
 func NewClient(cfg *config.Config) (*Client, error) <span class="cov0" title="0">{
         dsn := fmt.Sprintf(
-                "user=%s password=%s dbname=%s host=%s port=%s sslmode=%s sslkey=%s sslcert=%s",
+                "user=%s password=%s dbname=%s host=%s port=%s sslmode=%s",
                 cfg.Database.Username,
                 cfg.Database.Password,
                 cfg.Database.Database,
                 cfg.Database.Host,
                 cfg.Database.Port,
                 cfg.Database.SslMode,
-                cfg.Database.ClientPrivateKeyPath,
-                cfg.Database.ClientPublicKeyPath,
         )
 
-        newDB, err := gorm.Open(postgres.Open(dsn), &amp;gorm.Config{})
+        if cfg.Database.ClientPrivateKeyPath != "" &amp;&amp; cfg.Database.ClientPublicKeyPath != "" </span><span class="cov0" title="0">{
+                dsn += fmt.Sprintf(
+                        " sslkey=%s sslcert=%s",
+                        cfg.Database.ClientPrivateKeyPath,
+                        cfg.Database.ClientPublicKeyPath,
+                )
+        }</span>
+
+        <span class="cov0" title="0">newLogger := logger.New(
+                log2.SetUp(),
+                logger.Config{
+                        SlowThreshold:             5 * time.Second,
+                        LogLevel:                  logger.Info,
+                        IgnoreRecordNotFoundError: true,
+                        Colorful:                  true,
+                        ParameterizedQueries:      true,
+                },
+        )
+
+        newDB, err := gorm.Open(postgres.Open(dsn), &amp;gorm.Config{
+                Logger:                                   newLogger,
+                PrepareStmt:                              true,
+                DisableForeignKeyConstraintWhenMigrating: true,
+                IgnoreRelationshipsWhenMigrating:         true,
+        })
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -1321,22 +1347,9 @@ type Server struct {
 }
 
 func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) <span class="cov0" title="0">{
-
-        tlsConfig, err := tls2.NewConfig(
-                cfg.HttpServer.PublicKeyPath,
-                cfg.HttpServer.PrivateKeyPath,
-                tls.NoClientCert,
-                cfg.HttpServer.InsecureSkipVerify,
-        )
-
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
-        <span class="cov0" title="0">httpServer := &amp;http.Server{
+        httpServer := &amp;http.Server{
                 Addr:              net.JoinHostPort("", cfg.HttpServer.Port),
                 Handler:           handler,
-                TLSConfig:         tlsConfig,
                 ReadTimeout:       15 * time.Second,
                 ReadHeaderTimeout: 15 * time.Second,
                 WriteTimeout:      15 * time.Second,
@@ -1344,14 +1357,28 @@ func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) <span 
                 MaxHeaderBytes:    1 &lt;&lt; 20,
         }
 
-        http2Server := &amp;http2.Server{
+        if cfg.HttpServer.PublicKeyPath != "" &amp;&amp; cfg.HttpServer.PrivateKeyPath != "" </span><span class="cov0" title="0">{
+                tlsConfig, err := tls2.NewConfig(
+                        cfg.HttpServer.PublicKeyPath,
+                        cfg.HttpServer.PrivateKeyPath,
+                        tls.NoClientCert,
+                        cfg.HttpServer.InsecureSkipVerify,
+                )
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov0" title="0">httpServer.TLSConfig = tlsConfig</span>
+        }
+
+        <span class="cov0" title="0">http2Server := &amp;http2.Server{
                 IdleTimeout:      30 * time.Second,
                 ReadIdleTimeout:  15 * time.Second,
                 PingTimeout:      10 * time.Second,
                 WriteByteTimeout: 10 * time.Second,
         }
 
-        if err = http2.ConfigureServer(httpServer, http2Server); err != nil </span><span class="cov0" title="0">{
+        if err := http2.ConfigureServer(httpServer, http2Server); err != nil </span><span class="cov0" title="0">{
                 log.Fatalf("Ошибка настройки HTTP/2: %v", err)
         }</span>
 
@@ -1372,9 +1399,16 @@ func (s *Server) GetListener() net.Listener <span class="cov0" title="0">{
 
 func (s *Server) Serve(lis net.Listener) <span class="cov0" title="0">{
         log.Printf("HTTP сервер запущен на %s", s.Server.Addr)
-        if err := s.Server.ServeTLS(lis, "", ""); err != nil </span><span class="cov0" title="0">{
-                log.Print(err)
-        }</span>
+
+        if len(s.Server.TLSConfig.Certificates) != 0 </span><span class="cov0" title="0">{
+                if err := s.Server.ServeTLS(lis, "", ""); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("Ошибка запуска HTTP сервера: %v", err)
+                }</span>
+        } else<span class="cov0" title="0"> {
+                if err := s.Server.Serve(lis); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("Ошибка запуска HTTP сервера: %v", err)
+                }</span>
+        }
 }
 
 func (s *Server) Shutdown() <span class="cov0" title="0">{
@@ -1526,14 +1560,9 @@ type Client struct {
 }
 
 func NewTlsClient(cfg *config.Config) (*Client, error) <span class="cov0" title="0">{
-        addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.TlsPort)
+        addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.Port)
 
-        clientCert, err := tls.LoadX509KeyPair(cfg.Redis.ClientPublicKeyPath, cfg.Redis.ClientPrivateKeyPath)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-
-        <span class="cov0" title="0">r := redis.NewClient(&amp;redis.Options{
+        options := &amp;redis.Options{
                 Addr:         addr,
                 Password:     cfg.Redis.Password,
                 DB:           0,
@@ -1541,13 +1570,23 @@ func NewTlsClient(cfg *config.Config) (*Client, error) <span class="cov0" title=
                 DialTimeout:  15 * time.Second,
                 ReadTimeout:  15 * time.Second,
                 WriteTimeout: 15 * time.Second,
-                TLSConfig: &amp;tls.Config{
+        }
+
+        if cfg.Redis.ClientPublicKeyPath != "" &amp;&amp; cfg.Redis.ClientPrivateKeyPath != "" </span><span class="cov0" title="0">{
+                clientCert, err := tls.LoadX509KeyPair(cfg.Redis.ClientPublicKeyPath, cfg.Redis.ClientPrivateKeyPath)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov0" title="0">options.TLSConfig = &amp;tls.Config{
                         Certificates:       append([]tls.Certificate{}, clientCert),
                         InsecureSkipVerify: cfg.Redis.InsecureSkipVerify,
-                },
-        })
+                }</span>
+        }
 
-        if _, err = r.Ping(context.Background()).Result(); err != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">r := redis.NewClient(options)
+
+        if _, err := r.Ping(context.Background()).Result(); err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
 
@@ -2260,7 +2299,8 @@ func (s *Service) GenerateResetPasswordToken(
                 return nil, status.Error(codes.Internal, err.Error())
         }</span>
 
-        <span class="cov8" title="1">baseUrl := config.MustLoad().HttpServer.Host + "/api/v1/reset_password"
+        <span class="cov8" title="1">cfg := config.MustLoad().HttpServer
+        baseUrl := fmt.Sprintf("%s/api/v1/reset_password", cfg.Domain)
         params := url.Values{}
         params.Add("token", recoveryPasswordToken.Token)
         fullURL := fmt.Sprintf("%s?%s", baseUrl, params.Encode())
@@ -2302,17 +2342,6 @@ func (s *Service) ResetPassword(ctx context.Context, req *a.ResetPasswordRequest
                 return nil, models.ErrUnauthenticated
         }</span>
 
-        <span class="cov8" title="1">stringResetPasswordToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
-        if err != nil </span><span class="cov0" title="0">{
-                log.Printf("ResetPassword: %v", err)
-                return nil, status.Error(codes.Internal, err.Error())
-        }</span>
-
-        <span class="cov8" title="1">resetPasswordToken, err := s.tokenSrv.FindResetPasswordToken(ctx, stringResetPasswordToken)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, models.ErrUnauthenticated
-        }</span>
-
         <span class="cov8" title="1">user, err := s.userRepo.FindById(ctx, userID)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, models.ErrUnauthenticated
@@ -2340,7 +2369,7 @@ func (s *Service) ResetPassword(ctx context.Context, req *a.ResetPasswordRequest
                         return err
                 }</span>
 
-                <span class="cov8" title="1">return resetPasswordTokenRepo.DeleteResetPasswordToken(ctx, resetPasswordToken)</span>
+                <span class="cov8" title="1">return resetPasswordTokenRepo.DeleteUserTokens(ctx, user)</span>
         })
 
         <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
@@ -3132,7 +3161,6 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
         token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
@@ -3155,20 +3183,12 @@ type TestServer struct {
 }
 
 func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
-        privateKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/key.test")
-        require.NoError(t, err)
-
-        publicKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/crt.test")
-        require.NoError(t, err)
-
         cfg := &amp;config.Config{
                 HttpServer: &amp;http_server.Config{
                         Domain:             "localhost.test",
                         Host:               "localhost.test",
                         Port:               "123456",
                         RequestPerMin:      50,
-                        PrivateKeyPath:     privateKeyPath,
-                        PublicKeyPath:      publicKeyPath,
                         InsecureSkipVerify: true,
                 },
                 Token: &amp;token.Config{

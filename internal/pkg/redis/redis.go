@@ -16,14 +16,9 @@ type Client struct {
 }
 
 func NewTlsClient(cfg *config.Config) (*Client, error) {
-	addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.TlsPort)
+	addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.Port)
 
-	clientCert, err := tls.LoadX509KeyPair(cfg.Redis.ClientPublicKeyPath, cfg.Redis.ClientPrivateKeyPath)
-	if err != nil {
-		return nil, err
-	}
-
-	r := redis.NewClient(&redis.Options{
+	options := &redis.Options{
 		Addr:         addr,
 		Password:     cfg.Redis.Password,
 		DB:           0,
@@ -31,13 +26,23 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		DialTimeout:  15 * time.Second,
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
-		TLSConfig: &tls.Config{
+	}
+
+	if cfg.Redis.ClientPublicKeyPath != "" && cfg.Redis.ClientPrivateKeyPath != "" {
+		clientCert, err := tls.LoadX509KeyPair(cfg.Redis.ClientPublicKeyPath, cfg.Redis.ClientPrivateKeyPath)
+		if err != nil {
+			return nil, err
+		}
+
+		options.TLSConfig = &tls.Config{
 			Certificates:       append([]tls.Certificate{}, clientCert),
 			InsecureSkipVerify: cfg.Redis.InsecureSkipVerify,
-		},
-	})
+		}
+	}
 
-	if _, err = r.Ping(context.Background()).Result(); err != nil {
+	r := redis.NewClient(options)
+
+	if _, err := r.Ping(context.Background()).Result(); err != nil {
 		return nil, err
 	}
 

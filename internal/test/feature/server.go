@@ -10,7 +10,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
@@ -33,20 +32,12 @@ type TestServer struct {
 }
 
 func NewTestServer(t *testing.T) *TestServer {
-	privateKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/key.test")
-	require.NoError(t, err)
-
-	publicKeyPath, err := utils.GetPathFromProjectRoot("internal/test/testdata/crt.test")
-	require.NoError(t, err)
-
 	cfg := &config.Config{
 		HttpServer: &http_server.Config{
 			Domain:             "localhost.test",
 			Host:               "localhost.test",
 			Port:               "123456",
 			RequestPerMin:      50,
-			PrivateKeyPath:     privateKeyPath,
-			PublicKeyPath:      publicKeyPath,
 			InsecureSkipVerify: true,
 		},
 		Token: &token.Config{

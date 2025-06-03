@@ -2,43 +2,42 @@ auth:
   max_attempts: 5
 
 database:
-  host: "localhost"
-  port: 7732
+  host: "pgsql"
+  port: 5432
   database: "postgres"
   username: "postgres"
   password: "postgres"
-  client_private_key_path: "./certs/postgres/client.key"
-  client_public_key_path: "./certs/postgres/client.crt"
-  ssl_mode: "require"
+  client_private_key_path: ""
+  client_public_key_path: ""
+  ssl_mode: "disable"
 
 http_server:
   domain: "https://localhost:8080"
   host: "0.0.0.0"
   port: 8080
   request_per_min: 50
-  private_key_path: "./certs/http_server/server.key"
-  public_key_path: "./certs/http_server/server.crt"
+  private_key_path: ""
+  public_key_path: ""
   insecure_skip_verify: true
 
 tokens:
   access_ttl: 15m
-  refresh_ttl: 720h     # 30 дней
+  refresh_ttl: 24h
   refresh_token_limit: 3
   jwk_ttl: 48h
   reset_password_token_ttl: 10m
 
 redis:
-  host: "localhost"
-  port: 0
-  tls_port: 7789
+  host: "redis"
+  port: 6379
   password: redis
-  client_private_key_path: "./certs/redis/client.key"
-  client_public_key_path: "./certs/redis/client.crt"
+  client_private_key_path: ""
+  client_public_key_path: ""
   insecure_skip_verify: true
 
 mailer:
   from: "example@ritm.com"
   host: "smtp.ethereal.email"
   port: 587
-  username: $MAILER_USERNAME
-  password: $MAILER_PASSWORD
+  username: "$MAILER_USERNAME"
+  password: "$MAILER_PASSWORD"
