@@ -20,7 +20,7 @@
     "application/json"
   ],
   "paths": {
-    "/api/v1/users/{id}": {
+    "/api/v1/users/{ID}": {
       "patch": {
         "summary": "Обновление пользователя",
         "description": "Обновление пользователя по id в sso",
@@ -41,7 +41,7 @@
         },
         "parameters": [
           {
-            "name": "id",
+            "name": "ID",
             "in": "path",
             "required": true,
             "type": "string",
@@ -72,14 +72,14 @@
       "type": "object",
       "properties": {
         "data": {
-          "$ref": "#/definitions/UpdateUserResponseDTO"
+          "$ref": "#/definitions/UserDTO"
         }
       }
     },
-    "UpdateUserResponseDTO": {
+    "UserDTO": {
       "type": "object",
       "properties": {
-        "id": {
+        "ID": {
           "type": "string",
           "format": "uint64"
         },
