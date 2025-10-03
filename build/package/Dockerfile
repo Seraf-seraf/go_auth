@@ -22,4 +22,4 @@ RUN chmod +x ./scripts/compile-programs.sh
 
 USER $user
 
-ENTRYPOINT ["bash", "-c", "bash /app/scripts/compile-programs.sh && tail -f /dev/null"]
+ENTRYPOINT ["bash", "-c", "bash /app/scripts/compile-programs.sh && /app/bin/tools migrate up && /app/bin/app"]
