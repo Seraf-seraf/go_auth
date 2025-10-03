@@ -2,7 +2,6 @@ package redis
 
 import (
 	"context"
-	"crypto/tls"
 	"fmt"
 	"github.com/redis/go-redis/v9"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
@@ -15,7 +14,7 @@ type Client struct {
 	Redis *redis.Client
 }
 
-func NewTlsClient(cfg *config.Config) (*Client, error) {
+func NewClient(cfg *config.Config) (*Client, error) {
 	addr := fmt.Sprintf("%s:%s", cfg.Redis.Host, cfg.Redis.Port)
 
 	options := &redis.Options{
@@ -26,18 +25,6 @@ func NewTlsClient(cfg *config.Config) (*Client, error) {
 		DialTimeout:  15 * time.Second,
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
-	}
-
-	if cfg.Redis.ClientPublicKeyPath != "" && cfg.Redis.ClientPrivateKeyPath != "" {
-		clientCert, err := tls.LoadX509KeyPair(cfg.Redis.ClientPublicKeyPath, cfg.Redis.ClientPrivateKeyPath)
-		if err != nil {
-			return nil, err
-		}
-
-		options.TLSConfig = &tls.Config{
-			Certificates:       append([]tls.Certificate{}, clientCert),
-			InsecureSkipVerify: cfg.Redis.InsecureSkipVerify,
-		}
 	}
 
 	r := redis.NewClient(options)

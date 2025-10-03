@@ -14,7 +14,6 @@ func main() {
 	defer stop()
 
 	log2.SetUp()
-	defer log2.CloseLogFile()
 
 	shutdown, err := app.Run(ctx)
 	if err != nil {

@@ -2,9 +2,7 @@ package grpc_gateway
 
 import (
 	"context"
-	"crypto/tls"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-	tls2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/tls"
 	"golang.org/x/net/http2"
 	"log"
 	"net"
@@ -26,20 +24,6 @@ func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) {
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       30 * time.Second,
 		MaxHeaderBytes:    1 << 20,
-	}
-
-	if cfg.HttpServer.PublicKeyPath != "" && cfg.HttpServer.PrivateKeyPath != "" {
-		tlsConfig, err := tls2.NewConfig(
-			cfg.HttpServer.PublicKeyPath,
-			cfg.HttpServer.PrivateKeyPath,
-			tls.NoClientCert,
-			cfg.HttpServer.InsecureSkipVerify,
-		)
-		if err != nil {
-			return nil, err
-		}
-
-		httpServer.TLSConfig = tlsConfig
 	}
 
 	http2Server := &http2.Server{
@@ -71,14 +55,8 @@ func (s *Server) GetListener() net.Listener {
 func (s *Server) Serve(lis net.Listener) {
 	log.Printf("HTTP сервер запущен на %s", s.Server.Addr)
 
-	if len(s.Server.TLSConfig.Certificates) != 0 {
-		if err := s.Server.ServeTLS(lis, "", ""); err != nil {
-			log.Printf("Ошибка запуска HTTP сервера: %v", err)
-		}
-	} else {
-		if err := s.Server.Serve(lis); err != nil {
-			log.Printf("Ошибка запуска HTTP сервера: %v", err)
-		}
+	if err := s.Server.Serve(lis); err != nil {
+		log.Printf("Ошибка запуска HTTP сервера: %v", err)
 	}
 }
 

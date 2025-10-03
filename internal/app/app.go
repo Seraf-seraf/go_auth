@@ -25,7 +25,7 @@ func Run(ctx context.Context) (ShutdownFunc, error) {
 	}
 	log.Println("Успешное подключение к базе данных")
 
-	redisClient, err := redis.NewTlsClient(cfg)
+	redisClient, err := redis.NewClient(cfg)
 	if err != nil {
 		return nil, err
 	}

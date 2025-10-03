@@ -34,11 +34,9 @@ type TestServer struct {
 func NewTestServer(t *testing.T) *TestServer {
 	cfg := &config.Config{
 		HttpServer: &http_server.Config{
-			Domain:             "localhost.test",
-			Host:               "localhost.test",
-			Port:               "123456",
-			RequestPerMin:      50,
-			InsecureSkipVerify: true,
+			Host:          "localhost.test",
+			Port:          "123456",
+			RequestPerMin: 50,
 		},
 		Token: &token.Config{
 			AccessTTL:             15 * time.Minute,

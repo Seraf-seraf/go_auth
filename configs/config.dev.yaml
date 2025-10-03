@@ -12,7 +12,6 @@ database:
   ssl_mode: "disable"
 
 http_server:
-  domain: "https://localhost:8080"
   host: "0.0.0.0"
   port: 8080
   request_per_min: 50
