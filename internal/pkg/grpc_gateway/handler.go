@@ -6,6 +6,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors"
 	auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
 	m "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
@@ -62,7 +63,7 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 
 	addHandleFunctions(handler)
 
-	return handler, nil
+	return cors.NewCorsHandler().Handler(handler), nil
 }
 
 func addHandleFunctions(mux *runtime.ServeMux) error {
