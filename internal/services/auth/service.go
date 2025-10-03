@@ -177,7 +177,7 @@ func (s *Service) GenerateResetPasswordToken(
 	}
 
 	cfg := config.MustLoad().HttpServer
-	baseUrl := fmt.Sprintf("%s/api/v1/reset_password", cfg.Domain)
+	baseUrl := fmt.Sprintf("%s/api/v1/reset_password", fmt.Sprintf("%s:%s", cfg.Host, cfg.Port))
 	params := url.Values{}
 	params.Add("token", recoveryPasswordToken.Token)
 	fullURL := fmt.Sprintf("%s?%s", baseUrl, params.Encode())
