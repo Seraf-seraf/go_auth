@@ -25,9 +25,10 @@ services:
       - ~/.ssh:/root/.ssh:ro
       - ~/.ssh/known_hosts:/root/.ssh/known_hosts
     ports:
-      - "8081:8080"
+      - "8080:8080"
     networks:
       - ritm_sail
+      - ritm_sso
     depends_on:
       - pgsql
       - redis
