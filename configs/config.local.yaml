@@ -2,23 +2,16 @@ auth:
   max_attempts: 5
 
 database:
-  host: "pgsql"
-  port: 5432
+  host: "localhost"
+  port: 7732
   database: "postgres"
   username: "postgres"
   password: "postgres"
-  client_private_key_path: ""
-  client_public_key_path: ""
-  ssl_mode: "disable"
 
 http_server:
-  domain: "https://localhost:8080"
-  host: "0.0.0.0"
+  host: "localhost"
   port: 8080
   request_per_min: 50
-  private_key_path: ""
-  public_key_path: ""
-  insecure_skip_verify: true
 
 tokens:
   access_ttl: 15m
@@ -28,12 +21,9 @@ tokens:
   reset_password_token_ttl: 10m
 
 redis:
-  host: "redis"
-  port: 6379
+  host: "localhost"
+  port: 7379
   password: redis
-  client_private_key_path: ""
-  client_public_key_path: ""
-  insecure_skip_verify: true
 
 mailer:
   from: "example@ritm.com"

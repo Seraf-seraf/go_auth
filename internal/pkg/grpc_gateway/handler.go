@@ -6,9 +6,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors"
 	auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/throttle"
 	m "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
@@ -35,18 +33,13 @@ type GatewayDependencies struct {
 func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 	ctx := deps.Context
 
-	throttleMiddleware, err := throttle.NewThrottleMiddleware(deps.Config, deps.RedisClient)
-	if err != nil {
-		return nil, err
-	}
-
 	authMiddleware, err := auth2.NewAuthMiddleware(deps.Config, deps.RedisClient, deps.TokenService)
 	if err != nil {
 		return nil, err
 	}
 
 	handler := runtime.NewServeMux(
-		runtime.WithMiddlewares(throttleMiddleware, authMiddleware),
+		runtime.WithMiddlewares(authMiddleware),
 		runtime.WithErrorHandler(errors.NewErrorHandler()),
 	)
 
@@ -69,7 +62,7 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 
 	addHandleFunctions(handler)
 
-	return cors.NewCorsHandler().Handler(handler), nil
+	return handler, nil
 }
 
 func addHandleFunctions(mux *runtime.ServeMux) error {
