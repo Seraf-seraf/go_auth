@@ -24,8 +24,6 @@ services:
       - ./:/app
       - ~/.ssh:/root/.ssh:ro
       - ~/.ssh/known_hosts:/root/.ssh/known_hosts
-    ports:
-      - "8080:8080"
     networks:
       - ritm_sail
       - ritm_sso
@@ -48,8 +46,6 @@ services:
       - "pgsql:/var/lib/postgresql/data"
     networks:
       - ritm_sso
-    ports:
-      - "${DB_PORT:-5432}:5432"
     healthcheck:
       test:
         ["CMD", "pg_isready", "-q", "-d", "${DB_PASSWORD:-postgres}", "-U", "${DB_USERNAME:-postgres}",]
@@ -59,8 +55,6 @@ services:
   redis:
     image: redis:latest
     restart: unless-stopped
-    ports:
-      - $REDIS_PORT:6379
     volumes:
       - "redis:/data"
     networks:
