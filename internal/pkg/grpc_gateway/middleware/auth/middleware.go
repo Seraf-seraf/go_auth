@@ -3,6 +3,11 @@ package auth
 import (
 	"context"
 	"fmt"
+	"log"
+	"net/http"
+	"strconv"
+	"strings"
+
 	"github.com/go-redis/redis_rate/v10"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
@@ -10,10 +15,6 @@ import (
 	redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"google.golang.org/grpc/codes"
-	"log"
-	"net/http"
-	"strconv"
-	"strings"
 )
 
 type Route struct {
@@ -50,7 +51,7 @@ func NewAuthMiddleware(
 
 	return func(next runtime.HandlerFunc) runtime.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request, pathParams map[string]string) {
-			ctx := context.Background()
+			ctx := r.Context()
 			path := r.URL.Path
 
 			if isAuthRoute(r.Method, path) {
@@ -97,6 +98,7 @@ func NewAuthMiddleware(
 			userID, err := tokenWithPayload.GetUserID()
 			if err != nil {
 				errors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+				return
 			}
 
 			ctx = context.WithValue(r.Context(), "token", extractedToken)

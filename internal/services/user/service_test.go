@@ -1,6 +1,7 @@
 package user_test
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -15,12 +16,10 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
 
-// UpdateUserResponse Тестовая структура
 type UpdateUserResponse struct {
 	Data *UserDTO `json:"data,omitempty"`
 }
 
-// UserDTO Тестовая структура, где поле ID имеет тип строка
 type UserDTO struct {
 	ID        string `json:"ID,omitempty"`
 	Email     string `json:"email,omitempty"`
@@ -66,7 +65,7 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 	err = json.Unmarshal(body, &tokenResp)
 	assert.NoError(t, err)
 
-	userID := "1"
+	userID, err := extractSubjectFromJWT(tokenResp.AccessToken)
 	assert.NoError(t, err, "Ошибка получения subject из токена")
 
 	tests := []struct {
@@ -145,4 +144,29 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 			}
 		})
 	}
+}
+
+// extractSubjectFromJWT достаёт поле "sub" из JWT без проверки подписи
+func extractSubjectFromJWT(token string) (string, error) {
+	parts := strings.Split(token, ".")
+	if len(parts) < 2 {
+		return "", fmt.Errorf("invalid JWT format")
+	}
+	payloadSegment := parts[1]
+	payloadBytes, err := base64.RawURLEncoding.DecodeString(payloadSegment)
+	if err != nil {
+		return "", err
+	}
+	var payload map[string]any
+	if err := json.Unmarshal(payloadBytes, &payload); err != nil {
+		return "", err
+	}
+	if sub, ok := payload["sub"].(string); ok {
+		return sub, nil
+	}
+
+	if f, ok := payload["sub"].(float64); ok {
+		return fmt.Sprintf("%d", int64(f)), nil
+	}
+	return "", fmt.Errorf("sub not found in token")
 }

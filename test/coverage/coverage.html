@@ -959,6 +959,11 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) <span cla
 import (
         "context"
         "fmt"
+        "log"
+        "net/http"
+        "strconv"
+        "strings"
+
         "github.com/go-redis/redis_rate/v10"
         "github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
@@ -966,10 +971,6 @@ import (
         redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         "google.golang.org/grpc/codes"
-        "log"
-        "net/http"
-        "strconv"
-        "strings"
 )
 
 type Route struct {
@@ -1006,7 +1007,7 @@ func NewAuthMiddleware(
 
         <span class="cov0" title="0">return func(next runtime.HandlerFunc) runtime.HandlerFunc </span><span class="cov0" title="0">{
                 return func(w http.ResponseWriter, r *http.Request, pathParams map[string]string) </span><span class="cov0" title="0">{
-                        ctx := context.Background()
+                        ctx := r.Context()
                         path := r.URL.Path
 
                         if isAuthRoute(r.Method, path) </span><span class="cov0" title="0">{
@@ -1053,6 +1054,7 @@ func NewAuthMiddleware(
                         <span class="cov0" title="0">userID, err := tokenWithPayload.GetUserID()
                         if err != nil </span><span class="cov0" title="0">{
                                 errors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+                                return
                         }</span>
 
                         <span class="cov0" title="0">ctx = context.WithValue(r.Context(), "token", extractedToken)
@@ -2351,44 +2353,44 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer <span class="
         dsn, err := postgresContainer.ConnectionString(ctx, "sslmode=disable")
         require.NoError(t, err)
 
-    var newDB *gorm.DB
-    </span><span class="cov8" title="1">{
-        // Retry opening the DB until Postgres is fully ready.
-        deadline := time.Now().Add(60 * time.Second)
-        var lastErr error
-        for </span><span class="cov8" title="1">{
-            db, openErr := gorm.Open(postgres2.Open(dsn), &amp;gorm.Config{})
-            if openErr == nil </span><span class="cov8" title="1">{
-                newDB = db
-                break</span>
-            }
-            <span class="cov0" title="0">lastErr = openErr
-            if time.Now().After(deadline) </span><span class="cov0" title="0">{
-                require.NoError(t, lastErr)
-            }</span>
-            <span class="cov0" title="0">time.Sleep(500 * time.Millisecond)</span>
+        var newDB *gorm.DB
+        </span><span class="cov8" title="1">{
+                // Retry opening the DB until Postgres is fully ready.
+                deadline := time.Now().Add(60 * time.Second)
+                var lastErr error
+                for </span><span class="cov8" title="1">{
+                        db, openErr := gorm.Open(postgres2.Open(dsn), &amp;gorm.Config{})
+                        if openErr == nil </span><span class="cov8" title="1">{
+                                newDB = db
+                                break</span>
+                        }
+                        <span class="cov0" title="0">lastErr = openErr
+                        if time.Now().After(deadline) </span><span class="cov0" title="0">{
+                                require.NoError(t, lastErr)
+                        }</span>
+                        <span class="cov0" title="0">time.Sleep(500 * time.Millisecond)</span>
+                }
         }
-    }
 
-    <span class="cov8" title="1">sqlDB, err := newDB.DB()
-    require.NoError(t, err)
+        <span class="cov8" title="1">sqlDB, err := newDB.DB()
+        require.NoError(t, err)
 
-    // Postgres can accept TCP connections before it's fully ready.
-    // Add a short retry loop to wait until Ping succeeds.
-    </span><span class="cov8" title="1">{
-        deadline := time.Now().Add(60 * time.Second)
-        var lastErr error
-        for </span><span class="cov8" title="1">{
-            lastErr = sqlDB.Ping()
-            if lastErr == nil </span><span class="cov8" title="1">{
-                break</span>
-            }
-            <span class="cov0" title="0">if time.Now().After(deadline) </span><span class="cov0" title="0">{
-                require.NoError(t, lastErr)
-            }</span>
-            <span class="cov0" title="0">time.Sleep(500 * time.Millisecond)</span>
+        // Postgres can accept TCP connections before it's fully ready.
+        // Add a short retry loop to wait until Ping succeeds.
+        </span><span class="cov8" title="1">{
+                deadline := time.Now().Add(60 * time.Second)
+                var lastErr error
+                for </span><span class="cov8" title="1">{
+                        lastErr = sqlDB.Ping()
+                        if lastErr == nil </span><span class="cov8" title="1">{
+                                break</span>
+                        }
+                        <span class="cov0" title="0">if time.Now().After(deadline) </span><span class="cov0" title="0">{
+                                require.NoError(t, lastErr)
+                        }</span>
+                        <span class="cov0" title="0">time.Sleep(500 * time.Millisecond)</span>
+                }
         }
-    }
 
         <span class="cov8" title="1">m, err := migrate.New(
                 getMigrationsPath(),
