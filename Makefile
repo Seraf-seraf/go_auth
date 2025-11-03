@@ -19,4 +19,7 @@ test:
 	go test -coverprofile=test/coverage/coverage.out ./... && \
     go tool cover -html=test/coverage/coverage.out -o test/coverage/coverage.html
 
+show_coverage:
+	go tool cover -func=test/coverage/coverage.out
+
 .PHONY: up down sql_migration start_server test

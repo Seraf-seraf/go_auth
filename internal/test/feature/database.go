@@ -39,14 +39,44 @@ func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer {
 	dsn, err := postgresContainer.ConnectionString(ctx, "sslmode=disable")
 	require.NoError(t, err)
 
-	newDB, err := gorm.Open(postgres2.Open(dsn), &gorm.Config{})
-	require.NoError(t, err)
+	var newDB *gorm.DB
+	{
+		// Retry opening the DB until Postgres is fully ready.
+		deadline := time.Now().Add(60 * time.Second)
+		var lastErr error
+		for {
+			db, openErr := gorm.Open(postgres2.Open(dsn), &gorm.Config{})
+			if openErr == nil {
+				newDB = db
+				break
+			}
+			lastErr = openErr
+			if time.Now().After(deadline) {
+				require.NoError(t, lastErr)
+			}
+			time.Sleep(500 * time.Millisecond)
+		}
+	}
 
 	sqlDB, err := newDB.DB()
 	require.NoError(t, err)
 
-	err = sqlDB.Ping()
-	require.NoError(t, err)
+	// Postgres can accept TCP connections before it's fully ready.
+	// Add a short retry loop to wait until Ping succeeds.
+	{
+		deadline := time.Now().Add(60 * time.Second)
+		var lastErr error
+		for {
+			lastErr = sqlDB.Ping()
+			if lastErr == nil {
+				break
+			}
+			if time.Now().After(deadline) {
+				require.NoError(t, lastErr)
+			}
+			time.Sleep(500 * time.Millisecond)
+		}
+	}
 
 	m, err := migrate.New(
 		getMigrationsPath(),

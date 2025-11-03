@@ -3,15 +3,16 @@ package user_test
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/suite"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/suite"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
 
 // UpdateUserResponse Тестовая структура
@@ -48,7 +49,7 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 	req, err := http.NewRequest(
 		http.MethodPost,
 		s.testServer.URL+"/api/v1/register",
-		strings.NewReader(`{"email": "test@test.com", "password": "password"}`),
+		strings.NewReader(`{"email": "test@test.com", "password": "password", "password_confirmation": "password"}`),
 	)
 	assert.NoError(t, err)
 
@@ -69,52 +70,46 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 	assert.NoError(t, err, "Ошибка получения subject из токена")
 
 	tests := []struct {
-		name        string
-		userID      string
-		email       string
-		newPassword string
-		token       string
-		httpStatus  int
+		name       string
+		userID     string
+		email      string
+		token      string
+		httpStatus int
 	}{
 		{
-			name:        "валидный payload",
-			userID:      userID,
-			email:       "test123@test.com",
-			newPassword: "password123",
-			token:       "Bearer " + tokenResp.AccessToken,
-			httpStatus:  http.StatusOK,
+			name:       "валидный payload",
+			userID:     userID,
+			email:      "test123@test.com",
+			token:      "Bearer " + tokenResp.AccessToken,
+			httpStatus: http.StatusOK,
 		},
 		{
-			name:        "короткий пароль",
-			userID:      userID,
-			email:       "test@test.com",
-			newPassword: "",
-			token:       "Bearer " + tokenResp.AccessToken,
-			httpStatus:  http.StatusBadRequest,
+			name:       "валидный email",
+			userID:     userID,
+			email:      "test@test.com",
+			token:      "Bearer " + tokenResp.AccessToken,
+			httpStatus: http.StatusOK,
 		},
 		{
-			name:        "неверный формат почты",
-			userID:      userID,
-			email:       "testtest.com",
-			newPassword: "",
-			token:       "Bearer " + tokenResp.AccessToken,
-			httpStatus:  http.StatusBadRequest,
+			name:       "неверный формат почты",
+			userID:     userID,
+			email:      "testtest.com",
+			token:      "Bearer " + tokenResp.AccessToken,
+			httpStatus: http.StatusBadRequest,
 		},
 		{
-			name:        "другой id пользователя",
-			userID:      "2",
-			email:       "test@test.com",
-			newPassword: "password",
-			token:       "Bearer " + tokenResp.AccessToken,
-			httpStatus:  http.StatusForbidden,
+			name:       "другой id пользователя",
+			userID:     "2",
+			email:      "test@test.com",
+			token:      "Bearer " + tokenResp.AccessToken,
+			httpStatus: http.StatusForbidden,
 		},
 		{
-			name:        "пользователь не аутентифицирован",
-			userID:      userID,
-			token:       "",
-			email:       "test@test.com",
-			newPassword: "password",
-			httpStatus:  http.StatusUnauthorized,
+			name:       "пользователь не аутентифицирован",
+			userID:     userID,
+			token:      "",
+			email:      "test@test.com",
+			httpStatus: http.StatusUnauthorized,
 		},
 	}
 
@@ -124,7 +119,7 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 				http.MethodPatch,
 				s.testServer.URL+"/api/v1/users/"+tt.userID,
 				strings.NewReader(
-					fmt.Sprintf(`{"email": "%s", "newPassword": "%s"}`, tt.email, tt.newPassword),
+					fmt.Sprintf(`{"email": "%s"}`, tt.email),
 				),
 			)
 			assert.NoError(t, err)
