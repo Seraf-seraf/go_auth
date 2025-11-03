@@ -39,6 +39,10 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
+	if req.Password != req.PasswordConfirmation {
+		return nil, status.Error(codes.InvalidArgument, "Пароли не совпадают")
+	}
+
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil && !errors.Is(err, models.ErrUserNotFound) {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
