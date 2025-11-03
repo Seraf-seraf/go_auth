@@ -1,20 +1,16 @@
 package auth_test
 
 import (
-	"context"
 	"encoding/json"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/suite"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	"gorm.io/gorm"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
-	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/suite"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
 
 type AuthServiceTestSuite struct {
@@ -241,73 +237,6 @@ func (s *AuthServiceTestSuite) TestGetJWK() {
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
 
-func (s *AuthServiceTestSuite) TestGenerateResetPasswordToken() {
-	t := s.T()
-	ctx := context.Background()
-	userRepo := s.testServer.RepositoryManager.UserRepo
-	s.testServer.Mailer.
-		On("SendRecoveryPasswordEmail", mock.Anything, "test_reset_password@test.com", mock.Anything).
-		Return(nil)
-
-	userRepo.CreateUser(ctx, &models.User{
-		Model: gorm.Model{
-			ID: 1,
-		},
-		Email: "test_reset_password@test.com",
-	})
-
-	resp, err := http.Post(
-		s.testServer.Server.URL+"/api/v1/recovery_password",
-		"application/json",
-		strings.NewReader(`{"email": "test_reset_password@test.com"}`),
-	)
-	assert.NoError(t, err)
-
-	var genResPassToken auth.ResetPasswordResponse
-	body, err := io.ReadAll(resp.Body)
-	assert.NoError(t, err)
-	err = json.Unmarshal(body, &genResPassToken)
-	assert.NoError(t, err)
-	assert.IsType(t, &auth.ResetPasswordResponse{}, &genResPassToken)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-
-	s.testServer.Mailer.AssertExpectations(t)
-}
-
-func (s *AuthServiceTestSuite) TestResetPassword() {
-	t := s.T()
-	resetPasswordTokenRepo := s.testServer.RepositoryManager.ResetPasswordTokenRepo
-	ctx := context.Background()
-
-	resetPasswordToken := &models.ResetPasswordToken{
-		Token:     "example",
-		ExpiresAt: time.Now().UTC().Add(24 * time.Hour),
-		User: &models.User{
-			Model: gorm.Model{
-				ID: 1,
-			},
-			Email: "test_reset_password@test.com",
-		},
-	}
-
-	resetPasswordToken, err := resetPasswordTokenRepo.CreateResetPasswordToken(ctx, resetPasswordToken)
-
-	req, err := http.NewRequest(
-		http.MethodPost,
-		s.testServer.Server.URL+"/api/v1/reset_password",
-		strings.NewReader(`{"newPassword": "new_password"}`),
-	)
-	assert.NoError(t, err)
-
-	req.Header.Set("X-Reset-Password-Token", resetPasswordToken.Token)
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	assert.NoError(t, err)
-	defer resp.Body.Close()
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-}
-
 func (s *AuthServiceTestSuite) TestRefreshTokens() {
 	t := s.T()
 
@@ -384,13 +313,4 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 			}
 		})
 	}
-}
-
-func (s *AuthServiceTestSuite) TestResetPasswordPage() {
-	t := s.T()
-
-	resp, err := http.Get(s.testServer.Server.URL + "/api/v1/reset_password?token=abc")
-	assert.NoError(t, err)
-	defer resp.Body.Close()
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }

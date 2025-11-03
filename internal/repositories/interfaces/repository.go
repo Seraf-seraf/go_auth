@@ -2,6 +2,7 @@ package interfaces
 
 import (
 	"context"
+
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"gorm.io/gorm"
@@ -14,14 +15,6 @@ type RefreshTokenRepository interface {
 	DeleteOldestUserToken(context.Context, *models.User) error
 	DeleteUserTokens(context.Context, *models.User) error
 	WithTx(tx *gorm.DB) RefreshTokenRepository
-}
-
-type ResetPasswordTokenRepository interface {
-	CreateResetPasswordToken(context.Context, *models.ResetPasswordToken) (*models.ResetPasswordToken, error)
-	FindResetPasswordToken(context.Context, string) (*models.ResetPasswordToken, error)
-	DeleteResetPasswordToken(context.Context, *models.ResetPasswordToken) error
-	DeleteUserTokens(context.Context, *models.User) error
-	WithTx(tx *gorm.DB) ResetPasswordTokenRepository
 }
 
 type UserRepository interface {

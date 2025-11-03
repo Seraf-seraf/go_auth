@@ -24,10 +24,3 @@ redis:
   host: "localhost"
   port: 7379
   password: redis
-
-mailer:
-  from: "example@ritm.com"
-  host: "smtp.ethereal.email"
-  port: 587
-  username: "$MAILER_USERNAME"
-  password: "$MAILER_PASSWORD"

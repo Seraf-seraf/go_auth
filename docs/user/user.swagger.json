@@ -11,7 +11,7 @@
   ],
   "host": "localhost:8080",
   "schemes": [
-    "http"
+    "https"
   ],
   "consumes": [
     "application/json"
@@ -20,7 +20,7 @@
     "application/json"
   ],
   "paths": {
-    "/api/v1/users/{ID}": {
+    "/api/v1/users/{id}": {
       "patch": {
         "summary": "Обновление пользователя",
         "description": "Обновление пользователя по id в sso",
@@ -41,7 +41,7 @@
         },
         "parameters": [
           {
-            "name": "ID",
+            "name": "id",
             "in": "path",
             "required": true,
             "type": "string",
@@ -65,9 +65,63 @@
           }
         ]
       }
+    },
+    "/api/v1/users/{id}/update_password": {
+      "patch": {
+        "summary": "Обновления пароля пользователя",
+        "description": "Обновление пароля пользователя",
+        "operationId": "User_UpdateUserPassword",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/UpdatePasswordResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UserUpdateUserPasswordBody"
+            }
+          }
+        ],
+        "tags": [
+          "User"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
     }
   },
   "definitions": {
+    "UpdatePasswordResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/UserDTO"
+        }
+      }
+    },
     "UpdateUserResponse": {
       "type": "object",
       "properties": {
@@ -79,7 +133,7 @@
     "UserDTO": {
       "type": "object",
       "properties": {
-        "ID": {
+        "id": {
           "type": "string",
           "format": "uint64"
         },
@@ -87,10 +141,12 @@
           "type": "string"
         },
         "createdAt": {
-          "type": "string"
+          "type": "string",
+          "format": "date-time"
         },
         "updatedAt": {
-          "type": "string"
+          "type": "string",
+          "format": "date-time"
         }
       }
     },
@@ -99,8 +155,19 @@
       "properties": {
         "email": {
           "type": "string"
+        }
+      }
+    },
+    "UserUpdateUserPasswordBody": {
+      "type": "object",
+      "properties": {
+        "currentPassword": {
+          "type": "string"
         },
-        "newPassword": {
+        "password": {
+          "type": "string"
+        },
+        "passwordConfirmation": {
           "type": "string"
         }
       }

@@ -2,6 +2,10 @@ package feature
 
 import (
 	"context"
+	"net/http/httptest"
+	"testing"
+	"time"
+
 	"github.com/stretchr/testify/require"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
@@ -14,10 +18,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
-	mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
-	"net/http/httptest"
-	"testing"
-	"time"
 )
 
 type TestServer struct {
@@ -28,7 +28,6 @@ type TestServer struct {
 	KeyService        *key.Service
 	DatabaseClient    *database.Client
 	RedisClient       *redis.Client
-	Mailer            *mock.MailerMock
 }
 
 func NewTestServer(t *testing.T) *TestServer {
@@ -61,21 +60,17 @@ func NewTestServer(t *testing.T) *TestServer {
 
 	tokenValidator, err := validator.NewValidator(
 		repoManager.RefreshTokenRepo,
-		repoManager.ResetPasswordTokenRepo,
 		keyService,
 	)
 	require.NoError(t, err)
 
 	tokenService, err := token2.NewTokenService(
 		repoManager.RefreshTokenRepo,
-		repoManager.ResetPasswordTokenRepo,
 		keyService,
 		tokenValidator,
 		cfg,
 	)
 	require.NoError(t, err)
-
-	mailer := &mock.MailerMock{}
 
 	deps := grpc_gateway.GatewayDependencies{
 		Context:       context.Background(),
@@ -84,7 +79,6 @@ func NewTestServer(t *testing.T) *TestServer {
 		RedisClient:   redisContainer.Client,
 		RepositoryMgr: repoManager,
 		TokenService:  tokenService,
-		Mailer:        mailer,
 	}
 
 	handler, err := grpc_gateway.NewGatewayHandler(deps)
@@ -100,6 +94,5 @@ func NewTestServer(t *testing.T) *TestServer {
 		KeyService:        keyService,
 		DatabaseClient:    pgContainer.Client,
 		RedisClient:       redisContainer.Client,
-		Mailer:            mailer,
 	}
 }

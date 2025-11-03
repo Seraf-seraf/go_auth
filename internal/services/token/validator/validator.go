@@ -2,6 +2,8 @@ package validator
 
 import (
 	"context"
+	"time"
+
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
@@ -9,24 +11,20 @@ import (
 	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"time"
 )
 
 type Validator struct {
-	refreshTokenRepo       interfaces.RefreshTokenRepository
-	resetPasswordTokenRepo interfaces.ResetPasswordTokenRepository
-	keyService             *key.Service
+	refreshTokenRepo interfaces.RefreshTokenRepository
+	keyService       *key.Service
 }
 
 func NewValidator(
 	refreshTokenRepo interfaces.RefreshTokenRepository,
-	resetPasswordTokenRepo interfaces.ResetPasswordTokenRepository,
 	keyService *key.Service,
 ) (*Validator, error) {
 	return &Validator{
-		refreshTokenRepo:       refreshTokenRepo,
-		resetPasswordTokenRepo: resetPasswordTokenRepo,
-		keyService:             keyService,
+		refreshTokenRepo: refreshTokenRepo,
+		keyService:       keyService,
 	}, nil
 }
 
@@ -44,22 +42,6 @@ func (v *Validator) ValidateRefreshToken(
 	}
 
 	return refreshToken, nil
-}
-
-func (v *Validator) ValidateResetPasswordToken(
-	ctx context.Context,
-	token string,
-) (*models.ResetPasswordToken, error) {
-	resetPasswordToken, err := v.resetPasswordTokenRepo.FindResetPasswordToken(ctx, token)
-	if err != nil {
-		return nil, err
-	}
-
-	if resetPasswordToken.ExpiresAt.Before(time.Now()) {
-		return nil, models.ErrResetPasswordTokenExpired
-	}
-
-	return resetPasswordToken, nil
 }
 
 func (v *Validator) ValidateAccessToken(ctx context.Context, tokenStr string) (*models.AccessToken, error) {

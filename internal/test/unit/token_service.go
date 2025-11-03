@@ -1,6 +1,9 @@
 package unit
 
 import (
+	"testing"
+	"time"
+
 	"github.com/stretchr/testify/require"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
@@ -9,8 +12,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
 	mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
-	"testing"
-	"time"
 )
 
 func NewTestTokenService(t *testing.T) *token.Service {
@@ -28,7 +29,6 @@ func NewTestTokenService(t *testing.T) *token.Service {
 	}
 
 	refreshTokenRepo := mock.NewRefreshTokenRepository()
-	resetPasswordTokenRepo := mock.NewResetPasswordTokenRepository()
 	jwkRepo := mock.NewJwkRepository()
 
 	keyService, err := key.NewKeyService(jwkRepo)
@@ -36,14 +36,12 @@ func NewTestTokenService(t *testing.T) *token.Service {
 
 	tokenValidator, err := validator.NewValidator(
 		refreshTokenRepo,
-		resetPasswordTokenRepo,
 		keyService,
 	)
 	require.NoError(t, err)
 
 	s, err := token.NewTokenService(
 		refreshTokenRepo,
-		resetPasswordTokenRepo,
 		keyService,
 		tokenValidator,
 		mockCfg,

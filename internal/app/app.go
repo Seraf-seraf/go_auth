@@ -6,7 +6,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
-	mailer2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/mailer"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
@@ -38,11 +37,6 @@ func Run(ctx context.Context) (ShutdownFunc, error) {
 
 	go cron.StartJwkRotation(ctx, cfg.Token.JwkTTL, tokenService)
 
-	mailer, err := mailer2.NewMailer()
-	if err != nil {
-		return nil, err
-	}
-
 	deps := grpc_gateway.GatewayDependencies{
 		Context:       ctx,
 		Config:        cfg,
@@ -50,7 +44,6 @@ func Run(ctx context.Context) (ShutdownFunc, error) {
 		RedisClient:   redisClient,
 		RepositoryMgr: repoManager,
 		TokenService:  tokenService,
-		Mailer:        mailer,
 	}
 
 	handler, err := grpc_gateway.NewGatewayHandler(deps)
@@ -93,7 +86,6 @@ func createRepoManagerAndTokenService(
 
 	tokenValidator, err := validator.NewValidator(
 		repositoryManager.RefreshTokenRepo,
-		repositoryManager.ResetPasswordTokenRepo,
 		keyService,
 	)
 	if err != nil {
@@ -102,7 +94,6 @@ func createRepoManagerAndTokenService(
 
 	tokenService, err := token.NewTokenService(
 		repositoryManager.RefreshTokenRepo,
-		repositoryManager.ResetPasswordTokenRepo,
 		keyService,
 		tokenValidator,
 		cfg,

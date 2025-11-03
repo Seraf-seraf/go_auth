@@ -11,7 +11,7 @@
   ],
   "host": "localhost:8080",
   "schemes": [
-    "http"
+    "https"
   ],
   "consumes": [
     "application/json"
@@ -107,40 +107,6 @@
         ]
       }
     },
-    "/api/v1/recovery_password": {
-      "post": {
-        "summary": "Генерация токена сброса пароля",
-        "description": "Генерация токена сброса пароля, в запросе отправлять email",
-        "operationId": "Auth_GenerateResetPasswordToken",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/ResetPasswordResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/GenerateResetPasswordTokenRequest"
-            }
-          }
-        ],
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
     "/api/v1/refresh_tokens": {
       "post": {
         "summary": "Перезагрузка токенов",
@@ -213,56 +179,9 @@
           "Auth"
         ]
       }
-    },
-    "/api/v1/reset_password": {
-      "post": {
-        "summary": "Сброс пароля",
-        "description": "Принимает reset_password_token в заголовке X-Reset-Password-Token и новый пароль в теле",
-        "operationId": "Auth_ResetPassword",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/ResetPasswordResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/ResetPasswordRequest"
-            }
-          }
-        ],
-        "tags": [
-          "Auth"
-        ],
-        "security": [
-          {
-            "ResetAuth": []
-          }
-        ]
-      }
     }
   },
   "definitions": {
-    "GenerateResetPasswordTokenRequest": {
-      "type": "object",
-      "properties": {
-        "email": {
-          "type": "string"
-        }
-      }
-    },
     "GetJwkSetResponse": {
       "type": "object",
       "properties": {
@@ -328,21 +247,8 @@
         },
         "password": {
           "type": "string"
-        }
-      }
-    },
-    "ResetPasswordRequest": {
-      "type": "object",
-      "properties": {
-        "newPassword": {
-          "type": "string"
-        }
-      }
-    },
-    "ResetPasswordResponse": {
-      "type": "object",
-      "properties": {
-        "message": {
+        },
+        "passwordConfirmation": {
           "type": "string"
         }
       }

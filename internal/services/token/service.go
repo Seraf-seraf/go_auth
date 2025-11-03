@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
@@ -16,26 +17,23 @@ import (
 )
 
 type Service struct {
-	validator              *validator.Validator
-	refreshTokenRepo       i.RefreshTokenRepository
-	resetPasswordTokenRepo i.ResetPasswordTokenRepository
-	keyService             *key.Service
-	cfg                    *config.Config
+	validator        *validator.Validator
+	refreshTokenRepo i.RefreshTokenRepository
+	keyService       *key.Service
+	cfg              *config.Config
 }
 
 func NewTokenService(
 	refreshTokenRepo i.RefreshTokenRepository,
-	resetPasswordTokenRepo i.ResetPasswordTokenRepository,
 	keyService *key.Service,
 	validator *validator.Validator,
 	cfg *config.Config,
 ) (*Service, error) {
 	return &Service{
-		validator:              validator,
-		refreshTokenRepo:       refreshTokenRepo,
-		resetPasswordTokenRepo: resetPasswordTokenRepo,
-		keyService:             keyService,
-		cfg:                    cfg,
+		validator:        validator,
+		refreshTokenRepo: refreshTokenRepo,
+		keyService:       keyService,
+		cfg:              cfg,
 	}, nil
 }
 
@@ -95,8 +93,6 @@ func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tok
 		return s.validator.ValidateAccessToken(ctx, token)
 	case tokenTypes.RefreshToken:
 		return s.validator.ValidateRefreshToken(ctx, token)
-	case tokenTypes.ResetPasswordToken:
-		return s.validator.ValidateResetPasswordToken(ctx, token)
 	default:
 		return nil, tokenTypes.ErrInvalidTokenType
 	}
