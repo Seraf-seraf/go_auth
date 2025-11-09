@@ -1,0 +1,6 @@
+
+---
+include:
+  - project: "infra/cinfo"
+    ref: main
+    file: "cicd/projects/sso-main_v1.yml"
