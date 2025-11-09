@@ -2,5 +2,5 @@
 ---
 include:
   - project: "infra/cinfo"
-    ref: ritm-sso
+    ref: test
     file: "cicd/projects/sso-main_v1.yml"
