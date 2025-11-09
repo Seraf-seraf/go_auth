@@ -1,5 +1,5 @@
 # --------------------------------------BUILDER-------------------------------------------------------
-FROM --platform=${BUILDPLATFORM} registry.event-horizon.systems/tasurtspb/infra/golang:1.24 AS builder
+FROM --platform=${BUILDPLATFORM} registry.event-horizon.systems/tasurtspb/infra/golang:1.23 AS builder
 WORKDIR /go/src/app
 COPY .. .
 ENV CGO_ENABLED=0
