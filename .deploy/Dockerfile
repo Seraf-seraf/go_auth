@@ -1,26 +1,21 @@
-FROM --platform=${BUILDPLATFORM} registry.event-horizon.systems/tasurtspb/infra/golang:1.24
-
-ARG USER=app
-ARG UID=1000
-
-RUN useradd -G root -u $uid -d /home/$user $user \
-    && mkdir -p /home/$user \
-    && chown -R $user:$user /home/$user
-
-WORKDIR /app
-
+# --------------------------------------BUILDER-------------------------------------------------------
+FROM --platform=${BUILDPLATFORM} registry.event-horizon.systems/tasurtspb/infra/golang:1.24 AS builder
+WORKDIR /go/src/app
 COPY .. .
-
-RUN chown -R $user:$user /app
-
+ENV CGO_ENABLED=0
 RUN apt update  \
     && apt upgrade -y
 RUN go mod download
-
 RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+RUN go build -a -o bin/app cmd/app/main.go && go build -a -o bin/tools cmd/tools/main.go && /go/src/app/bin/tools migrate
 
-RUN chmod +x ./scripts/compile-programs.sh
+# --------------------------------------WORKER-------------------------------------------------------
+FROM registry.event-horizon.systems/tasurtspb/infra/alpine:3.22
+ARG USER=app
+ARG UID=1000
+RUN apk add --no-cache curl \
+    && addgroup --gid $UID $USER && adduser -u $UID -S $USER -G $USER
+COPY --from=builder /go/src/app/bin /app/
+COPY --from=builder /go/src/app/web /app/web
 
-USER $user
-
-ENTRYPOINT ["bash", "-c", "bash /app/scripts/compile-programs.sh && /app/bin/tools migrate up && /app/bin/app"]
+ENTRYPOINT ["bash", "-c", " /app/bin/app"]
