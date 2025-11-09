@@ -1,10 +1,11 @@
 # --------------------------------------BUILDER-------------------------------------------------------
 FROM --platform=${BUILDPLATFORM} registry.event-horizon.systems/tasurtspb/infra/golang:1.24 AS builder
 WORKDIR /go/src/app
-COPY .. .
+COPY . .
 ENV CGO_ENABLED=0
 RUN apt update  \
     && apt upgrade -y
+RUN go get
 RUN go mod download
 RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 RUN go build -a -o bin/app cmd/app/main.go && go build -a -o bin/tools cmd/tools/main.go && /go/src/app/bin/tools migrate
