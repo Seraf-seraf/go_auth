@@ -31,3 +31,9 @@ type JwkRepository interface {
 	SaveJwk(context.Context, *auth.JWK) error
 	GetJwkSet(context.Context) ([]*auth.JWK, error)
 }
+
+type PasswordHistoryRepository interface {
+	SavePasswordHash(context.Context, uint, string) error
+	GetLatestPasswords(context.Context, uint, int) ([]*models.PasswordHistory, error)
+	TrimPasswordHistory(context.Context, uint, int) error
+}
