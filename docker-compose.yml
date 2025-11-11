@@ -33,7 +33,7 @@ services:
 
   pgsql:
     restart: unless-stopped
-    image: postgres:latest
+    image: postgres:17
     env_file:
       - .env
     environment:
