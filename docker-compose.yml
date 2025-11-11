@@ -46,9 +46,11 @@ services:
       - "pgsql:/var/lib/postgresql/data"
     networks:
       - ritm_sso
+    ports:
+      - "7777:5432"
     healthcheck:
       test:
-        ["CMD", "pg_isready", "-q", "-d", "${DB_PASSWORD:-postgres}", "-U", "${DB_USERNAME:-postgres}",]
+        [ "CMD", "pg_isready", "-q", "-d", "${DB_DATABASE:-postgres}", "-U", "${DB_USERNAME:-postgres}" ]
       retries: 3
       timeout: 5s
 

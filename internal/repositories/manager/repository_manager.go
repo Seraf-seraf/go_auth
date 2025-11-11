@@ -11,10 +11,11 @@ import (
 )
 
 type RepositoryManager struct {
-	RefreshTokenRepo interfaces.RefreshTokenRepository
-	JwkRepo          interfaces.JwkRepository
-	UserRepo         interfaces.UserRepository
-	cfg              *config.Config
+	RefreshTokenRepo    interfaces.RefreshTokenRepository
+	JwkRepo             interfaces.JwkRepository
+	UserRepo            interfaces.UserRepository
+	PasswordHistoryRepo interfaces.PasswordHistoryRepository
+	cfg                 *config.Config
 }
 
 func NewRepositoryManager(cfg *config.Config, db *database.Client, rdb *redis.Client) (*RepositoryManager, error) {
@@ -33,9 +34,15 @@ func NewRepositoryManager(cfg *config.Config, db *database.Client, rdb *redis.Cl
 		return nil, fmt.Errorf("failed to create jwk repository: %w", err)
 	}
 
+	passwordHistoryRepo, err := repositories.NewPasswordHistoryRepository(db.DB)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create password history repository: %w", err)
+	}
+
 	return &RepositoryManager{
-		RefreshTokenRepo: refreshTokenRepo,
-		UserRepo:         userRepo,
-		JwkRepo:          jwkRepo,
+		RefreshTokenRepo:    refreshTokenRepo,
+		UserRepo:            userRepo,
+		JwkRepo:             jwkRepo,
+		PasswordHistoryRepo: passwordHistoryRepo,
 	}, nil
 }

@@ -5,7 +5,8 @@ import (
 )
 
 type Config struct {
-	MaxAttempts int `mapstructure:"max_attempts"`
+	MaxAttempts          int `mapstructure:"max_attempts"`
+	PasswordHistoryLimit int `mapstructure:"password_history_limit"`
 }
 
 func Load() *Config {
