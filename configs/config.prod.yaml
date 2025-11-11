@@ -1,5 +1,6 @@
 auth:
   max_attempts: 5
+  password_history_limit: 24
 
 database:
   host: "localhost"

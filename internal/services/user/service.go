@@ -6,6 +6,7 @@ import (
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
@@ -15,14 +16,17 @@ import (
 
 type Service struct {
 	u.UserServer
-	userRepo interfaces.UserRepository
+	userRepo           interfaces.UserRepository
+	passwordHistorySvc *passwordhistory.Service
 }
 
 func NewUserService(
 	userRepo interfaces.UserRepository,
+	passwordHistorySvc *passwordhistory.Service,
 ) u.UserServer {
 	return &Service{
-		userRepo: userRepo,
+		userRepo:           userRepo,
+		passwordHistorySvc: passwordHistorySvc,
 	}
 }
 
@@ -91,6 +95,16 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		return nil, status.Error(codes.InvalidArgument, "Пароли не совпадают")
 	}
 
+	inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
+	if err != nil {
+		log.Printf("UpdateUserPassword IsPasswordInHistory: %v", err)
+		return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
+	}
+
+	if inHistory {
+		return nil, status.Error(codes.InvalidArgument, "нельзя использовать последние пароли")
+	}
+
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		log.Printf("Register: %v", err)
@@ -102,6 +116,11 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	_, err = s.userRepo.UpdateUser(ctx, existingUser)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil {
+		log.Printf("UpdateUserPassword StorePasswordHash: %v", err)
+		return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
 	}
 
 	return &u.UpdatePasswordResponse{

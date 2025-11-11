@@ -156,6 +156,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 
 	userEmail := "test_update_password@test.com"
 	currentPassword := "password123"
+	originalPassword := currentPassword
 
 	req, err := http.NewRequest(
 		http.MethodPost,
@@ -207,56 +208,79 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		name                   string
 		userID                 string
 		token                  string
-		payload                string
+		currentPass            string
+		newPass                string
+		confirmation           string
 		httpStatus             int
 		expectPasswordUpdated  bool
 		expectedSuccessfulPass string
 	}{
 		{
-			name:       "пользователь не аутентифицирован",
-			userID:     userID,
-			token:      "",
-			payload:    buildPayload(currentPassword, newPassword, newPassword),
-			httpStatus: http.StatusUnauthorized,
+			name:         "пользователь не аутентифицирован",
+			userID:       userID,
+			token:        "",
+			currentPass:  currentPassword,
+			newPass:      newPassword,
+			confirmation: newPassword,
+			httpStatus:   http.StatusUnauthorized,
 		},
 		{
-			name:       "другой id пользователя",
-			userID:     anotherUserID,
-			token:      validToken,
-			payload:    buildPayload(currentPassword, newPassword, newPassword),
-			httpStatus: http.StatusForbidden,
+			name:         "другой id пользователя",
+			userID:       anotherUserID,
+			token:        validToken,
+			currentPass:  currentPassword,
+			newPass:      newPassword,
+			confirmation: newPassword,
+			httpStatus:   http.StatusForbidden,
 		},
 		{
-			name:       "неверный текущий пароль",
-			userID:     userID,
-			token:      validToken,
-			payload:    buildPayload("wrongpass123", newPassword, newPassword),
-			httpStatus: http.StatusUnauthorized,
+			name:         "неверный текущий пароль",
+			userID:       userID,
+			token:        validToken,
+			currentPass:  "wrongpass123",
+			newPass:      newPassword,
+			confirmation: newPassword,
+			httpStatus:   http.StatusUnauthorized,
 		},
 		{
-			name:       "подтверждение пароля не совпадает",
-			userID:     userID,
-			token:      validToken,
-			payload:    buildPayload(currentPassword, newPassword, "anotherPassword789"),
-			httpStatus: http.StatusBadRequest,
+			name:         "подтверждение пароля не совпадает",
+			userID:       userID,
+			token:        validToken,
+			currentPass:  currentPassword,
+			newPass:      newPassword,
+			confirmation: "anotherPassword789",
+			httpStatus:   http.StatusBadRequest,
 		},
 		{
 			name:                   "валидный payload",
 			userID:                 userID,
 			token:                  validToken,
-			payload:                buildPayload(currentPassword, newPassword, newPassword),
+			currentPass:            currentPassword,
+			newPass:                newPassword,
+			confirmation:           newPassword,
 			httpStatus:             http.StatusOK,
 			expectPasswordUpdated:  true,
 			expectedSuccessfulPass: newPassword,
+		},
+		{
+			name:         "пароль уже использовался ранее",
+			userID:       userID,
+			token:        validToken,
+			currentPass:  newPassword,
+			newPass:      originalPassword,
+			confirmation: originalPassword,
+			httpStatus:   http.StatusBadRequest,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			payload := buildPayload(tt.currentPass, tt.newPass, tt.confirmation)
+
 			req, err := http.NewRequest(
 				http.MethodPatch,
 				fmt.Sprintf("%s/api/v1/users/%s/update_password", s.testServer.URL, tt.userID),
-				strings.NewReader(tt.payload),
+				strings.NewReader(payload),
 			)
 			assert.NoError(t, err)
 			req.Header.Set("Content-Type", "application/json")
