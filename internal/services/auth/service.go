@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
@@ -140,6 +141,15 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 	user, err := s.userRepo.FindById(ctx, refreshToken.UserID)
 	if err != nil {
 		return nil, models.ErrUnauthenticated
+	}
+
+	latestPassword, err := s.passwordHistorySvc.GetLatestPassword(ctx, user)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	if latestPassword.ExpiresAt.Before(time.Now()) {
+		return nil, status.Error(codes.Unauthenticated, "Пароль истёк, требуется смена пароля")
 	}
 
 	err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)

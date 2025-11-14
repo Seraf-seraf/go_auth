@@ -7,6 +7,7 @@ type PasswordHistory struct {
 	UserID       uint      `gorm:"not null;index"`
 	PasswordHash string    `gorm:"type:text;not null"`
 	CreatedAt    time.Time `gorm:"not null"`
+	ExpiresAt    time.Time `gorm:"not null"`
 }
 
 func (PasswordHistory) TableName() string {

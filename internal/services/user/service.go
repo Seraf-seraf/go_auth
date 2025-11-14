@@ -2,8 +2,11 @@ package user
 
 import (
 	"context"
+	"fmt"
 	"log"
+	"time"
 
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
@@ -18,15 +21,18 @@ type Service struct {
 	u.UserServer
 	userRepo           interfaces.UserRepository
 	passwordHistorySvc *passwordhistory.Service
+	refreshTokenRepo   interfaces.RefreshTokenRepository
 }
 
 func NewUserService(
 	userRepo interfaces.UserRepository,
 	passwordHistorySvc *passwordhistory.Service,
+	refreshTokenRepo interfaces.RefreshTokenRepository,
 ) u.UserServer {
 	return &Service{
 		userRepo:           userRepo,
 		passwordHistorySvc: passwordHistorySvc,
+		refreshTokenRepo:   refreshTokenRepo,
 	}
 }
 
@@ -87,6 +93,20 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		return nil, models.ErrUnauthenticated
 	}
 
+	latestPassword, err := s.passwordHistorySvc.GetLatestPassword(ctx, existingUser)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	cfg := config.MustLoad()
+	now := time.Now()
+	minAge := cfg.Auth.MinPasswordAge
+	allowedChangeTime := latestPassword.CreatedAt.Add(minAge)
+
+	if !existingUser.CanForceUpdatePassword && now.Before(allowedChangeTime) {
+		return nil, status.Error(codes.PermissionDenied, fmt.Sprintf("Минимальный срок действия пароля: %s часов", minAge.String()))
+	}
+
 	if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
 		return nil, models.ErrInvalidCredentials
 	}
@@ -121,6 +141,11 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil {
 		log.Printf("UpdateUserPassword StorePasswordHash: %v", err)
 		return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
+	}
+
+	if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil {
+		log.Printf("UpdateUserPassword DeleteUserTokens: %v", err)
+		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
 	}
 
 	return &u.UpdatePasswordResponse{

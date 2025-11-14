@@ -1,6 +1,8 @@
 auth:
   max_attempts: 5
   password_history_limit: 24
+  min_password_age: 48h
+  max_password_age: 1008h
 
 database:
   host: "localhost"

@@ -7,10 +7,10 @@ down:
 	docker-compose down
 
 #Команды для создания миграций на sql
-MIGRATION_NAME := $(wordlist 2, 2, $(MAKECMDGOALS))
+name := $(wordlist 2, 2, $(MAKECMDGOALS))
 sql_migration:
-	@[ -n "$(MIGRATION_NAME)" ] || (echo "Ошибка: не заполнено имя миграции!" && exit 1)
-	migrate create -ext sql -dir internal/database/migrations -seq $(MIGRATION_NAME)
+	@[ -n "$(name)" ] || (echo "Ошибка: не заполнено имя миграции!" && exit 1)
+	migrate create -ext sql -dir internal/database/migrations -seq $(name)
 
 start_server:
 	go run cmd/app/main.go

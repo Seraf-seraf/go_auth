@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
@@ -25,10 +26,12 @@ func (r *passwordHistoryRepository) SavePasswordHash(
 	ctx context.Context,
 	userID uint,
 	passwordHash string,
+	expiresAt time.Time,
 ) error {
 	entry := &models.PasswordHistory{
 		UserID:       userID,
 		PasswordHash: passwordHash,
+		ExpiresAt:    expiresAt,
 	}
 
 	return r.db.WithContext(ctx).Create(entry).Error

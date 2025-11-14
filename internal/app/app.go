@@ -109,6 +109,7 @@ func createRepoManagerAndServices(
 	passwordHistoryService, err := passwordhistory.NewService(
 		repositoryManager.PasswordHistoryRepo,
 		cfg.Auth.PasswordHistoryLimit,
+		cfg.Auth.MaxPasswordAge,
 	)
 	if err != nil {
 		return nil, nil, nil, err

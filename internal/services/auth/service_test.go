@@ -1,14 +1,18 @@
 package auth_test
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
@@ -318,4 +322,59 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 			}
 		})
 	}
+}
+
+func (s *AuthServiceTestSuite) TestRefreshTokens_PasswordExpired() {
+	t := s.T()
+
+	email := "expired_refresh@test.com"
+	password := "password123"
+
+	resp, err := http.Post(
+		s.testServer.Server.URL+"/api/v1/register",
+		"application/json",
+		strings.NewReader(
+			fmt.Sprintf(`{"email": "%s", "password": "%s", "password_confirmation": "%s"}`, email, password, password),
+		),
+	)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	var tokenResp auth.TokenResponse
+	err = json.Unmarshal(body, &tokenResp)
+	assert.NoError(t, err)
+
+	user, err := s.testServer.RepositoryManager.UserRepo.FindByEmail(context.Background(), email)
+	assert.NoError(t, err)
+
+	// принудительно истекаем пароль
+	s.expireLatestPassword(user.ID, time.Now().Add(-time.Hour))
+
+	req, err := http.NewRequest(http.MethodPost, s.testServer.Server.URL+"/api/v1/refresh_tokens", nil)
+	assert.NoError(t, err)
+	req.Header.Set("X-Refresh-Token", tokenResp.RefreshToken)
+
+	client := &http.Client{}
+	refreshResp, err := client.Do(req)
+	assert.NoError(t, err)
+	defer refreshResp.Body.Close()
+
+	assert.Equal(t, http.StatusUnauthorized, refreshResp.StatusCode)
+}
+
+func (s *AuthServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.Time) {
+	s.T().Helper()
+
+	var history models.PasswordHistory
+	err := s.testServer.DatabaseClient.DB.
+		Where("user_id = ?", userID).
+		Order("created_at DESC, id DESC").
+		First(&history).Error
+	s.Require().NoError(err)
+
+	history.ExpiresAt = expiresAt
+	s.Require().NoError(s.testServer.DatabaseClient.DB.Save(&history).Error)
 }

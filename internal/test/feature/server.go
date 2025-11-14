@@ -48,6 +48,8 @@ func NewTestServer(t *testing.T) *TestServer {
 		Auth: &auth.Config{
 			MaxAttempts:          20,
 			PasswordHistoryLimit: 24,
+			MinPasswordAge:       48 * time.Hour,
+			MaxPasswordAge:       42 * 24 * time.Hour,
 		},
 	}
 
@@ -77,6 +79,7 @@ func NewTestServer(t *testing.T) *TestServer {
 	passwordHistoryService, err := passwordhistory.NewService(
 		repoManager.PasswordHistoryRepo,
 		cfg.Auth.PasswordHistoryLimit,
+		cfg.Auth.MaxPasswordAge,
 	)
 	require.NoError(t, err)
 
