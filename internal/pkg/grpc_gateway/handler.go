@@ -62,7 +62,11 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 		return nil, err
 	}
 
-	userService := user.NewUserService(deps.RepositoryMgr.UserRepo, deps.PasswordHistoryService)
+	userService := user.NewUserService(
+		deps.RepositoryMgr.UserRepo,
+		deps.PasswordHistoryService,
+		deps.RepositoryMgr.RefreshTokenRepo,
+	)
 
 	err = u.RegisterUserHandlerServer(ctx, handler, userService)
 	if err != nil {
