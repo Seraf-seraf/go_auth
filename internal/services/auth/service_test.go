@@ -46,22 +46,22 @@ func (s *AuthServiceTestSuite) TestRegister() {
 	}{
 		{
 			name:       "валидный запрос",
-			payload:    `{"email": "test@test.com", "password": "test123123123", "password_confirmation": "test123123123"}`,
+			payload:    `{"email": "test@test.com", "password": "test123123123", "passwordConfirmation": "test123123123"}`,
 			httpStatus: http.StatusOK,
 		},
 		{
 			name:       "невалидный email",
-			payload:    `{"email": "testtest.com", "password": "test1231у3", "password_confirmation": "test1231у3"}`,
+			payload:    `{"email": "testtest.com", "password": "test1231у3", "passwordConfirmation": "test1231у3"}`,
 			httpStatus: http.StatusBadRequest,
 		},
 		{
 			name:       "короткий пароль",
-			payload:    `{"email": "test3@test.com", "password": "test", "password_confirmation": "test"}`,
+			payload:    `{"email": "test3@test.com", "password": "test", "passwordConfirmation": "test"}`,
 			httpStatus: http.StatusBadRequest,
 		},
 		{
 			name:       "пароли не совпадают",
-			payload:    `{"email": "test3@test.com", "password": "test123123123", "password_confirmation": "test1231231234"}`,
+			payload:    `{"email": "test3@test.com", "password": "test123123123", "passwordConfirmation": "test1231231234"}`,
 			httpStatus: http.StatusBadRequest,
 		},
 	}
@@ -99,7 +99,7 @@ func (s *AuthServiceTestSuite) TestLogin() {
 	resp, err := http.Post(
 		s.testServer.Server.URL+"/api/v1/register",
 		"application/json",
-		strings.NewReader(`{"email": "test_login@test.com", "password": "password", "password_confirmation": "password"}`),
+		strings.NewReader(`{"email": "test_login@test.com", "password": "password", "passwordConfirmation": "password"}`),
 	)
 	resp.Body.Close()
 	assert.NoError(t, err)
@@ -162,7 +162,7 @@ func (s *AuthServiceTestSuite) TestLogout() {
 	resp, err := http.Post(
 		s.testServer.Server.URL+"/api/v1/register",
 		"application/json",
-		strings.NewReader(`{"email": "test_logout@test.com", "password": "password", "password_confirmation": "password"}`),
+		strings.NewReader(`{"email": "test_logout@test.com", "password": "password", "passwordConfirmation": "password"}`),
 	)
 	assert.NoError(t, err)
 	defer resp.Body.Close()
@@ -252,7 +252,7 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 	resp, err := http.Post(
 		s.testServer.Server.URL+"/api/v1/register",
 		"application/json",
-		strings.NewReader(`{"email": "test_refresh_tokens@test.com", "password": "password", "password_confirmation": "password"}`),
+		strings.NewReader(`{"email": "test_refresh_tokens@test.com", "password": "password", "passwordConfirmation": "password"}`),
 	)
 	assert.NoError(t, err)
 	defer resp.Body.Close()
@@ -334,7 +334,7 @@ func (s *AuthServiceTestSuite) TestRefreshTokens_PasswordExpired() {
 		s.testServer.Server.URL+"/api/v1/register",
 		"application/json",
 		strings.NewReader(
-			fmt.Sprintf(`{"email": "%s", "password": "%s", "password_confirmation": "%s"}`, email, password, password),
+			fmt.Sprintf(`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`, email, password, password),
 		),
 	)
 	assert.NoError(t, err)

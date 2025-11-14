@@ -54,7 +54,7 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 	req, err := http.NewRequest(
 		http.MethodPost,
 		s.testServer.Server.URL+"/api/v1/register",
-		strings.NewReader(`{"email": "test@test.com", "password": "password", "password_confirmation": "password"}`),
+		strings.NewReader(`{"email": "test@test.com", "password": "password", "passwordConfirmation": "password"}`),
 	)
 	assert.NoError(t, err)
 
@@ -164,7 +164,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		s.testServer.Server.URL+"/api/v1/register",
 		strings.NewReader(
 			fmt.Sprintf(
-				`{"email": "%s", "password": "%s", "password_confirmation": "%s"}`,
+				`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
 				userEmail,
 				currentPassword,
 				currentPassword,
@@ -393,7 +393,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword_ForceUpdateUserBypassesMin
 		s.testServer.Server.URL+"/api/v1/register",
 		strings.NewReader(
 			fmt.Sprintf(
-				`{"email": "%s", "password": "%s", "password_confirmation": "%s"}`,
+				`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
 				userEmail,
 				currentPassword,
 				currentPassword,
