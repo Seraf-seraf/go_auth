@@ -153,106 +153,110 @@
                         (0.0%)
                     </option>
 
-                    <option value="file25">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/file.go
+                    <option value="file25">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/date.go
                         (0.0%)
                     </option>
 
-                    <option value="file26">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/keys.go
+                    <option value="file26">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/file.go
                         (0.0%)
                     </option>
 
-                    <option value="file27">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/jwk_repository.go (70.8%)
+                    <option value="file27">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/keys.go
+                        (0.0%)
                     </option>
 
                     <option value="file28">
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/jwk_repository.go (70.8%)
+                    </option>
+
+                    <option value="file29">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager/repository_manager.go
                         (0.0%)
                     </option>
 
-                    <option value="file29">
+                    <option value="file30">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/password_history_repository.go
                         (13.3%)
                     </option>
 
-                    <option value="file30">
+                    <option value="file31">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/refresh_token_repository.go
                         (76.5%)
                     </option>
 
-                    <option value="file31">
+                    <option value="file32">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/user_repository.go (69.0%)
                     </option>
 
-                    <option value="file32">
+                    <option value="file33">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth/service.go (69.0%)
                     </option>
 
-                    <option value="file33">
+                    <option value="file34">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key/service.go (80.9%)
                     </option>
 
-                    <option value="file34">
+                    <option value="file35">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory/service.go
                         (0.0%)
                     </option>
 
-                    <option value="file35">
+                    <option value="file36">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping/service.go (66.7%)
                     </option>
 
-                    <option value="file36">
+                    <option value="file37">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/access_token.go (90.0%)
                     </option>
 
-                    <option value="file37">
+                    <option value="file38">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/refresh_token.go (78.6%)
                     </option>
 
-                    <option value="file38">
+                    <option value="file39">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/service.go (60.0%)
                     </option>
 
-                    <option value="file39">
+                    <option value="file40">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator/validator.go
                         (76.9%)
                     </option>
 
-                    <option value="file40">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (73.8%)
-                    </option>
-
                     <option value="file41">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (82.5%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (74.2%)
                     </option>
 
                     <option value="file42">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/helper.go (100.0%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (82.5%)
                     </option>
 
                     <option value="file43">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/redis.go (100.0%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/helper.go (100.0%)
                     </option>
 
                     <option value="file44">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/server.go (100.0%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/redis.go (100.0%)
                     </option>
 
                     <option value="file45">
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/server.go (100.0%)
+                    </option>
+
+                    <option value="file46">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_jwk_repository.go
                         (0.0%)
                     </option>
 
-                    <option value="file46">
+                    <option value="file47">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks/mock_refresh_token_repository.go
                         (0.0%)
                     </option>
 
-                    <option value="file47">
+                    <option value="file48">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit/token_service.go (100.0%)
                     </option>
 
-                    <option value="file48">gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator/migrator.go
+                    <option value="file49">gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator/migrator.go
                         (0.0%)
                     </option>
 
@@ -1404,6 +1408,39 @@ var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")
             <pre class="file" id="file25" style="display: none">package utils
 
 import (
+        "fmt"
+        "time"
+)
+
+func FormatRuDate(t time.Time) string <span class="cov0" title="0">{
+        months := map[time.Month]string{
+                time.January:   "января",
+                time.February:  "февраля",
+                time.March:     "марта",
+                time.April:     "апреля",
+                time.May:       "мая",
+                time.June:      "июня",
+                time.July:      "июля",
+                time.August:    "августа",
+                time.September: "сентября",
+                time.October:   "октября",
+                time.November:  "ноября",
+                time.December:  "декабря",
+        }
+
+        return fmt.Sprintf(
+                "%d %s %02d:%02d",
+                t.Day(),
+                months[t.Month()],
+                t.Hour(),
+                t.Minute(),
+        )
+}</span>
+</pre>
+
+            <pre class="file" id="file26" style="display: none">package utils
+
+import (
         "log"
         "os"
         "path/filepath"
@@ -1433,7 +1470,7 @@ func GetPathFromProjectRoot(path string) (string, error) <span class="cov0" titl
 }
 </pre>
 
-            <pre class="file" id="file26" style="display: none">package utils
+            <pre class="file" id="file27" style="display: none">package utils
 
 import (
         "crypto/rand"
@@ -1449,7 +1486,7 @@ func GenerateNewKeys() (*rsa.PrivateKey, *rsa.PublicKey, error) <span class="cov
 }
 </pre>
 
-            <pre class="file" id="file27" style="display: none">package repositories
+            <pre class="file" id="file28" style="display: none">package repositories
 
 import (
         "context"
@@ -1525,7 +1562,7 @@ func (r *jwkRepository) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) <spa
 }
 </pre>
 
-            <pre class="file" id="file28" style="display: none">package manager
+            <pre class="file" id="file29" style="display: none">package manager
 
 import (
         "fmt"
@@ -1575,7 +1612,7 @@ func NewRepositoryManager(cfg *config.Config, db *database.Client, rdb *redis.Cl
 }
 </pre>
 
-            <pre class="file" id="file29" style="display: none">package repositories
+            <pre class="file" id="file30" style="display: none">package repositories
 
 import (
         "context"
@@ -1657,7 +1694,7 @@ func (r *passwordHistoryRepository) TrimPasswordHistory(
 }
 </pre>
 
-            <pre class="file" id="file30" style="display: none">package repositories
+            <pre class="file" id="file31" style="display: none">package repositories
 
 import (
         "context"
@@ -1760,7 +1797,7 @@ func (r *refreshTokenRepository) WithTx(tx *gorm.DB) i.RefreshTokenRepository <s
 }</span>
 </pre>
 
-            <pre class="file" id="file31" style="display: none">package repositories
+            <pre class="file" id="file32" style="display: none">package repositories
 
 import (
         "context"
@@ -1865,7 +1902,7 @@ func (r *userRepository) WithTx(tx *gorm.DB) interfaces.UserRepository <span cla
 }</span>
 </pre>
 
-            <pre class="file" id="file32" style="display: none">package auth
+            <pre class="file" id="file33" style="display: none">package auth
 
 import (
         "context"
@@ -2076,7 +2113,7 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (*model
 }
 </pre>
 
-            <pre class="file" id="file33" style="display: none">package key
+            <pre class="file" id="file34" style="display: none">package key
 
 import (
         "context"
@@ -2210,7 +2247,7 @@ func (s *Service) getJwkByKid(ctx context.Context, kid string) (*auth.JWK, error
 }
 </pre>
 
-            <pre class="file" id="file34" style="display: none">package passwordhistory
+            <pre class="file" id="file35" style="display: none">package passwordhistory
 
 import (
         "context"
@@ -2314,7 +2351,7 @@ func (s *Service) GetLatestPassword(ctx context.Context, user *models.User) (*mo
 }
 </pre>
 
-            <pre class="file" id="file35" style="display: none">package ping
+            <pre class="file" id="file36" style="display: none">package ping
 
 import (
         "context"
@@ -2336,7 +2373,7 @@ func (s *Service) Ping(_ context.Context, req *p.PingRequest) (*p.PingResponse, 
 }
 </pre>
 
-            <pre class="file" id="file36" style="display: none">package token
+            <pre class="file" id="file37" style="display: none">package token
 
 import (
         "fmt"
@@ -2380,7 +2417,7 @@ func (s *Service) NewAccessToken(user *models.User) (*models.AccessToken, error)
 }
 </pre>
 
-            <pre class="file" id="file37" style="display: none">package token
+            <pre class="file" id="file38" style="display: none">package token
 
 import (
         "context"
@@ -2434,7 +2471,7 @@ func (s *Service) FindRefreshToken(
 }</span>
 </pre>
 
-            <pre class="file" id="file38" style="display: none">package token
+            <pre class="file" id="file39" style="display: none">package token
 
 import (
         "context"
@@ -2537,7 +2574,7 @@ func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tok
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")
 </pre>
 
-            <pre class="file" id="file39" style="display: none">package validator
+            <pre class="file" id="file40" style="display: none">package validator
 
 import (
         "context"
@@ -2622,7 +2659,7 @@ func (v *Validator) ValidateAccessToken(ctx context.Context, tokenStr string) (*
 }
 </pre>
 
-            <pre class="file" id="file40" style="display: none">package user
+            <pre class="file" id="file41" style="display: none">package user
 
 import (
         "context"
@@ -2632,6 +2669,7 @@ import (
 
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
         u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
@@ -2727,10 +2765,14 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
         now := time.Now()
         minAge := cfg.Auth.MinPasswordAge
         allowedChangeTime := latestPassword.CreatedAt.Add(minAge)
+        formatted := utils.FormatRuDate(allowedChangeTime)
 
         if !existingUser.CanForceUpdatePassword &amp;&amp; now.Before(allowedChangeTime) </span><span class="cov8"
                                                                                                       title="1">{
-                return nil, status.Error(codes.PermissionDenied, fmt.Sprintf("Минимальный срок действия пароля: %s часов", minAge.String()))
+                return nil, status.Error(
+                        codes.PermissionDenied,
+                        fmt.Sprintf("Смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
+                )
         }</span>
 
         <span class="cov8" title="1">if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil </span><span
@@ -2788,7 +2830,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 }
 </pre>
 
-            <pre class="file" id="file41" style="display: none">package feature
+            <pre class="file" id="file42" style="display: none">package feature
 
 import (
         "context"
@@ -2897,7 +2939,7 @@ func getMigrationsPath() string <span class="cov8" title="1">{
 }</span>
 </pre>
 
-            <pre class="file" id="file42" style="display: none">package feature
+            <pre class="file" id="file43" style="display: none">package feature
 
 import (
         "context"
@@ -2916,7 +2958,7 @@ func TerminateContainerWithTimeoutCtx(
 }</span>
 </pre>
 
-            <pre class="file" id="file43" style="display: none">package feature
+            <pre class="file" id="file44" style="display: none">package feature
 
 import (
         "context"
@@ -2966,7 +3008,7 @@ func (c *TestRedisContainer) Close(t *testing.T) <span class="cov8" title="1">{
 }</span>
 </pre>
 
-            <pre class="file" id="file44" style="display: none">package feature
+            <pre class="file" id="file45" style="display: none">package feature
 
 import (
         "context"
@@ -3078,7 +3120,7 @@ func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
 }</span>
 </pre>
 
-            <pre class="file" id="file45" style="display: none">package mocks
+            <pre class="file" id="file46" style="display: none">package mocks
 
 import (
         "context"
@@ -3112,7 +3154,7 @@ func (r *jwkRepository) GetJwkSet(context.Context) ([]*auth.JWK, error) <span cl
 }</span>
 </pre>
 
-            <pre class="file" id="file46" style="display: none">package mocks
+            <pre class="file" id="file47" style="display: none">package mocks
 
 import (
         "context"
@@ -3236,7 +3278,7 @@ func (r *refreshTokenRepository) WithTx(_ *gorm.DB) interfaces.RefreshTokenRepos
 }</span>
 </pre>
 
-            <pre class="file" id="file47" style="display: none">package unit
+            <pre class="file" id="file48" style="display: none">package unit
 
 import (
         "testing"
@@ -3290,7 +3332,7 @@ func NewTestTokenService(t *testing.T) *token.Service <span class="cov8" title="
 }</span>
 </pre>
 
-            <pre class="file" id="file48" style="display: none">package migrator
+            <pre class="file" id="file49" style="display: none">package migrator
 
 import (
         "errors"

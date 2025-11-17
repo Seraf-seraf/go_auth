@@ -8,6 +8,7 @@ import (
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
@@ -43,7 +44,7 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
 	}
 
 	if userID != uint(req.Id) {
-		return nil, status.Error(codes.PermissionDenied, "Permission denied")
+		return nil, status.Error(codes.PermissionDenied, "permission denied")
 	}
 
 	if err := req.ValidateAll(); err != nil {
@@ -81,7 +82,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	}
 
 	if userID != uint(req.Id) {
-		return nil, status.Error(codes.PermissionDenied, "Permission denied")
+		return nil, status.Error(codes.PermissionDenied, "permission denied")
 	}
 
 	if err := req.ValidateAll(); err != nil {
@@ -102,9 +103,13 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	now := time.Now()
 	minAge := cfg.Auth.MinPasswordAge
 	allowedChangeTime := latestPassword.CreatedAt.Add(minAge)
+	formatted := utils.FormatRuDate(allowedChangeTime)
 
 	if !existingUser.CanForceUpdatePassword && now.Before(allowedChangeTime) {
-		return nil, status.Error(codes.PermissionDenied, fmt.Sprintf("Минимальный срок действия пароля: %s часов", minAge.String()))
+		return nil, status.Error(
+			codes.PermissionDenied,
+			fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
+		)
 	}
 
 	if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
@@ -112,7 +117,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	}
 
 	if req.Password != req.PasswordConfirmation {
-		return nil, status.Error(codes.InvalidArgument, "Пароли не совпадают")
+		return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
 	}
 
 	inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
