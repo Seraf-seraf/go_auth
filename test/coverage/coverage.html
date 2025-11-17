@@ -223,7 +223,7 @@
                     </option>
 
                     <option value="file41">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (74.2%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (74.6%)
                     </option>
 
                     <option value="file42">
@@ -2743,10 +2743,6 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
                 return nil, status.Error(codes.Internal, "user ID not found")
         }</span>
 
-        <span class="cov8" title="1">if userID != uint(req.Id) </span><span class="cov8" title="1">{
-                return nil, status.Error(codes.PermissionDenied, "permission denied")
-        }</span>
-
         <span class="cov8" title="1">if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
@@ -2767,13 +2763,18 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
         allowedChangeTime := latestPassword.CreatedAt.Add(minAge)
         formatted := utils.FormatRuDate(allowedChangeTime)
 
-        if !existingUser.CanForceUpdatePassword &amp;&amp; now.Before(allowedChangeTime) </span><span class="cov8"
-                                                                                                      title="1">{
-                return nil, status.Error(
-                        codes.PermissionDenied,
-                        fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
-                )
-        }</span>
+        if !existingUser.CanForceUpdatePassword </span><span class="cov8" title="1">{
+                if userID != uint(req.Id) </span><span class="cov8" title="1">{
+                        return nil, status.Error(codes.PermissionDenied, "permission denied")
+                }</span>
+
+                <span class="cov8" title="1">if now.Before(allowedChangeTime) </span><span class="cov8" title="1">{
+                        return nil, status.Error(
+                                codes.PermissionDenied,
+                                fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
+                        )
+                }</span>
+        }
 
         <span class="cov8" title="1">if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil </span><span
                         class="cov8" title="1">{

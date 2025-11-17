@@ -197,14 +197,53 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 
 	userIDUint, err := strconv.ParseUint(userID, 10, 64)
 	assert.NoError(t, err)
-	anotherUserID := strconv.FormatUint(userIDUint+1, 10)
 	userIDValue := uint(userIDUint)
 
+	anotherUserEmail := "test_update_password_another@test.com"
+	anotherUserPassword := "password456"
+	req, err = http.NewRequest(
+		http.MethodPost,
+		s.testServer.Server.URL+"/api/v1/register",
+		strings.NewReader(
+			fmt.Sprintf(
+				`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+				anotherUserEmail,
+				anotherUserPassword,
+				anotherUserPassword,
+			),
+		),
+	)
+	assert.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err = client.Do(req)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	body, err = io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	var anotherTokenResp auth.TokenResponse
+	err = json.Unmarshal(body, &anotherTokenResp)
+	assert.NoError(t, err)
+
+	anotherUserID, err := extractSubjectFromJWT(anotherTokenResp.AccessToken)
+	assert.NoError(t, err, "Ошибка получения subject из токена")
+
+	anotherUserIDUint, err := strconv.ParseUint(anotherUserID, 10, 64)
+	assert.NoError(t, err)
+	anotherUserIDValue := uint(anotherUserIDUint)
+
 	maturePasswordAge := 49 * time.Hour
-	setPasswordAge := func(age time.Duration) time.Time {
+	setPasswordAge := func(targetUserID uint, age time.Duration) time.Time {
 		createdAt := time.Now().Add(-age)
-		s.setLatestPasswordHistory(userIDValue, createdAt)
+		s.setLatestPasswordHistory(targetUserID, createdAt)
 		return createdAt.Add(s.testServer.Cfg.Auth.MinPasswordAge)
+	}
+
+	userIDLookup := map[string]uint{
+		userID:        userIDValue,
+		anotherUserID: anotherUserIDValue,
 	}
 
 	buildPayload := func(currentPass, newPass, confirmation string) string {
@@ -246,7 +285,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 			name:         "другой id пользователя",
 			userID:       anotherUserID,
 			token:        validToken,
-			currentPass:  currentPassword,
+			currentPass:  anotherUserPassword,
 			newPass:      newPassword,
 			confirmation: newPassword,
 			httpStatus:   http.StatusForbidden,
@@ -311,7 +350,9 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		t.Run(tt.name, func(t *testing.T) {
 			var allowedChangeTime time.Time
 			if tt.passwordAge > 0 {
-				allowedChangeTime = setPasswordAge(tt.passwordAge)
+				targetUserID, ok := userIDLookup[tt.userID]
+				s.Require().True(ok, "неизвестный пользователь %s", tt.userID)
+				allowedChangeTime = setPasswordAge(targetUserID, tt.passwordAge)
 			}
 
 			payload := buildPayload(tt.currentPass, tt.newPass, tt.confirmation)
@@ -407,6 +448,113 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 			}
 		})
 	}
+}
+
+func (s *UserServiceTestSuite) TestUpdateUserPassword_CanForceUserCanBeUpdatedByOtherUser() {
+	t := s.T()
+
+	registerUser := func(email, password string) (auth.TokenResponse, string) {
+		req, err := http.NewRequest(
+			http.MethodPost,
+			s.testServer.Server.URL+"/api/v1/register",
+			strings.NewReader(
+				fmt.Sprintf(
+					`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+					email,
+					password,
+					password,
+				),
+			),
+		)
+		s.Require().NoError(err)
+		req.Header.Set("Content-Type", "application/json")
+
+		client := http.Client{}
+		resp, err := client.Do(req)
+		s.Require().NoError(err)
+		defer resp.Body.Close()
+
+		body, err := io.ReadAll(resp.Body)
+		s.Require().NoError(err)
+
+		var tokenResp auth.TokenResponse
+		s.Require().NoError(json.Unmarshal(body, &tokenResp))
+
+		userID, err := extractSubjectFromJWT(tokenResp.AccessToken)
+		s.Require().NoError(err, "Ошибка получения subject из токена")
+
+		return tokenResp, userID
+	}
+
+	adminEmail := "force_admin@test.com"
+	adminPassword := "adminPass123"
+	adminToken, _ := registerUser(adminEmail, adminPassword)
+
+	targetEmail := "force_target_user@test.com"
+	targetPassword := "targetPass123"
+	_, targetID := registerUser(targetEmail, targetPassword)
+
+	targetIDUint, err := strconv.ParseUint(targetID, 10, 64)
+	assert.NoError(t, err)
+	userIDValue := uint(targetIDUint)
+
+	s.setForcePasswordUpdate(userIDValue, true)
+	s.setLatestPasswordHistory(userIDValue, time.Now())
+
+	newTargetPassword := "NewTargetPass456"
+	payload := fmt.Sprintf(
+		`{"currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		targetPassword,
+		newTargetPassword,
+		newTargetPassword,
+	)
+
+	req, err := http.NewRequest(
+		http.MethodPatch,
+		fmt.Sprintf("%s/api/v1/users/%s/update_password", s.testServer.Server.URL, targetID),
+		strings.NewReader(payload),
+	)
+	assert.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+adminToken.AccessToken)
+
+	client := http.Client{}
+	resp, err := client.Do(req)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	var updatePasswordResponse UpdatePasswordResponse
+	assert.NoError(t, json.Unmarshal(body, &updatePasswordResponse))
+	assert.NotNil(t, updatePasswordResponse.Data)
+	assert.Equal(t, targetID, updatePasswordResponse.Data.ID)
+	assert.Equal(t, targetEmail, updatePasswordResponse.Data.Email)
+
+	assertPasswordStatus := func(password string) int {
+		loginReq, err := http.NewRequest(
+			http.MethodPost,
+			s.testServer.Server.URL+"/api/v1/login",
+			strings.NewReader(
+				fmt.Sprintf(`{"email": "%s", "password": "%s"}`, targetEmail, password),
+			),
+		)
+		assert.NoError(t, err)
+		loginReq.Header.Set("Content-Type", "application/json")
+
+		loginResp, err := client.Do(loginReq)
+		assert.NoError(t, err)
+		defer loginResp.Body.Close()
+		_, _ = io.ReadAll(loginResp.Body)
+
+		return loginResp.StatusCode
+	}
+
+	assert.Equal(t, http.StatusOK, assertPasswordStatus(newTargetPassword))
+	assert.Equal(t, http.StatusUnauthorized, assertPasswordStatus(targetPassword))
 }
 
 func (s *UserServiceTestSuite) TestUpdateUserPassword_ForceUpdateUserBypassesMinAge() {

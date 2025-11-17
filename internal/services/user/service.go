@@ -81,10 +81,6 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		return nil, status.Error(codes.Internal, "user ID not found")
 	}
 
-	if userID != uint(req.Id) {
-		return nil, status.Error(codes.PermissionDenied, "permission denied")
-	}
-
 	if err := req.ValidateAll(); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
@@ -105,11 +101,17 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	allowedChangeTime := latestPassword.CreatedAt.Add(minAge)
 	formatted := utils.FormatRuDate(allowedChangeTime)
 
-	if !existingUser.CanForceUpdatePassword && now.Before(allowedChangeTime) {
-		return nil, status.Error(
-			codes.PermissionDenied,
-			fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
-		)
+	if !existingUser.CanForceUpdatePassword {
+		if userID != uint(req.Id) {
+			return nil, status.Error(codes.PermissionDenied, "permission denied")
+		}
+
+		if now.Before(allowedChangeTime) {
+			return nil, status.Error(
+				codes.PermissionDenied,
+				fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
+			)
+		}
 	}
 
 	if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
