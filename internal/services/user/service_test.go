@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
@@ -24,6 +25,11 @@ type UpdateUserResponse struct {
 
 type UpdatePasswordResponse struct {
 	Data *UserDTO `json:"data,omitempty"`
+}
+
+type ErrorResponse struct {
+	Error  string `json:"error,omitempty"`
+	Status string `json:"status,omitempty"`
 }
 
 type UserDTO struct {
@@ -195,8 +201,10 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 	userIDValue := uint(userIDUint)
 
 	maturePasswordAge := 49 * time.Hour
-	setPasswordAge := func(age time.Duration) {
-		s.setLatestPasswordHistory(userIDValue, time.Now().Add(-age))
+	setPasswordAge := func(age time.Duration) time.Time {
+		createdAt := time.Now().Add(-age)
+		s.setLatestPasswordHistory(userIDValue, createdAt)
+		return createdAt.Add(s.testServer.Cfg.Auth.MinPasswordAge)
 	}
 
 	buildPayload := func(currentPass, newPass, confirmation string) string {
@@ -222,6 +230,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		expectPasswordUpdated  bool
 		expectedSuccessfulPass string
 		passwordAge            time.Duration
+		verifyMinAgeMessage    bool
 	}{
 		{
 			name:         "пользователь не аутентифицирован",
@@ -264,14 +273,15 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 			passwordAge:  maturePasswordAge,
 		},
 		{
-			name:         "минимальный срок действия пароля",
-			userID:       userID,
-			token:        validToken,
-			currentPass:  currentPassword,
-			newPass:      "blockedPass123",
-			confirmation: "blockedPass123",
-			httpStatus:   http.StatusForbidden,
-			passwordAge:  time.Hour,
+			name:                "минимальный срок действия пароля",
+			userID:              userID,
+			token:               validToken,
+			currentPass:         currentPassword,
+			newPass:             "blockedPass123",
+			confirmation:        "blockedPass123",
+			httpStatus:          http.StatusForbidden,
+			passwordAge:         time.Hour,
+			verifyMinAgeMessage: true,
 		},
 		{
 			name:                   "валидный payload",
@@ -299,8 +309,9 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			var allowedChangeTime time.Time
 			if tt.passwordAge > 0 {
-				setPasswordAge(tt.passwordAge)
+				allowedChangeTime = setPasswordAge(tt.passwordAge)
 			}
 
 			payload := buildPayload(tt.currentPass, tt.newPass, tt.confirmation)
@@ -323,16 +334,33 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 
 			assert.Equal(t, tt.httpStatus, resp.StatusCode)
 
-			if tt.httpStatus == http.StatusOK {
-				body, err := io.ReadAll(resp.Body)
+			var body []byte
+			if tt.httpStatus == http.StatusOK || tt.verifyMinAgeMessage {
+				body, err = io.ReadAll(resp.Body)
 				assert.NoError(t, err)
+			}
 
+			if tt.httpStatus == http.StatusOK {
 				var updatePasswordResponse UpdatePasswordResponse
 				err = json.Unmarshal(body, &updatePasswordResponse)
 				assert.NoError(t, err)
 				assert.NotNil(t, updatePasswordResponse.Data)
 				assert.Equal(t, userID, updatePasswordResponse.Data.ID)
 				assert.Equal(t, userEmail, updatePasswordResponse.Data.Email)
+			}
+
+			if tt.verifyMinAgeMessage {
+				s.Require().False(allowedChangeTime.IsZero(), "ожидаемое время смены пароля должно быть установлено")
+				var updatePasswordError ErrorResponse
+				err = json.Unmarshal(body, &updatePasswordError)
+				assert.NoError(t, err)
+
+				expectedMessage := fmt.Sprintf(
+					"смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s",
+					s.testServer.Cfg.Auth.MinPasswordAge,
+					utils.FormatRuDate(allowedChangeTime),
+				)
+				assert.Equal(t, expectedMessage, updatePasswordError.Error)
 			}
 
 			if tt.expectPasswordUpdated {

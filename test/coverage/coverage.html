@@ -2705,7 +2705,7 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
         }</span>
 
         <span class="cov8" title="1">if userID != uint(req.Id) </span><span class="cov8" title="1">{
-                return nil, status.Error(codes.PermissionDenied, "Permission denied")
+                return nil, status.Error(codes.PermissionDenied, "permission denied")
         }</span>
 
         <span class="cov8" title="1">if err := req.ValidateAll(); err != nil </span><span class="cov8" title="1">{
@@ -2744,7 +2744,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
         }</span>
 
         <span class="cov8" title="1">if userID != uint(req.Id) </span><span class="cov8" title="1">{
-                return nil, status.Error(codes.PermissionDenied, "Permission denied")
+                return nil, status.Error(codes.PermissionDenied, "permission denied")
         }</span>
 
         <span class="cov8" title="1">if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
@@ -2771,7 +2771,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
                                                                                                       title="1">{
                 return nil, status.Error(
                         codes.PermissionDenied,
-                        fmt.Sprintf("Смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
+                        fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
                 )
         }</span>
 
@@ -2781,7 +2781,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
         }</span>
 
         <span class="cov8" title="1">if req.Password != req.PasswordConfirmation </span><span class="cov8" title="1">{
-                return nil, status.Error(codes.InvalidArgument, "Пароли не совпадают")
+                return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
         }</span>
 
         <span class="cov8" title="1">inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
