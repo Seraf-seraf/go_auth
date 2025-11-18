@@ -1,8 +1,10 @@
 package config
 
 import (
-	"fmt"
-	"github.com/joho/godotenv"
+	"log"
+	"path/filepath"
+	"sync"
+
 	"github.com/spf13/viper"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
@@ -12,10 +14,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"log"
-	"os"
-	"path/filepath"
-	"sync"
 )
 
 var (
@@ -35,28 +33,14 @@ var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config {
 	once.Do(func() {
-		path, err := utils.GetPathFromProjectRoot(".env")
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		if err = godotenv.Load(path); err != nil {
-			log.Fatalf("Ошибка загрузки .env: %v", err)
-		}
-
-		env := os.Getenv("APP_ENV")
-		if env == "" {
-			log.Fatal("APP_ENV must be set")
-		}
-
-		path, err = utils.GetPathFromProjectRoot("configs")
+		path, err := utils.GetPathFromProjectRoot("configs")
 		if err != nil {
 			log.Fatal(err)
 		}
 
 		configPath := filepath.Join(
 			path,
-			fmt.Sprintf("config.%s.yaml", env),
+			"config.yaml",
 		)
 		viper.SetConfigFile(configPath)
 		viper.SetConfigType("yaml")
