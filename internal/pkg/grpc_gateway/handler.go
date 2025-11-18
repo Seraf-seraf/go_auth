@@ -13,6 +13,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user"
@@ -22,12 +23,13 @@ import (
 )
 
 type GatewayDependencies struct {
-	Context       context.Context
-	Config        *config.Config
-	DBClient      *database.Client
-	RedisClient   *redis.Client
-	RepositoryMgr *manager.RepositoryManager
-	TokenService  *token.Service
+	Context                context.Context
+	Config                 *config.Config
+	DBClient               *database.Client
+	RedisClient            *redis.Client
+	RepositoryMgr          *manager.RepositoryManager
+	TokenService           *token.Service
+	PasswordHistoryService *passwordhistory.Service
 }
 
 func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
@@ -43,9 +45,14 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 		runtime.WithErrorHandler(errors.NewErrorHandler()),
 	)
 
-	err = a.RegisterAuthHandlerServer(
-		ctx, handler, auth.NewAuthService(deps.TokenService, deps.RepositoryMgr.UserRepo, deps.DBClient),
+	authService := auth.NewAuthService(
+		deps.TokenService,
+		deps.RepositoryMgr.UserRepo,
+		deps.DBClient,
+		deps.PasswordHistoryService,
 	)
+
+	err = a.RegisterAuthHandlerServer(ctx, handler, authService)
 	if err != nil {
 		return nil, err
 	}
@@ -55,7 +62,13 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 		return nil, err
 	}
 
-	err = u.RegisterUserHandlerServer(ctx, handler, user.NewUserService(deps.RepositoryMgr.UserRepo))
+	userService := user.NewUserService(
+		deps.RepositoryMgr.UserRepo,
+		deps.PasswordHistoryService,
+		deps.RepositoryMgr.RefreshTokenRepo,
+	)
+
+	err = u.RegisterUserHandlerServer(ctx, handler, userService)
 	if err != nil {
 		return nil, err
 	}

@@ -33,7 +33,7 @@ services:
 
   pgsql:
     restart: unless-stopped
-    image: postgres:latest
+    image: postgres:17
     env_file:
       - .env
     environment:
@@ -48,7 +48,7 @@ services:
       - ritm_sso
     healthcheck:
       test:
-        ["CMD", "pg_isready", "-q", "-d", "${DB_PASSWORD:-postgres}", "-U", "${DB_USERNAME:-postgres}",]
+        [ "CMD", "pg_isready", "-q", "-d", "${DB_DATABASE:-postgres}", "-U", "${DB_USERNAME:-postgres}" ]
       retries: 3
       timeout: 5s
 

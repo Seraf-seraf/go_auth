@@ -16,6 +16,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
 )
@@ -45,7 +46,10 @@ func NewTestServer(t *testing.T) *TestServer {
 			ResetPasswordTokenTTL: 15 * time.Minute,
 		},
 		Auth: &auth.Config{
-			MaxAttempts: 20,
+			MaxAttempts:          20,
+			PasswordHistoryLimit: 24,
+			MinPasswordAge:       48 * time.Hour,
+			MaxPasswordAge:       42 * 24 * time.Hour,
 		},
 	}
 
@@ -72,13 +76,21 @@ func NewTestServer(t *testing.T) *TestServer {
 	)
 	require.NoError(t, err)
 
+	passwordHistoryService, err := passwordhistory.NewService(
+		repoManager.PasswordHistoryRepo,
+		cfg.Auth.PasswordHistoryLimit,
+		cfg.Auth.MaxPasswordAge,
+	)
+	require.NoError(t, err)
+
 	deps := grpc_gateway.GatewayDependencies{
-		Context:       context.Background(),
-		Config:        cfg,
-		DBClient:      pgContainer.Client,
-		RedisClient:   redisContainer.Client,
-		RepositoryMgr: repoManager,
-		TokenService:  tokenService,
+		Context:                context.Background(),
+		Config:                 cfg,
+		DBClient:               pgContainer.Client,
+		RedisClient:            redisContainer.Client,
+		RepositoryMgr:          repoManager,
+		TokenService:           tokenService,
+		PasswordHistoryService: passwordHistoryService,
 	}
 
 	handler, err := grpc_gateway.NewGatewayHandler(deps)

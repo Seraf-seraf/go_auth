@@ -28,10 +28,11 @@ var authRoutes = map[Route]struct{}{
 }
 
 var protectedRoutes = map[Route]struct{}{
-	{http.MethodPost, "/api/v1/logout"}:         {},
-	{http.MethodPost, "/api/v1/refresh_tokens"}: {},
-	{http.MethodPost, "/api/v1/reset_password"}: {},
-	{http.MethodPatch, "/api/v1/users/{param}"}: {},
+	{http.MethodPost, "/api/v1/logout"}:                         {},
+	{http.MethodPost, "/api/v1/refresh_tokens"}:                 {},
+	{http.MethodPost, "/api/v1/reset_password"}:                 {},
+	{http.MethodPatch, "/api/v1/users/{param}"}:                 {},
+	{http.MethodPatch, "/api/v1/users/{param}/update_password"}: {},
 }
 
 func NewAuthMiddleware(

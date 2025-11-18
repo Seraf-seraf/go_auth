@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"log"
+	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"golang.org/x/crypto/bcrypt"
@@ -17,20 +19,23 @@ import (
 
 type Service struct {
 	a.AuthServer
-	userRepo interfaces.UserRepository
-	tokenSrv *token.Service
-	dbClient *database.Client
+	userRepo           interfaces.UserRepository
+	tokenSrv           *token.Service
+	dbClient           *database.Client
+	passwordHistorySvc *passwordhistory.Service
 }
 
 func NewAuthService(
 	tokenSrv *token.Service,
 	userRepo interfaces.UserRepository,
 	client *database.Client,
+	passwordHistorySvc *passwordhistory.Service,
 ) a.AuthServer {
 	return &Service{
-		userRepo: userRepo,
-		tokenSrv: tokenSrv,
-		dbClient: client,
+		userRepo:           userRepo,
+		tokenSrv:           tokenSrv,
+		dbClient:           client,
+		passwordHistorySvc: passwordHistorySvc,
 	}
 }
 
@@ -67,6 +72,11 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 	if err != nil {
 		log.Printf("Register: %v", err)
 		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	if err = s.passwordHistorySvc.StorePasswordHash(ctx, createdUser, string(hashedPassword)); err != nil {
+		log.Printf("Register StorePasswordHash: %v", err)
+		return nil, status.Error(codes.Internal, "failed to persist password history")
 	}
 
 	return s.generateTokenResponse(ctx, createdUser)
@@ -133,6 +143,15 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 		return nil, models.ErrUnauthenticated
 	}
 
+	latestPassword, err := s.passwordHistorySvc.GetLatestPassword(ctx, user)
+	if err != nil {
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	if latestPassword.ExpiresAt.Before(time.Now()) {
+		return nil, status.Error(codes.Unauthenticated, "Пароль истёк, требуется смена пароля")
+	}
+
 	err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
 	if err != nil {
 		log.Printf("RefreshTokens: %v", err)
@@ -156,6 +175,10 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
 	accessToken, refreshToken, err := s.generateTokens(ctx, user)
 	if err != nil {
 		return nil, err
+	}
+
+	if accessToken == nil || refreshToken == nil {
+		return nil, status.Error(codes.Internal, "пустые токены")
 	}
 
 	return &a.TokenResponse{

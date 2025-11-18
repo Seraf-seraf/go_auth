@@ -8,8 +8,9 @@ import (
 
 type User struct {
 	gorm.Model
-	Email    string `gorm:"type:varchar(255);unique;not null"`
-	Password string `gorm:"type:text;not null"`
+	Email                  string `gorm:"type:varchar(255);unique;not null"`
+	Password               string `gorm:"type:text;not null"`
+	CanForceUpdatePassword bool   `gorm:"not null"`
 }
 
 var (

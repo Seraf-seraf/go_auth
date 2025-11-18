@@ -2,6 +2,7 @@ package interfaces
 
 import (
 	"context"
+	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
@@ -30,4 +31,10 @@ type UserRepository interface {
 type JwkRepository interface {
 	SaveJwk(context.Context, *auth.JWK) error
 	GetJwkSet(context.Context) ([]*auth.JWK, error)
+}
+
+type PasswordHistoryRepository interface {
+	SavePasswordHash(context.Context, uint, string, time.Time) error
+	GetLatestPasswords(context.Context, uint, int) ([]*models.PasswordHistory, error)
+	TrimPasswordHistory(context.Context, uint, int) error
 }
