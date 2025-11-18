@@ -10,29 +10,19 @@ database:
   database: "postgres"
   username: "postgres"
   password: "postgres"
-  client_private_key_path: ""
-  client_public_key_path: ""
-  ssl_mode: "disable"
 
 http_server:
   host: "0.0.0.0"
   port: 8080
   request_per_min: 50
-  private_key_path: ""
-  public_key_path: ""
-  insecure_skip_verify: true
 
 tokens:
   access_ttl: 15m
   refresh_ttl: 24h
   refresh_token_limit: 3
   jwk_ttl: 48h
-  reset_password_token_ttl: 10m
 
 redis:
   host: "redis"
   port: 6379
   password: redis
-  client_private_key_path: ""
-  client_public_key_path: ""
-  insecure_skip_verify: true
