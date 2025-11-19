@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"gorm.io/gorm"
 )
 

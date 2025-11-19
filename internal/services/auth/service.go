@@ -10,7 +10,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
+	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"

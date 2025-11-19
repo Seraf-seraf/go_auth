@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
 
 type AuthServiceTestSuite struct {
@@ -373,9 +373,9 @@ func (s *AuthServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.
 func (s *AuthServiceTestSuite) activateUser(email, currentPassword, newPassword string) {
 	s.T().Helper()
 
-	user := s.findUserByEmail(email)
 	payload := fmt.Sprintf(
-		`{"currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		email,
 		currentPassword,
 		newPassword,
 		newPassword,
@@ -383,7 +383,7 @@ func (s *AuthServiceTestSuite) activateUser(email, currentPassword, newPassword 
 
 	req, err := http.NewRequest(
 		http.MethodPost,
-		fmt.Sprintf("%s/api/v1/users/%d/activate", s.testServer.Server.URL, user.ID),
+		fmt.Sprintf("%s/api/v1/users/activate", s.testServer.Server.URL),
 		strings.NewReader(payload),
 	)
 	s.Require().NoError(err)

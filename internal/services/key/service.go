@@ -12,7 +12,7 @@ import (
 	"github.com/google/uuid"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

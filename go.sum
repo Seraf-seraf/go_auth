@@ -184,8 +184,14 @@ github.com/tklauser/numcpus v0.10.0 h1:18njr6LDBk1zuna922MgdjQuJFjrdppsZG60sHGfj
 github.com/tklauser/numcpus v0.10.0/go.mod h1:BiTKazU708GQTYF4mB+cmlpT2Is1gLk7XVuEeem8LsQ=
 github.com/yusufpapurcu/wmi v1.2.4 h1:zFUKzehAFReQwLys1b/iSMl+JQGSCSjtVqQn9bBrPo0=
 github.com/yusufpapurcu/wmi v1.2.4/go.mod h1:SBZ9tNy3G9/m5Oi98Zks0QjeHVDvuK0qfxQmPyzfmi0=
-gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2 v2.0.0 h1:vp/wmlADJcDYrYAyqplYx1Rl4KOILXrCtSsmBogOvSA=
-gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2 v2.0.0/go.mod h1:AzC6jPfMpRd4ApTKZR64aBLuCutt2xheJbzJ0Wp4PoQ=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.0.0 h1:7Qv62HMwfQfHqpp4fcX9mSSYYyhseLs1oifEWjgXH00=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.0.0/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.0 h1:TMEAylQZcdNOw0hidVnWruuI1GhyAsbs4J8pTzb13YQ=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.0/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.1 h1:EhVB3diwGV0xZYrBBMG8bGSBwU93yRrApAXIZkk7NcI=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.1/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.2 h1:jhosjsgfqpULLRlvmNAora8E4qOvGDCcGPMKpYP5Jvg=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.2/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
 go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=
 go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.63.0 h1:RbKq8BG0FI8OiXhBfcRtqqHcZcka+gU3cskNuf05R18=

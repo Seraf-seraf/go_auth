@@ -16,7 +16,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
 
 type UpdateUserResponse struct {
@@ -86,73 +86,36 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 	registeredUser := s.findUserByEmail(userEmail)
 	userID := strconv.FormatUint(uint64(registeredUser.ID), 10)
 
-	s.activateUser(userID, initialPassword, activatedPassword)
+	s.activateUser(userEmail, initialPassword, activatedPassword)
 	tokenResp := s.loginUser(userEmail, activatedPassword)
-
-	anotherUserEmail := "test_update_user_another@test.com"
-	anotherUserPassword := "password456"
-	req, err = http.NewRequest(
-		http.MethodPost,
-		s.testServer.Server.URL+"/api/v1/register",
-		strings.NewReader(
-			fmt.Sprintf(
-				`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
-				anotherUserEmail,
-				anotherUserPassword,
-				anotherUserPassword,
-			),
-		),
-	)
-	assert.NoError(t, err)
-	req.Header.Set("Content-Type", "application/json")
-
-	resp, err = client.Do(req)
-	assert.NoError(t, err)
-	defer resp.Body.Close()
-	_, err = io.ReadAll(resp.Body)
-	assert.NoError(t, err)
-
-	anotherRegisteredUser := s.findUserByEmail(anotherUserEmail)
-	anotherUserID := strconv.FormatUint(uint64(anotherRegisteredUser.ID), 10)
+	validToken := "Bearer " + tokenResp.AccessToken
 
 	tests := []struct {
 		name       string
-		userID     string
 		email      string
 		token      string
 		httpStatus int
 	}{
 		{
 			name:       "валидный payload",
-			userID:     userID,
 			email:      "test123@test.com",
-			token:      "Bearer " + tokenResp.AccessToken,
+			token:      validToken,
 			httpStatus: http.StatusOK,
 		},
 		{
-			name:       "валидный email",
-			userID:     userID,
+			name:       "валидный текущий email",
 			email:      "test@test.com",
-			token:      "Bearer " + tokenResp.AccessToken,
+			token:      validToken,
 			httpStatus: http.StatusOK,
 		},
 		{
 			name:       "неверный формат почты",
-			userID:     userID,
 			email:      "testtest.com",
-			token:      "Bearer " + tokenResp.AccessToken,
+			token:      validToken,
 			httpStatus: http.StatusBadRequest,
 		},
 		{
-			name:       "другой id пользователя",
-			userID:     anotherUserID,
-			email:      "test@test.com",
-			token:      "Bearer " + tokenResp.AccessToken,
-			httpStatus: http.StatusForbidden,
-		},
-		{
 			name:       "пользователь не аутентифицирован",
-			userID:     userID,
 			token:      "",
 			email:      "test@test.com",
 			httpStatus: http.StatusUnauthorized,
@@ -163,14 +126,16 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 		t.Run(tt.name, func(t *testing.T) {
 			req, err = http.NewRequest(
 				http.MethodPatch,
-				s.testServer.Server.URL+"/api/v1/users/"+tt.userID,
+				s.testServer.Server.URL+"/api/v1/users",
 				strings.NewReader(
 					fmt.Sprintf(`{"email": "%s"}`, tt.email),
 				),
 			)
 			assert.NoError(t, err)
 			req.Header.Set("Content-Type", "application/json")
-			req.Header.Set("Authorization", tt.token)
+			if tt.token != "" {
+				req.Header.Set("Authorization", tt.token)
+			}
 
 			client = http.Client{}
 			resp, err := client.Do(req)
@@ -186,7 +151,7 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 				var updateUserResponse UpdateUserResponse
 				err = json.Unmarshal(body, &updateUserResponse)
 				assert.NoError(t, err)
-				assert.Equal(t, tt.userID, updateUserResponse.Data.ID.String())
+				assert.Equal(t, userID, updateUserResponse.Data.ID.String())
 				assert.Equal(t, tt.email, updateUserResponse.Data.Email)
 			}
 		})
@@ -228,7 +193,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 	userID := strconv.FormatUint(uint64(registeredUser.ID), 10)
 	userIDValue := uint(registeredUser.ID)
 
-	s.activateUser(userID, originalPassword, activatedPassword)
+	s.activateUser(userEmail, originalPassword, activatedPassword)
 	currentPassword = activatedPassword
 	tokenResp := s.loginUser(userEmail, currentPassword)
 
@@ -261,20 +226,25 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 	anotherUserIDValue := uint(anotherRegisteredUser.ID)
 
 	maturePasswordAge := 49 * time.Hour
-	setPasswordAge := func(targetUserID uint, age time.Duration) time.Time {
+	userLookup := map[string]struct {
+		idStr string
+		id    uint
+	}{
+		userEmail:        {idStr: userID, id: userIDValue},
+		anotherUserEmail: {idStr: anotherUserID, id: anotherUserIDValue},
+	}
+	setPasswordAge := func(email string, age time.Duration) time.Time {
+		meta, ok := userLookup[email]
+		s.Require().True(ok, "unknown email %s", email)
 		createdAt := time.Now().Add(-age)
-		s.setLatestPasswordHistory(targetUserID, createdAt)
+		s.setLatestPasswordHistory(meta.id, createdAt)
 		return createdAt.Add(s.testServer.Cfg.Auth.MinPasswordAge)
 	}
 
-	userIDLookup := map[string]uint{
-		userID:        userIDValue,
-		anotherUserID: anotherUserIDValue,
-	}
-
-	buildPayload := func(currentPass, newPass, confirmation string) string {
+	buildPayload := func(email, currentPass, newPass, confirmation string) string {
 		return fmt.Sprintf(
-			`{"currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+			`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+			email,
 			currentPass,
 			newPass,
 			confirmation,
@@ -286,7 +256,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 
 	tests := []struct {
 		name                   string
-		userID                 string
+		email                  string
 		token                  string
 		currentPass            string
 		newPass                string
@@ -299,7 +269,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 	}{
 		{
 			name:         "пользователь не аутентифицирован",
-			userID:       userID,
+			email:        userEmail,
 			token:        "",
 			currentPass:  currentPassword,
 			newPass:      newPassword,
@@ -309,7 +279,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		},
 		{
 			name:         "другой id пользователя",
-			userID:       anotherUserID,
+			email:        anotherUserEmail,
 			token:        validToken,
 			currentPass:  anotherUserPassword,
 			newPass:      newPassword,
@@ -319,7 +289,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		},
 		{
 			name:         "неверный текущий пароль",
-			userID:       userID,
+			email:        userEmail,
 			token:        validToken,
 			currentPass:  "wrongpass123",
 			newPass:      newPassword,
@@ -329,7 +299,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		},
 		{
 			name:         "подтверждение пароля не совпадает",
-			userID:       userID,
+			email:        userEmail,
 			token:        validToken,
 			currentPass:  currentPassword,
 			newPass:      newPassword,
@@ -339,7 +309,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		},
 		{
 			name:                "минимальный срок действия пароля",
-			userID:              userID,
+			email:               userEmail,
 			token:               validToken,
 			currentPass:         currentPassword,
 			newPass:             "blockedPass123",
@@ -350,7 +320,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		},
 		{
 			name:                   "валидный payload",
-			userID:                 userID,
+			email:                  userEmail,
 			token:                  validToken,
 			currentPass:            currentPassword,
 			newPass:                newPassword,
@@ -362,7 +332,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		},
 		{
 			name:         "пароль уже использовался ранее",
-			userID:       userID,
+			email:        userEmail,
 			token:        validToken,
 			currentPass:  newPassword,
 			newPass:      originalPassword,
@@ -376,16 +346,14 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 		t.Run(tt.name, func(t *testing.T) {
 			var allowedChangeTime time.Time
 			if tt.passwordAge > 0 {
-				targetUserID, ok := userIDLookup[tt.userID]
-				s.Require().True(ok, "неизвестный пользователь %s", tt.userID)
-				allowedChangeTime = setPasswordAge(targetUserID, tt.passwordAge)
+				allowedChangeTime = setPasswordAge(tt.email, tt.passwordAge)
 			}
 
-			payload := buildPayload(tt.currentPass, tt.newPass, tt.confirmation)
+			payload := buildPayload(tt.email, tt.currentPass, tt.newPass, tt.confirmation)
 
 			req, err := http.NewRequest(
 				http.MethodPatch,
-				fmt.Sprintf("%s/api/v1/users/%s/update_password", s.testServer.Server.URL, tt.userID),
+				fmt.Sprintf("%s/api/v1/users/update_password", s.testServer.Server.URL),
 				strings.NewReader(payload),
 			)
 			assert.NoError(t, err)
@@ -412,8 +380,10 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 				err = json.Unmarshal(body, &updatePasswordResponse)
 				assert.NoError(t, err)
 				assert.NotNil(t, updatePasswordResponse.Data)
-				assert.Equal(t, userID, updatePasswordResponse.Data.ID.String())
-				assert.Equal(t, userEmail, updatePasswordResponse.Data.Email)
+				meta, ok := userLookup[tt.email]
+				s.Require().True(ok, "неизвестный пользователь %s", tt.email)
+				assert.Equal(t, meta.idStr, updatePasswordResponse.Data.ID.String())
+				assert.Equal(t, tt.email, updatePasswordResponse.Data.Email)
 			}
 
 			if tt.verifyMinAgeMessage {
@@ -505,10 +475,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword_CanForceUserCanBeUpdatedBy
 	_, err = io.ReadAll(resp.Body)
 	assert.NoError(t, err)
 
-	adminUser := s.findUserByEmail(adminEmail)
-	adminUserID := strconv.FormatUint(uint64(adminUser.ID), 10)
-
-	s.activateUser(adminUserID, adminPassword, adminActivatedPassword)
+	s.activateUser(adminEmail, adminPassword, adminActivatedPassword)
 	adminToken := s.loginUser(adminEmail, adminActivatedPassword)
 
 	targetEmail := "force_target_user@test.com"
@@ -538,20 +505,26 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword_CanForceUserCanBeUpdatedBy
 	targetID := strconv.FormatUint(uint64(targetUser.ID), 10)
 	userIDValue := uint(targetUser.ID)
 
+	targetActivatedPassword := "targetPass456"
+	s.activateUser(targetEmail, targetPassword, targetActivatedPassword)
+
 	s.setForcePasswordUpdate(userIDValue, true)
+	refreshedTarget := s.findUserByEmail(targetEmail)
+	s.Require().True(refreshedTarget.CanForceUpdatePassword, "force flag must be set for target user")
 	s.setLatestPasswordHistory(userIDValue, time.Now())
 
 	newTargetPassword := "NewTargetPass456"
 	payload := fmt.Sprintf(
-		`{"currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
-		targetPassword,
+		`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		targetEmail,
+		targetActivatedPassword,
 		newTargetPassword,
 		newTargetPassword,
 	)
 
 	req, err = http.NewRequest(
 		http.MethodPatch,
-		fmt.Sprintf("%s/api/v1/users/%s/update_password", s.testServer.Server.URL, targetID),
+		fmt.Sprintf("%s/api/v1/users/update_password", s.testServer.Server.URL),
 		strings.NewReader(payload),
 	)
 	assert.NoError(t, err)
@@ -563,10 +536,12 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword_CanForceUserCanBeUpdatedBy
 	assert.NoError(t, err)
 	defer resp.Body.Close()
 
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-
 	body, err := io.ReadAll(resp.Body)
 	assert.NoError(t, err)
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("unexpected status %d body: %s", resp.StatusCode, body)
+	}
 
 	var updatePasswordResponse UpdatePasswordResponse
 	assert.NoError(t, json.Unmarshal(body, &updatePasswordResponse))
@@ -594,7 +569,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword_CanForceUserCanBeUpdatedBy
 	}
 
 	assert.Equal(t, http.StatusOK, assertPasswordStatus(newTargetPassword))
-	assert.Equal(t, http.StatusUnauthorized, assertPasswordStatus(targetPassword))
+	assert.Equal(t, http.StatusUnauthorized, assertPasswordStatus(targetActivatedPassword))
 }
 
 func (s *UserServiceTestSuite) TestUpdateUserPassword_ForceUpdateUserBypassesMinAge() {
@@ -630,16 +605,16 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword_ForceUpdateUserBypassesMin
 	assert.NoError(t, err)
 
 	registeredUser := s.findUserByEmail(userEmail)
-	userID := strconv.FormatUint(uint64(registeredUser.ID), 10)
 
-	s.activateUser(userID, originalPassword, activatedPassword)
+	s.activateUser(userEmail, originalPassword, activatedPassword)
 	currentPassword = activatedPassword
 	tokenResp := s.loginUser(userEmail, currentPassword)
 
 	s.setForcePasswordUpdate(uint(registeredUser.ID), true)
 
 	payload := fmt.Sprintf(
-		`{"currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		userEmail,
 		currentPassword,
 		newPassword,
 		newPassword,
@@ -647,7 +622,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword_ForceUpdateUserBypassesMin
 
 	updateReq, err := http.NewRequest(
 		http.MethodPatch,
-		fmt.Sprintf("%s/api/v1/users/%s/update_password", s.testServer.Server.URL, userID),
+		fmt.Sprintf("%s/api/v1/users/update_password", s.testServer.Server.URL),
 		strings.NewReader(payload),
 	)
 	assert.NoError(t, err)
@@ -692,7 +667,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 		currentPassword   string
 		newPassword       string
 		confirmation      string
-		setup             func(userID string, registerPassword string)
+		setup             func(email string, registerPassword string)
 		expectedHTTPCode  int
 		expectedErrorText string
 	}
@@ -730,8 +705,8 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			currentPassword:  "activatePass111",
 			newPassword:      "activatePass222",
 			confirmation:     "activatePass222",
-			setup: func(userID string, registerPassword string) {
-				s.activateUser(userID, registerPassword, "activatePass999")
+			setup: func(email string, registerPassword string) {
+				s.activateUser(email, registerPassword, "activatePass999")
 			},
 			expectedHTTPCode:  http.StatusBadRequest,
 			expectedErrorText: "пользователь уже активирован",
@@ -777,11 +752,12 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			userID := strconv.FormatUint(uint64(user.ID), 10)
 
 			if tt.setup != nil {
-				tt.setup(userID, tt.registerPassword)
+				tt.setup(email, tt.registerPassword)
 			}
 
 			payload := fmt.Sprintf(
-				`{"currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+				`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+				email,
 				tt.currentPassword,
 				tt.newPassword,
 				tt.confirmation,
@@ -789,7 +765,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 
 			req, err := http.NewRequest(
 				http.MethodPost,
-				fmt.Sprintf("%s/api/v1/users/%s/activate", s.testServer.Server.URL, userID),
+				fmt.Sprintf("%s/api/v1/users/activate", s.testServer.Server.URL),
 				strings.NewReader(payload),
 			)
 			assert.NoError(t, err)
@@ -851,14 +827,15 @@ func (s *UserServiceTestSuite) TestProtectedRoutesRequireActiveUser() {
 	assert.NoError(t, err)
 
 	user := s.findUserByEmail(userEmail)
-	userID := strconv.FormatUint(uint64(user.ID), 10)
 
-	tokenResp := s.loginUser(userEmail, originalPassword)
+	s.activateUser(userEmail, originalPassword, activatedPassword)
+	tokenResp := s.loginUser(userEmail, activatedPassword)
+	s.setUserActive(uint(user.ID), false)
 	updateEmail := "inactive_user_updated@test.com"
 
 	updateReq, err := http.NewRequest(
 		http.MethodPatch,
-		fmt.Sprintf("%s/api/v1/users/%s", s.testServer.Server.URL, userID),
+		fmt.Sprintf("%s/api/v1/users", s.testServer.Server.URL),
 		strings.NewReader(fmt.Sprintf(`{"email": "%s"}`, updateEmail)),
 	)
 	assert.NoError(t, err)
@@ -877,12 +854,12 @@ func (s *UserServiceTestSuite) TestProtectedRoutesRequireActiveUser() {
 	assert.NoError(t, json.Unmarshal(body, &errResp))
 	assert.Equal(t, models.ErrUserIsNotActivated.Error(), errResp.Error)
 
-	s.activateUser(userID, originalPassword, activatedPassword)
+	s.setUserActive(uint(user.ID), true)
 	tokenResp = s.loginUser(userEmail, activatedPassword)
 
 	updateReq, err = http.NewRequest(
 		http.MethodPatch,
-		fmt.Sprintf("%s/api/v1/users/%s", s.testServer.Server.URL, userID),
+		fmt.Sprintf("%s/api/v1/users", s.testServer.Server.URL),
 		strings.NewReader(fmt.Sprintf(`{"email": "%s"}`, updateEmail)),
 	)
 	assert.NoError(t, err)
@@ -892,10 +869,13 @@ func (s *UserServiceTestSuite) TestProtectedRoutesRequireActiveUser() {
 	updateResp, err = client.Do(updateReq)
 	assert.NoError(t, err)
 
-	assert.Equal(t, http.StatusOK, updateResp.StatusCode)
 	body, err = io.ReadAll(updateResp.Body)
 	assert.NoError(t, err)
 	updateResp.Body.Close()
+
+	if updateResp.StatusCode != http.StatusOK {
+		t.Fatalf("unexpected status %d body: %s", updateResp.StatusCode, body)
+	}
 
 	var updateUserResponse UpdateUserResponse
 	assert.NoError(t, json.Unmarshal(body, &updateUserResponse))
@@ -927,6 +907,16 @@ func (s *UserServiceTestSuite) setForcePasswordUpdate(userID uint, enabled bool)
 	s.Require().NoError(err)
 }
 
+func (s *UserServiceTestSuite) setUserActive(userID uint, active bool) {
+	s.T().Helper()
+
+	err := s.testServer.DatabaseClient.DB.
+		Model(&models.User{}).
+		Where("id = ?", userID).
+		Update("is_active", active).Error
+	s.Require().NoError(err)
+}
+
 func (s *UserServiceTestSuite) loginUser(email, password string) auth.TokenResponse {
 	s.T().Helper()
 
@@ -955,11 +945,12 @@ func (s *UserServiceTestSuite) loginUser(email, password string) auth.TokenRespo
 	return tokenResp
 }
 
-func (s *UserServiceTestSuite) activateUser(userID, currentPassword, newPassword string) UpdatePasswordResponse {
+func (s *UserServiceTestSuite) activateUser(email, currentPassword, newPassword string) UpdatePasswordResponse {
 	s.T().Helper()
 
 	payload := fmt.Sprintf(
-		`{"currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		email,
 		currentPassword,
 		newPassword,
 		newPassword,
@@ -967,7 +958,7 @@ func (s *UserServiceTestSuite) activateUser(userID, currentPassword, newPassword
 
 	req, err := http.NewRequest(
 		http.MethodPost,
-		fmt.Sprintf("%s/api/v1/users/%s/activate", s.testServer.Server.URL, userID),
+		fmt.Sprintf("%s/api/v1/users/activate", s.testServer.Server.URL),
 		strings.NewReader(payload),
 	)
 	s.Require().NoError(err)

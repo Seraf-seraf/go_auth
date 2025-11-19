@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/ping"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
 )
 
 func TestPing(t *testing.T) {

@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"github.com/go-redis/redis_rate/v10"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
@@ -34,11 +32,11 @@ var authRoutes = map[Route]struct{}{
 }
 
 var protectedRoutes = map[Route]struct{}{
-	{http.MethodPost, "/api/v1/logout"}:                         {},
-	{http.MethodPost, "/api/v1/refresh_tokens"}:                 {},
-	{http.MethodPost, "/api/v1/reset_password"}:                 {},
-	{http.MethodPatch, "/api/v1/users/{param}"}:                 {},
-	{http.MethodPatch, "/api/v1/users/{param}/update_password"}: {},
+	{http.MethodPost, "/api/v1/logout"}:                 {},
+	{http.MethodPost, "/api/v1/refresh_tokens"}:         {},
+	{http.MethodPost, "/api/v1/reset_password"}:         {},
+	{http.MethodPatch, "/api/v1/users"}:                 {},
+	{http.MethodPatch, "/api/v1/users/update_password"}: {},
 }
 
 func NewAuthMiddleware(
@@ -138,21 +136,6 @@ func isAuthRoute(method, path string) bool {
 }
 
 func isProtectedRoute(method, path string) bool {
-	normalized := normalizePath(path)
-	_, ok := protectedRoutes[Route{method, normalized}]
+	_, ok := protectedRoutes[Route{method, path}]
 	return ok
-}
-
-func normalizePath(path string) string {
-	parts := strings.Split(path, "/")
-	for i, part := range parts {
-		if part == "" {
-			continue
-		}
-		if _, err := strconv.Atoi(part); err == nil {
-			parts[i] = "{param}"
-			continue
-		}
-	}
-	return strings.Join(parts, "/")
 }

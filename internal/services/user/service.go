@@ -12,7 +12,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
-	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/user"
+	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -44,17 +44,13 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
 		return nil, status.Error(codes.Internal, "user ID not found")
 	}
 
-	if userID != uint(req.Id) {
-		return nil, status.Error(codes.PermissionDenied, "permission denied")
-	}
-
 	if err := req.ValidateAll(); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	existingUser, err := s.userRepo.FindById(ctx, uint(req.Id))
+	existingUser, err := s.userRepo.FindById(ctx, userID)
 	if err != nil {
-		return nil, models.ErrUnauthenticated
+		return nil, models.ErrUserNotFound
 	}
 
 	if req.Email != nil {
@@ -87,9 +83,9 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	existingUser, err := s.userRepo.FindById(ctx, uint(req.Id))
+	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil {
-		return nil, models.ErrUnauthenticated
+		return nil, models.ErrUserNotFound
 	}
 
 	latestPassword, err := s.passwordHistorySvc.GetLatestPassword(ctx, existingUser)
@@ -104,7 +100,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	formatted := utils.FormatRuDate(allowedChangeTime)
 
 	if !existingUser.CanForceUpdatePassword {
-		if userID != uint(req.Id) {
+		if userID != existingUser.ID {
 			return nil, status.Error(codes.PermissionDenied, "permission denied")
 		}
 
@@ -173,7 +169,7 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	existingUser, err := s.userRepo.FindById(ctx, uint(req.Id))
+	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil {
 		return nil, err
 	}
