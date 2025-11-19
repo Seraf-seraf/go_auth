@@ -164,3 +164,68 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		},
 	}, nil
 }
+
+func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) (*u.UpdatePasswordResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	existingUser, err := s.userRepo.FindById(ctx, uint(req.Id))
+	if err != nil {
+		return nil, err
+	}
+
+	if existingUser.IsActive {
+		return nil, status.Error(codes.FailedPrecondition, "пользователь уже активирован")
+	}
+
+	if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
+		return nil, models.ErrInvalidCredentials
+	}
+
+	if req.Password != req.PasswordConfirmation {
+		return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
+	}
+
+	inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
+	if err != nil {
+		log.Printf("ActivateUser IsPasswordInHistory: %v", err)
+		return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
+	}
+
+	if inHistory {
+		return nil, status.Error(codes.InvalidArgument, "нельзя использовать последние пароли")
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		log.Printf("ActivateUser GenerateFromPassword: %v", err)
+		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	existingUser.Password = string(hashedPassword)
+	existingUser.IsActive = true
+
+	if _, err = s.userRepo.UpdateUser(ctx, existingUser); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil {
+		log.Printf("ActivateUser StorePasswordHash: %v", err)
+		return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
+	}
+
+	if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil {
+		log.Printf("ActivateUser DeleteUserTokens: %v", err)
+		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
+	}
+
+	return &u.UpdatePasswordResponse{
+		Data: &u.UserDTO{
+			Id:        uint64(existingUser.ID),
+			Email:     existingUser.Email,
+			CreatedAt: timestamppb.New(existingUser.CreatedAt),
+			UpdatedAt: timestamppb.New(existingUser.UpdatedAt),
+		},
+	}, nil
+}

@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -11,8 +12,10 @@ import (
 	"github.com/go-redis/redis_rate/v10"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"google.golang.org/grpc/codes"
 )
@@ -21,6 +24,8 @@ type Route struct {
 	Method string
 	Path   string
 }
+
+var ErrUserRepositoryIsNil = errors.New("user repository is nil")
 
 var authRoutes = map[Route]struct{}{
 	{http.MethodPost, "/api/v1/login"}:    {},
@@ -39,6 +44,7 @@ func NewAuthMiddleware(
 	cfg *config.Config,
 	redisClient *redis2.Client,
 	tokenService *token.Service,
+	userRepo interfaces.UserRepository,
 ) (runtime.Middleware, error) {
 	if redisClient == nil {
 		return nil, redis2.ErrRedisClientIsNil
@@ -49,6 +55,9 @@ func NewAuthMiddleware(
 	if cfg == nil {
 		return nil, config.ErrConfigIsNil
 	}
+	if userRepo == nil {
+		return nil, ErrUserRepositoryIsNil
+	}
 
 	return func(next runtime.HandlerFunc) runtime.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request, pathParams map[string]string) {
@@ -58,7 +67,7 @@ func NewAuthMiddleware(
 			if isAuthRoute(r.Method, path) {
 				clientIP := r.RemoteAddr
 				if clientIP == "" {
-					errors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
+					pkgerrors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
 					return
 				}
 
@@ -69,11 +78,11 @@ func NewAuthMiddleware(
 
 				res, err := limiter.Allow(ctx, key, limit)
 				if err != nil {
-					errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
+					pkgerrors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
 					return
 				}
 				if res.Allowed == 0 {
-					errors.ErrorJsonWrapper(w, "превышено кол-во попыток аутентификации", codes.ResourceExhausted)
+					pkgerrors.ErrorJsonWrapper(w, "превышено кол-во попыток аутентификации", codes.ResourceExhausted)
 					return
 				}
 			}
@@ -86,19 +95,31 @@ func NewAuthMiddleware(
 			extractedToken, tokenType, err := Extract(r)
 			if err != nil {
 				log.Printf("Extract: %v", err)
-				errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
 				return
 			}
 
 			tokenWithPayload, err := tokenService.ValidateTokenByType(ctx, extractedToken, tokenType)
 			if err != nil {
-				errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
 				return
 			}
 
 			userID, err := tokenWithPayload.GetUserID()
 			if err != nil {
-				errors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+				pkgerrors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+				return
+			}
+
+			user, err := userRepo.FindById(ctx, userID)
+			if err != nil {
+				log.Printf("NewAuthMiddleware FindById: %v", err)
+				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				return
+			}
+
+			if !user.IsActive {
+				pkgerrors.ErrorJsonWrapper(w, models.ErrUserIsNotActivated.Error(), codes.PermissionDenied)
 				return
 			}
 
