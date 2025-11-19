@@ -39,4 +39,4 @@ COPY --from=builder /go/src/app/internal/database/migrations ./internal/database
 
 USER $USER
 
-ENTRYPOINT ["/app/tools", "migrate", "up", "&&", "/app/server"]
+ENTRYPOINT ["sh", "-c", "/app/tools migrate up && exec /app/server"]
