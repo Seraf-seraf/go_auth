@@ -1,4 +1,3 @@
-# --------------------------------------BUILDER-------------------------------------------------------
 FROM --platform=${BUILDPLATFORM} registry.event-horizon.systems/tasurtspb/infra/golang:1.24 AS builder
 
 ARG CI_SERVER_HOST
@@ -22,9 +21,7 @@ RUN go mod download
 RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 RUN go build -a -o bin/app cmd/app/main.go
 RUN go build -a -o bin/tools cmd/tools/main.go
-#RUN /go/src/app/bin/tools migrate - перенести в докер компос entrypoint
 
-# --------------------------------------WORKER-------------------------------------------------------
 FROM registry.event-horizon.systems/tasurtspb/infra/alpine:3.22
 
 ARG USER=app
@@ -42,4 +39,4 @@ COPY --from=builder /go/src/app/internal/database/migrations ./internal/database
 
 USER $USER
 
-ENTRYPOINT ["/app/tools", "migrate", "&&", "/app/bin/app"]
+ENTRYPOINT ["/app/tools", "migrate", "up", "&&", "/app/bin/app"]
