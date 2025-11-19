@@ -2,12 +2,14 @@ package grpc_gateway
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-	"golang.org/x/net/http2"
-	"log"
 	"net"
 	"net/http"
 	"time"
+
+	"go.uber.org/zap"
+	"golang.org/x/net/http2"
+
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 )
 
 type Server struct {
@@ -16,6 +18,7 @@ type Server struct {
 }
 
 func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) {
+	const appCtx = "grpc_gateway.NewServer"
 	httpServer := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.HttpServer.Port),
 		Handler:           handler,
@@ -34,7 +37,7 @@ func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) {
 	}
 
 	if err := http2.ConfigureServer(httpServer, http2Server); err != nil {
-		log.Fatalf("Ошибка настройки HTTP/2: %v", err)
+		zap.L().Fatal(appCtx+": ошибка настройки HTTP/2", zap.Error(err))
 	}
 
 	return &Server{
@@ -44,32 +47,35 @@ func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) {
 }
 
 func (s *Server) GetListener() net.Listener {
+	const appCtx = "grpc_gateway.Server.GetListener"
 	l, err := net.Listen("tcp", net.JoinHostPort(s.cfg.HttpServer.Host, s.cfg.HttpServer.Port))
 	if err != nil {
-		log.Fatalf("Ошибка создания HTTP слушателя: %v", err)
+		zap.L().Fatal(appCtx+": ошибка создания слушателя", zap.Error(err))
 	}
 
 	return l
 }
 
 func (s *Server) Serve(lis net.Listener) {
-	log.Printf("HTTP сервер запущен на %s", s.Server.Addr)
+	const appCtx = "grpc_gateway.Server.Serve"
+	zap.L().Info(appCtx+": HTTP сервер запущен", zap.String("addr", s.Server.Addr))
 
 	if err := s.Server.Serve(lis); err != nil {
-		log.Printf("Ошибка запуска HTTP сервера: %v", err)
+		zap.L().Error(appCtx+": ошибка запуска HTTP сервера", zap.Error(err))
 	}
 }
 
 func (s *Server) Shutdown() {
-	log.Println("Остановка HTTP сервера...")
+	const appCtx = "grpc_gateway.Server.Shutdown"
+	zap.L().Info(appCtx + ": остановка HTTP сервера")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	if err := s.Server.Shutdown(ctx); err != nil {
-		log.Printf("Ошибка при завершении сервера: %v", err)
+		zap.L().Error(appCtx+": ошибка при завершении сервера", zap.Error(err))
 		return
 	}
 
-	log.Println("Сервер успешно остановлен")
+	zap.L().Info(appCtx + ": сервер успешно остановлен")
 }

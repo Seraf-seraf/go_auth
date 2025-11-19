@@ -4,20 +4,21 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"github.com/go-redis/redis_rate/v10"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"go.uber.org/zap"
+	"google.golang.org/grpc/codes"
+
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	"google.golang.org/grpc/codes"
 )
 
 type Route struct {
@@ -46,6 +47,7 @@ func NewAuthMiddleware(
 	tokenService *token.Service,
 	userRepo interfaces.UserRepository,
 ) (runtime.Middleware, error) {
+	const appCtx = "grpc_gateway.middleware.auth.NewAuthMiddleware"
 	if redisClient == nil {
 		return nil, redis2.ErrRedisClientIsNil
 	}
@@ -94,7 +96,7 @@ func NewAuthMiddleware(
 
 			extractedToken, tokenType, err := Extract(r)
 			if err != nil {
-				log.Printf("Extract: %v", err)
+				zap.L().Error(appCtx+": extract token failed", zap.Error(err))
 				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
 				return
 			}
@@ -113,7 +115,7 @@ func NewAuthMiddleware(
 
 			user, err := userRepo.FindById(ctx, userID)
 			if err != nil {
-				log.Printf("NewAuthMiddleware FindById: %v", err)
+				zap.L().Error(appCtx+": find user failed", zap.Error(err))
 				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
 				return
 			}

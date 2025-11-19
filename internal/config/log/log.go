@@ -61,23 +61,55 @@ func (w *zapWriter) Printf(msg string, args ...interface{}) {
 }
 
 func buildLogger(cfg *Config) *zap.Logger {
+	const appCtx = "config.log.buildLogger"
+	c := Config{
+		Level:           "info",
+		Encoding:        "console",
+		StacktraceLevel: "error",
+		OutputPaths:     []string{"stdout"},
+		ErrorOutputPaths: []string{
+			"stderr",
+		},
+	}
+	if cfg != nil {
+		if cfg.Level != "" {
+			c.Level = cfg.Level
+		}
+		if cfg.Encoding != "" {
+			c.Encoding = cfg.Encoding
+		}
+		c.Development = cfg.Development
+		c.DisableCaller = cfg.DisableCaller
+		c.DisableStacktrace = cfg.DisableStacktrace
+		if cfg.StacktraceLevel != "" {
+			c.StacktraceLevel = cfg.StacktraceLevel
+		}
+		if len(cfg.OutputPaths) > 0 {
+			c.OutputPaths = cfg.OutputPaths
+		}
+		if len(cfg.ErrorOutputPaths) > 0 {
+			c.ErrorOutputPaths = cfg.ErrorOutputPaths
+		}
+	}
+
 	zapCfg := zap.Config{
-		Level:            zap.NewAtomicLevelAt(parseLevel(cfg.Level)),
-		Development:      cfg.Development,
-		Encoding:         cfg.Encoding,
+		Level:            zap.NewAtomicLevelAt(parseLevel(c.Level)),
+		Development:      c.Development,
+		Encoding:         c.Encoding,
 		EncoderConfig:    encoderConfig(),
-		OutputPaths:      cfg.OutputPaths,
-		ErrorOutputPaths: cfg.ErrorOutputPaths,
+		OutputPaths:      c.OutputPaths,
+		ErrorOutputPaths: c.ErrorOutputPaths,
 	}
 	var opts []zap.Option
-	if !cfg.DisableCaller {
+	if !c.DisableCaller {
 		opts = append(opts, zap.AddCaller())
 	}
-	if !cfg.DisableStacktrace {
-		opts = append(opts, zap.AddStacktrace(parseLevel(cfg.StacktraceLevel)))
+	if !c.DisableStacktrace {
+		opts = append(opts, zap.AddStacktrace(parseLevel(c.StacktraceLevel)))
 	}
 	logger, err := zapCfg.Build(opts...)
 	if err != nil {
+		zap.L().Error(appCtx+": failed to build zap logger", zap.Error(err))
 		panic(err)
 	}
 	return logger

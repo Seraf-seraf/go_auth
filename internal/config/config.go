@@ -1,12 +1,13 @@
 package config
 
 import (
-	"log"
 	"os"
 	"path/filepath"
 	"sync"
 
 	"github.com/spf13/viper"
+	"go.uber.org/zap"
+
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
@@ -34,13 +35,14 @@ type Config struct {
 var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config {
+	const appCtx = "config.MustLoad"
 	once.Do(func() {
 		configPath := resolveConfigPath()
 		viper.SetConfigFile(configPath)
 		viper.SetConfigType("yaml")
 
 		if err := viper.ReadInConfig(); err != nil {
-			log.Fatalf("Ошибка чтения конфига: %v", err)
+			zap.L().Fatal(appCtx+": failed to read config", zap.Error(err))
 		}
 
 		cfg = &Config{
@@ -57,6 +59,7 @@ func MustLoad() *Config {
 }
 
 func resolveConfigPath() string {
+	const appCtx = "config.resolveConfigPath"
 	for _, dir := range candidateDirs() {
 		path := filepath.Join(dir, "configs", "config.yaml")
 		if _, err := os.Stat(path); err == nil {
@@ -64,7 +67,7 @@ func resolveConfigPath() string {
 		}
 	}
 
-	log.Fatalf("configs/config.yaml not found relative to working directory or executable")
+	zap.L().Fatal(appCtx + ": configs/config.yaml not found relative to working directory or executable")
 	return ""
 }
 

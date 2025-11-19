@@ -3,8 +3,9 @@ package user
 import (
 	"context"
 	"fmt"
-	"log"
 	"time"
+
+	"go.uber.org/zap"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
@@ -76,6 +77,7 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
 }
 
 func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordRequest) (*u.UpdatePasswordResponse, error) {
+	const appCtx = "services.user.Service.UpdateUserPassword"
 	userID, ok := ctx.Value("userID").(uint)
 	if !ok {
 		return nil, status.Error(codes.Internal, "user ID not found")
@@ -124,7 +126,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
 	inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
 	if err != nil {
-		log.Printf("UpdateUserPassword IsPasswordInHistory: %v", err)
+		zap.L().Error(appCtx+": check history failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
 	}
 
@@ -134,7 +136,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		log.Printf("Register: %v", err)
+		zap.L().Error(appCtx+": hash password failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
@@ -146,12 +148,12 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	}
 
 	if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil {
-		log.Printf("UpdateUserPassword StorePasswordHash: %v", err)
+		zap.L().Error(appCtx+": store password history failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
 	}
 
 	if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil {
-		log.Printf("UpdateUserPassword DeleteUserTokens: %v", err)
+		zap.L().Error(appCtx+": delete refresh tokens failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
 	}
 
@@ -166,6 +168,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 }
 
 func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) (*u.UpdatePasswordResponse, error) {
+	const appCtx = "services.user.Service.ActivateUser"
 	if err := req.ValidateAll(); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
@@ -189,7 +192,7 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 
 	inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
 	if err != nil {
-		log.Printf("ActivateUser IsPasswordInHistory: %v", err)
+		zap.L().Error(appCtx+": check history failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
 	}
 
@@ -199,7 +202,7 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
-		log.Printf("ActivateUser GenerateFromPassword: %v", err)
+		zap.L().Error(appCtx+": hash password failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
@@ -211,12 +214,12 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 	}
 
 	if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil {
-		log.Printf("ActivateUser StorePasswordHash: %v", err)
+		zap.L().Error(appCtx+": store password history failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
 	}
 
 	if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil {
-		log.Printf("ActivateUser DeleteUserTokens: %v", err)
+		zap.L().Error(appCtx+": delete refresh tokens failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
 	}
 

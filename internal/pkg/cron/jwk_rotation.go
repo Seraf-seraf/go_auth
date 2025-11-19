@@ -2,22 +2,25 @@ package cron
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	"log"
 	"time"
+
+	"go.uber.org/zap"
+
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 )
 
 func StartJwkRotation(ctx context.Context, d time.Duration, tokenService *token.Service) {
+	const appCtx = "cron.StartJwkRotation"
 	ticker := time.NewTicker(d)
 	go func() {
 		defer ticker.Stop()
 		for {
 			select {
 			case <-ticker.C:
-				log.Println("Ротация ключей...")
+				zap.L().Info(appCtx + ": ротация ключей")
 				_ = tokenService.RotateKeys(ctx)
 			case <-ctx.Done():
-				log.Println("Остановка ротации ключей")
+				zap.L().Info(appCtx + ": остановка ротации ключей")
 				return
 			}
 		}

@@ -166,7 +166,7 @@
                     </option>
 
                     <option value="file28">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/jwk_repository.go (70.8%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/jwk_repository.go (72.0%)
                     </option>
 
                     <option value="file29">
@@ -189,7 +189,7 @@
                     </option>
 
                     <option value="file33">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth/service.go (69.0%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth/service.go (70.3%)
                     </option>
 
                     <option value="file34">
@@ -223,7 +223,7 @@
                     </option>
 
                     <option value="file41">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (71.6%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (72.2%)
                     </option>
 
                     <option value="file42">
@@ -276,22 +276,22 @@
 
 import (
         "context"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/app"
-        log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
-        "log"
         "os/signal"
         "syscall"
+
+        "go.uber.org/zap"
+
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/app"
 )
 
 func main() <span class="cov0" title="0">{
+        const appCtx = "cmd.app.main"
         ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
         defer stop()
 
-        log2.SetUp()
-
         shutdown, err := app.Run(ctx)
         if err != nil </span><span class="cov0" title="0">{
-                log.Fatal(err)
+                zap.L().Fatal(appCtx+": run failed", zap.Error(err))
         }</span>
 
         <span class="cov0" title="0">&lt;-ctx.Done()
@@ -303,11 +303,13 @@ func main() <span class="cov0" title="0">{
 
 import (
         "errors"
+        "strconv"
+
         "github.com/spf13/cobra"
+        "go.uber.org/zap"
+
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/tools/migrator"
-        "log"
-        "strconv"
 )
 
 var (
@@ -334,16 +336,17 @@ func newMigrateUpCmd(cfg *config.Config) *cobra.Command <span class="cov0" title
                 Use:   "up",
                 Short: "Применить все миграции",
                 Run: func(cmd *cobra.Command, args []string) </span><span class="cov0" title="0">{
+                        const appCtx = "cli.newMigrateUpCmd"
                         m, err := migrator.NewMigrator(cfg)
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
+                                zap.L().Fatal(appCtx+": error creating migrator", zap.Error(errors.Join(ErrCreatingMigrator, err)))
                         }</span>
 
                         <span class="cov0" title="0">if err = m.RunUpMigrations(); err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrExecMigration, err))
+                                zap.L().Fatal(appCtx+": error executing migrations", zap.Error(errors.Join(ErrExecMigration, err)))
                         }</span>
 
-                        <span class="cov0" title="0">log.Println("Выполнено")</span>
+                        <span class="cov0" title="0">zap.L().Info(appCtx + ": выполнено")</span>
                 },
         }
 }
@@ -353,16 +356,17 @@ func newMigrateDownCmd(cfg *config.Config) *cobra.Command <span class="cov0" tit
                 Use:   "down",
                 Short: "Откатить все миграции",
                 Run: func(cmd *cobra.Command, args []string) </span><span class="cov0" title="0">{
+                        const appCtx = "cli.newMigrateDownCmd"
                         m, err := migrator.NewMigrator(cfg)
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
+                                zap.L().Fatal(appCtx+": error creating migrator", zap.Error(errors.Join(ErrCreatingMigrator, err)))
                         }</span>
 
                         <span class="cov0" title="0">if err = m.RunDownMigrations(); err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrExecMigration, err))
+                                zap.L().Fatal(appCtx+": error executing migrations", zap.Error(errors.Join(ErrExecMigration, err)))
                         }</span>
 
-                        <span class="cov0" title="0">log.Println("Выполнено")</span>
+                        <span class="cov0" title="0">zap.L().Info(appCtx + ": выполнено")</span>
                 },
         }
 }
@@ -373,21 +377,22 @@ func newMigrateDownNCmd(cfg *config.Config) *cobra.Command <span class="cov0" ti
                 Short: "Откатить миграции на заданное количество шагов",
                 Args:  cobra.ExactArgs(1),
                 Run: func(cmd *cobra.Command, args []string) </span><span class="cov0" title="0">{
+                        const appCtx = "cli.newMigrateDownNCmd"
                         steps, err := strconv.Atoi(args[0])
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(errors.New("неверное число миграций для отката"), err))
+                                zap.L().Fatal(appCtx+": неверное число миграций", zap.Error(errors.Join(errors.New("неверное число миграций для отката"), err)))
                         }</span>
 
                         <span class="cov0" title="0">m, err := migrator.NewMigrator(cfg)
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
+                                zap.L().Fatal(appCtx+": error creating migrator", zap.Error(errors.Join(ErrCreatingMigrator, err)))
                         }</span>
 
                         <span class="cov0" title="0">if err = m.RunDownNMigrations(steps); err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrExecMigration, err))
+                                zap.L().Fatal(appCtx+": error executing migrations", zap.Error(errors.Join(ErrExecMigration, err)))
                         }</span>
 
-                        <span class="cov0" title="0">log.Println("Выполнено")</span>
+                        <span class="cov0" title="0">zap.L().Info(appCtx + ": выполнено")</span>
                 },
         }
 }
@@ -398,21 +403,22 @@ func newMigrateForceVersionCmd(cfg *config.Config) *cobra.Command <span class="c
                 Short: "Установить определённую версию миграций",
                 Args:  cobra.ExactArgs(1),
                 Run: func(cmd *cobra.Command, args []string) </span><span class="cov0" title="0">{
+                        const appCtx = "cli.newMigrateForceVersionCmd"
                         version, err := strconv.Atoi(args[0])
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error:", errors.Join(errors.New("неверная версия"), err))
+                                zap.L().Fatal(appCtx+": неверная версия", zap.Error(errors.Join(errors.New("неверная версия"), err)))
                         }</span>
 
                         <span class="cov0" title="0">m, err := migrator.NewMigrator(cfg)
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrCreatingMigrator, err))
+                                zap.L().Fatal(appCtx+": error creating migrator", zap.Error(errors.Join(ErrCreatingMigrator, err)))
                         }</span>
 
                         <span class="cov0" title="0">if err = m.ForceSetVersionMigration(version); err != nil </span><span class="cov0" title="0">{
-                                log.Fatal("error: ", errors.Join(ErrExecMigration, err))
+                                zap.L().Fatal(appCtx+": error executing migrations", zap.Error(errors.Join(ErrExecMigration, err)))
                         }</span>
 
-                        <span class="cov0" title="0">log.Println("Выполнено")</span>
+                        <span class="cov0" title="0">zap.L().Info(appCtx + ": выполнено")</span>
                 },
         }
 }
@@ -435,17 +441,18 @@ func NewRootCmd() *cobra.Command <span class="cov0" title="0">{
 import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/cmd/tools/cli"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-        "log"
+        "go.uber.org/zap"
 )
 
 func main() <span class="cov0" title="0">{
+        const appCtx = "cmd.tools.main"
         cfg := config.MustLoad()
 
         rootCmd := cli.NewRootCmd()
         rootCmd.AddCommand(cli.NewMigrateCmd(cfg))
 
         if err := rootCmd.Execute(); err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("CLI error: %v", err)
+                zap.L().Fatal(appCtx+": cli error", zap.Error(err))
         }</span>
 }
 </pre>
@@ -454,9 +461,11 @@ func main() <span class="cov0" title="0">{
 
 import (
         "context"
-        "log"
+
+        "go.uber.org/zap"
 
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+        log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
@@ -471,18 +480,21 @@ import (
 type ShutdownFunc func()
 
 func Run(ctx context.Context) (ShutdownFunc, error) <span class="cov0" title="0">{
+        const appCtx = "app.Run"
         cfg := config.MustLoad()
+        log2.Init(cfg.Logger)
+
         dbClient, err := database.NewClient(cfg)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov0" title="0">log.Println("Успешное подключение к базе данных")
+        <span class="cov0" title="0">zap.L().Info(appCtx + ": успешно подключились к базе данных")
 
         redisClient, err := redis.NewClient(cfg)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov0" title="0">log.Println("Успешное подключение к redis")
+        <span class="cov0" title="0">zap.L().Info(appCtx + ": успешно подключились к redis")
 
         repoManager, tokenService, passwordHistoryService, err := createRepoManagerAndServices(cfg, dbClient, redisClient)
         if err != nil </span><span class="cov0" title="0">{
@@ -577,6 +589,7 @@ import (
         "time"
 
         "github.com/spf13/viper"
+        "go.uber.org/zap"
 )
 
 type Config struct {
@@ -587,10 +600,11 @@ type Config struct {
 }
 
 func Load() *Config <span class="cov0" title="0">{
+        const appCtx = "config.auth.Load"
         var cfg Config
         if err := viper.Sub("auth").Unmarshal(&amp;cfg); err != nil </span><span class="cov0" title="0">{
-                panic(err.Error())</span>
-        }
+                zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
+        }</span>
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
@@ -598,15 +612,17 @@ func Load() *Config <span class="cov0" title="0">{
             <pre class="file" id="file6" style="display: none">package config
 
 import (
-        "log"
         "os"
         "path/filepath"
         "sync"
 
         "github.com/spf13/viper"
+        "go.uber.org/zap"
+
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+        logcfg "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
         "google.golang.org/grpc/codes"
@@ -624,18 +640,20 @@ type Config struct {
         HttpServer *http_server.Config
         Token      *token.Config
         Redis      *redis.Config
+        Logger     *logcfg.Config
 }
 
 var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config <span class="cov0" title="0">{
+        const appCtx = "config.MustLoad"
         once.Do(func() </span><span class="cov0" title="0">{
                 configPath := resolveConfigPath()
                 viper.SetConfigFile(configPath)
                 viper.SetConfigType("yaml")
 
                 if err := viper.ReadInConfig(); err != nil </span><span class="cov0" title="0">{
-                        log.Fatalf("Ошибка чтения конфига: %v", err)
+                        zap.L().Fatal(appCtx+": failed to read config", zap.Error(err))
                 }</span>
 
                 <span class="cov0" title="0">cfg = &amp;Config{
@@ -644,6 +662,7 @@ func MustLoad() *Config <span class="cov0" title="0">{
                         HttpServer: http_server.Load(),
                         Token:      token.Load(),
                         Redis:      redis.Load(),
+                        Logger:     logcfg.Load(),
                 }</span>
         })
 
@@ -651,6 +670,7 @@ func MustLoad() *Config <span class="cov0" title="0">{
 }
 
 func resolveConfigPath() string <span class="cov0" title="0">{
+        const appCtx = "config.resolveConfigPath"
         for _, dir := range candidateDirs() </span><span class="cov0" title="0">{
                 path := filepath.Join(dir, "configs", "config.yaml")
                 if _, err := os.Stat(path); err == nil </span><span class="cov0" title="0">{
@@ -658,7 +678,7 @@ func resolveConfigPath() string <span class="cov0" title="0">{
                 }</span>
         }
 
-        <span class="cov0" title="0">log.Fatalf("configs/config.yaml not found relative to working directory or executable")
+        <span class="cov0" title="0">zap.L().Fatal(appCtx + ": configs/config.yaml not found relative to working directory or executable")
         return ""</span>
 }
 
@@ -700,8 +720,8 @@ func candidateDirs() []string <span class="cov0" title="0">{
             <pre class="file" id="file7" style="display: none">package database
 
 import (
-        "fmt"
         "github.com/spf13/viper"
+        "go.uber.org/zap"
 )
 
 type Config struct {
@@ -713,11 +733,11 @@ type Config struct {
 }
 
 func Load() *Config <span class="cov0" title="0">{
+        const appCtx = "config.database.Load"
         var cfg Config
         if err := viper.Sub("database").Unmarshal(&amp;cfg); err != nil </span><span class="cov0" title="0">{
-                fmt.Printf("Unmarshal error: %v\n", err)
-                panic(err.Error())</span>
-        }
+                zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
+        }</span>
 
         <span class="cov0" title="0">return &amp;cfg</span>
 }
@@ -727,6 +747,7 @@ func Load() *Config <span class="cov0" title="0">{
 
 import (
         "github.com/spf13/viper"
+        "go.uber.org/zap"
 )
 
 type Config struct {
@@ -736,10 +757,11 @@ type Config struct {
 }
 
 func Load() *Config <span class="cov0" title="0">{
+        const appCtx = "config.http_server.Load"
         var cfg Config
         if err := viper.Sub("http_server").Unmarshal(&amp;cfg); err != nil </span><span class="cov0" title="0">{
-                panic(err.Error())</span>
-        }
+                zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
+        }</span>
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
@@ -747,19 +769,150 @@ func Load() *Config <span class="cov0" title="0">{
             <pre class="file" id="file9" style="display: none">package log
 
 import (
-        "log"
-        "os"
+        "strings"
+        "sync"
+
+        "github.com/spf13/viper"
+        "go.uber.org/zap"
+        "go.uber.org/zap/zapcore"
+        gormlogger "gorm.io/gorm/logger"
 )
 
-func SetUp() *log.Logger <span class="cov0" title="0">{
-        return log.New(os.Stdout, "", log.Ldate|log.Ltime|log.Lshortfile)
+type Config struct {
+        Level             string   `mapstructure:"level"`
+        Encoding          string   `mapstructure:"encoding"`
+        Development       bool     `mapstructure:"development"`
+        DisableCaller     bool     `mapstructure:"disable_caller"`
+        DisableStacktrace bool     `mapstructure:"disable_stacktrace"`
+        StacktraceLevel   string   `mapstructure:"stacktrace_level"`
+        OutputPaths       []string `mapstructure:"output_paths"`
+        ErrorOutputPaths  []string `mapstructure:"error_output_paths"`
+}
+
+func Load() *Config <span class="cov0" title="0">{
+        var cfg Config
+        if sub := viper.Sub("logger"); sub != nil </span><span class="cov0" title="0">{
+                _ = sub.Unmarshal(&amp;cfg)
+        }</span>
+        <span class="cov0" title="0">return &amp;cfg</span>
+}
+
+var (
+        globalLogger *zap.Logger
+        once         sync.Once
+)
+
+func Init(cfg *Config) *zap.Logger <span class="cov0" title="0">{
+        if cfg == nil </span><span class="cov0" title="0">{
+                cfg = &amp;Config{}
+        }</span>
+        <span class="cov0" title="0">once.Do(func() </span><span class="cov0" title="0">{
+                globalLogger = buildLogger(cfg)
+                _ = zap.ReplaceGlobals(globalLogger)
+                _ = zap.RedirectStdLog(globalLogger)
+        }</span>)
+        <span class="cov0" title="0">return globalLogger</span>
+}
+
+func SetUp(cfg *Config) gormlogger.Writer <span class="cov0" title="0">{
+        return &amp;zapWriter{sugar: Init(cfg).Named("gorm").Sugar()}
 }</span>
+
+type zapWriter struct {
+        sugar *zap.SugaredLogger
+}
+
+func (w *zapWriter) Printf(msg string, args ...interface{}) <span class="cov0" title="0">{
+        if w.sugar != nil </span><span class="cov0" title="0">{
+                w.sugar.Infof(msg, args...)
+        }</span>
+}
+
+func buildLogger(cfg *Config) *zap.Logger <span class="cov0" title="0">{
+        const appCtx = "config.log.buildLogger"
+        c := Config{
+                Level:           "info",
+                Encoding:        "console",
+                StacktraceLevel: "error",
+                OutputPaths:     []string{"stdout"},
+                ErrorOutputPaths: []string{
+                        "stderr",
+                },
+        }
+        if cfg != nil </span><span class="cov0" title="0">{
+                if cfg.Level != "" </span><span class="cov0" title="0">{
+                        c.Level = cfg.Level
+                }</span>
+                <span class="cov0" title="0">if cfg.Encoding != "" </span><span class="cov0" title="0">{
+                        c.Encoding = cfg.Encoding
+                }</span>
+                <span class="cov0" title="0">c.Development = cfg.Development
+                c.DisableCaller = cfg.DisableCaller
+                c.DisableStacktrace = cfg.DisableStacktrace
+                if cfg.StacktraceLevel != "" </span><span class="cov0" title="0">{
+                        c.StacktraceLevel = cfg.StacktraceLevel
+                }</span>
+                <span class="cov0" title="0">if len(cfg.OutputPaths) &gt; 0 </span><span class="cov0" title="0">{
+                        c.OutputPaths = cfg.OutputPaths
+                }</span>
+                <span class="cov0" title="0">if len(cfg.ErrorOutputPaths) &gt; 0 </span><span class="cov0" title="0">{
+                        c.ErrorOutputPaths = cfg.ErrorOutputPaths
+                }</span>
+        }
+
+        <span class="cov0" title="0">zapCfg := zap.Config{
+                Level:            zap.NewAtomicLevelAt(parseLevel(c.Level)),
+                Development:      c.Development,
+                Encoding:         c.Encoding,
+                EncoderConfig:    encoderConfig(),
+                OutputPaths:      c.OutputPaths,
+                ErrorOutputPaths: c.ErrorOutputPaths,
+        }
+        var opts []zap.Option
+        if !c.DisableCaller </span><span class="cov0" title="0">{
+                opts = append(opts, zap.AddCaller())
+        }</span>
+        <span class="cov0" title="0">if !c.DisableStacktrace </span><span class="cov0" title="0">{
+                opts = append(opts, zap.AddStacktrace(parseLevel(c.StacktraceLevel)))
+        }</span>
+        <span class="cov0" title="0">logger, err := zapCfg.Build(opts...)
+        if err != nil </span><span class="cov0" title="0">{
+                zap.L().Error(appCtx+": failed to build zap logger", zap.Error(err))
+                panic(err)</span>
+        }
+        <span class="cov0" title="0">return logger</span>
+}
+
+func encoderConfig() zapcore.EncoderConfig <span class="cov0" title="0">{
+        return zapcore.EncoderConfig{
+                TimeKey:        "ts",
+                LevelKey:       "level",
+                NameKey:        "logger",
+                CallerKey:      "caller",
+                MessageKey:     "msg",
+                StacktraceKey:  "stacktrace",
+                LineEnding:     zapcore.DefaultLineEnding,
+                EncodeLevel:    zapcore.CapitalColorLevelEncoder,
+                EncodeTime:     zapcore.ISO8601TimeEncoder,
+                EncodeCaller:   zapcore.ShortCallerEncoder,
+                EncodeDuration: zapcore.StringDurationEncoder,
+        }
+}</span>
+
+func parseLevel(level string) zapcore.Level <span class="cov0" title="0">{
+        lvl := zapcore.InfoLevel
+        if err := lvl.Set(strings.ToLower(level)); err != nil </span><span class="cov0" title="0">{
+                return zapcore.InfoLevel
+        }</span>
+        <span class="cov0" title="0">return lvl</span>
+}
 </pre>
 
             <pre class="file" id="file10" style="display: none">package redis
 
 import (
         "github.com/spf13/viper"
+        "go.uber.org/zap"
 )
 
 type Config struct {
@@ -769,10 +922,11 @@ type Config struct {
 }
 
 func Load() *Config <span class="cov0" title="0">{
+        const appCtx = "config.redis.Load"
         var cfg Config
         if err := viper.Sub("redis").Unmarshal(&amp;cfg); err != nil </span><span class="cov0" title="0">{
-                panic(err.Error())</span>
-        }
+                zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
+        }</span>
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
@@ -780,8 +934,10 @@ func Load() *Config <span class="cov0" title="0">{
             <pre class="file" id="file11" style="display: none">package token
 
 import (
-        "github.com/spf13/viper"
         "time"
+
+        "github.com/spf13/viper"
+        "go.uber.org/zap"
 )
 
 type Config struct {
@@ -793,10 +949,11 @@ type Config struct {
 }
 
 func Load() *Config <span class="cov0" title="0">{
+        const appCtx = "config.token.Load"
         var cfg Config
         if err := viper.Sub("tokens").Unmarshal(&amp;cfg); err != nil </span><span class="cov0" title="0">{
-                panic(err.Error())</span>
-        }
+                zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
+        }</span>
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
@@ -877,22 +1034,25 @@ var (
 
 import (
         "context"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-        "log"
         "time"
+
+        "go.uber.org/zap"
+
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 )
 
 func StartJwkRotation(ctx context.Context, d time.Duration, tokenService *token.Service) <span class="cov0" title="0">{
+        const appCtx = "cron.StartJwkRotation"
         ticker := time.NewTicker(d)
         go func() </span><span class="cov0" title="0">{
                 defer ticker.Stop()
                 for </span><span class="cov0" title="0">{
                         select </span>{
                         case &lt;-ticker.C:<span class="cov0" title="0">
-                                log.Println("Ротация ключей...")
+                                zap.L().Info(appCtx + ": ротация ключей")
                                 _ = tokenService.RotateKeys(ctx)</span>
                         case &lt;-ctx.Done():<span class="cov0" title="0">
-                                log.Println("Остановка ротации ключей")
+                                zap.L().Info(appCtx + ": остановка ротации ключей")
                                 return</span>
                         }
                 }
@@ -904,6 +1064,8 @@ func StartJwkRotation(ctx context.Context, d time.Duration, tokenService *token.
 
 import (
         "fmt"
+        "time"
+
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
         "google.golang.org/grpc/codes"
@@ -911,7 +1073,6 @@ import (
         "gorm.io/driver/postgres"
         "gorm.io/gorm"
         "gorm.io/gorm/logger"
-        "time"
 )
 
 type Client struct {
@@ -929,7 +1090,7 @@ func NewClient(cfg *config.Config) (*Client, error) <span class="cov0" title="0"
         )
 
         newLogger := logger.New(
-                log2.SetUp(),
+                log2.SetUp(cfg.Logger),
                 logger.Config{
                         SlowThreshold:             5 * time.Second,
                         LogLevel:                  logger.Info,
@@ -980,11 +1141,12 @@ var ErrGormIsNil = status.Error(codes.Internal, "не инициализиров
 import (
         "context"
         "encoding/json"
-        "github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
-        "google.golang.org/grpc/status"
-        "log"
         "net/http"
         "strconv"
+
+        "github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+        "go.uber.org/zap"
+        "google.golang.org/grpc/status"
 )
 
 func NewErrorHandler() runtime.ErrorHandlerFunc <span class="cov0" title="0">{
@@ -1006,7 +1168,8 @@ func NewErrorHandler() runtime.ErrorHandlerFunc <span class="cov0" title="0">{
                 w.WriteHeader(runtime.HTTPStatusFromCode(st.Code()))
                 err = json.NewEncoder(w).Encode(resp)
                 if err != nil </span><span class="cov0" title="0">{
-                        log.Println(err)
+                        const appCtx = "errors.NewErrorHandler"
+                        zap.L().Error(appCtx+": encode error response", zap.Error(err))
                 }</span>
         }
 }
@@ -1143,20 +1306,21 @@ import (
         "context"
         "errors"
         "fmt"
-        "log"
         "net/http"
         "strconv"
         "strings"
 
         "github.com/go-redis/redis_rate/v10"
         "github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+        "go.uber.org/zap"
+        "google.golang.org/grpc/codes"
+
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
         pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
         redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-        "google.golang.org/grpc/codes"
 )
 
 type Route struct {
@@ -1185,6 +1349,7 @@ func NewAuthMiddleware(
         tokenService *token.Service,
         userRepo interfaces.UserRepository,
 ) (runtime.Middleware, error) <span class="cov0" title="0">{
+        const appCtx = "grpc_gateway.middleware.auth.NewAuthMiddleware"
         if redisClient == nil </span><span class="cov0" title="0">{
                 return nil, redis2.ErrRedisClientIsNil
         }</span>
@@ -1233,7 +1398,7 @@ func NewAuthMiddleware(
 
                         <span class="cov0" title="0">extractedToken, tokenType, err := Extract(r)
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Printf("Extract: %v", err)
+                                zap.L().Error(appCtx+": extract token failed", zap.Error(err))
                                 pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
                                 return
                         }</span>
@@ -1252,7 +1417,7 @@ func NewAuthMiddleware(
 
                         <span class="cov0" title="0">user, err := userRepo.FindById(ctx, userID)
                         if err != nil </span><span class="cov0" title="0">{
-                                log.Printf("NewAuthMiddleware FindById: %v", err)
+                                zap.L().Error(appCtx+": find user failed", zap.Error(err))
                                 pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
                                 return
                         }</span>
@@ -1328,12 +1493,14 @@ func Extract(r *http.Request) (string, types.Type, error) <span class="cov8" tit
 
 import (
         "context"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-        "golang.org/x/net/http2"
-        "log"
         "net"
         "net/http"
         "time"
+
+        "go.uber.org/zap"
+        "golang.org/x/net/http2"
+
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 )
 
 type Server struct {
@@ -1342,6 +1509,7 @@ type Server struct {
 }
 
 func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) <span class="cov0" title="0">{
+        const appCtx = "grpc_gateway.NewServer"
         httpServer := &amp;http.Server{
                 Addr:              net.JoinHostPort("", cfg.HttpServer.Port),
                 Handler:           handler,
@@ -1360,7 +1528,7 @@ func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) <span 
         }
 
         if err := http2.ConfigureServer(httpServer, http2Server); err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("Ошибка настройки HTTP/2: %v", err)
+                zap.L().Fatal(appCtx+": ошибка настройки HTTP/2", zap.Error(err))
         }</span>
 
         <span class="cov0" title="0">return &amp;Server{
@@ -1370,34 +1538,37 @@ func NewServer(cfg *config.Config, handler http.Handler) (*Server, error) <span 
 }
 
 func (s *Server) GetListener() net.Listener <span class="cov0" title="0">{
+        const appCtx = "grpc_gateway.Server.GetListener"
         l, err := net.Listen("tcp", net.JoinHostPort(s.cfg.HttpServer.Host, s.cfg.HttpServer.Port))
         if err != nil </span><span class="cov0" title="0">{
-                log.Fatalf("Ошибка создания HTTP слушателя: %v", err)
+                zap.L().Fatal(appCtx+": ошибка создания слушателя", zap.Error(err))
         }</span>
 
         <span class="cov0" title="0">return l</span>
 }
 
 func (s *Server) Serve(lis net.Listener) <span class="cov0" title="0">{
-        log.Printf("HTTP сервер запущен на %s", s.Server.Addr)
+        const appCtx = "grpc_gateway.Server.Serve"
+        zap.L().Info(appCtx+": HTTP сервер запущен", zap.String("addr", s.Server.Addr))
 
         if err := s.Server.Serve(lis); err != nil </span><span class="cov0" title="0">{
-                log.Printf("Ошибка запуска HTTP сервера: %v", err)
+                zap.L().Error(appCtx+": ошибка запуска HTTP сервера", zap.Error(err))
         }</span>
 }
 
 func (s *Server) Shutdown() <span class="cov0" title="0">{
-        log.Println("Остановка HTTP сервера...")
+        const appCtx = "grpc_gateway.Server.Shutdown"
+        zap.L().Info(appCtx + ": остановка HTTP сервера")
 
         ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
         defer cancel()
 
         if err := s.Server.Shutdown(ctx); err != nil </span><span class="cov0" title="0">{
-                log.Printf("Ошибка при завершении сервера: %v", err)
+                zap.L().Error(appCtx+": ошибка при завершении сервера", zap.Error(err))
                 return
         }</span>
 
-        <span class="cov0" title="0">log.Println("Сервер успешно остановлен")</span>
+        <span class="cov0" title="0">zap.L().Info(appCtx + ": сервер успешно остановлен")</span>
 }
 </pre>
 
@@ -1484,19 +1655,22 @@ func FormatRuDate(t time.Time) string <span class="cov0" title="0">{
             <pre class="file" id="file26" style="display: none">package utils
 
 import (
-        "log"
         "os"
         "path/filepath"
+
+        "go.uber.org/zap"
 )
 
 func GetPathFromProjectRoot(path string) (string, error) <span class="cov0" title="0">{
+        const appCtx = "utils.GetPathFromProjectRoot"
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 return path, nil
         }</span>
 
         <span class="cov0" title="0">dir, err := os.Getwd()
         if err != nil </span><span class="cov0" title="0">{
-                log.Fatal(err)
+                zap.L().Fatal(appCtx+": getwd failed", zap.Error(err))
+                return "", err
         }</span>
 
         <span class="cov0" title="0">for </span><span class="cov0" title="0">{
@@ -1506,7 +1680,8 @@ func GetPathFromProjectRoot(path string) (string, error) <span class="cov0" titl
 
                 <span class="cov0" title="0">parent := filepath.Dir(dir)
                 if parent == dir </span><span class="cov0" title="0">{
-                        log.Fatal(os.ErrNotExist)
+                        zap.L().Fatal(appCtx+": project root not found", zap.Error(os.ErrNotExist))
+                        return "", os.ErrNotExist
                 }</span>
                 <span class="cov0" title="0">dir = parent</span>
         }
@@ -1536,10 +1711,11 @@ import (
         "encoding/json"
         "errors"
         "fmt"
-        "log"
         "time"
 
         redis2 "github.com/redis/go-redis/v9"
+        "go.uber.org/zap"
+
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
@@ -1578,6 +1754,7 @@ func (r *jwkRepository) SaveJwk(ctx context.Context, jwk *auth.JWK) error <span 
 }
 
 func (r *jwkRepository) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) <span class="cov8" title="1">{
+        const appCtx = "repositories.jwkRepository.GetJwkSet"
         keys, err := r.client.Redis.Keys(ctx, "jwk_list:*").Result()
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -1587,7 +1764,7 @@ func (r *jwkRepository) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) <spa
         for _, key := range keys </span><span class="cov8" title="1">{
                 jwkBytes, err := r.client.Redis.Get(ctx, key).Bytes()
                 if errors.Is(err, redis2.Nil) </span><span class="cov0" title="0">{
-                        log.Printf("Ключ %v отсутствует в Redis", key)
+                        zap.L().Warn(appCtx+": ключ отсутствует в Redis", zap.String("key", key))
                         continue</span>
                 }
                 <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
@@ -1951,7 +2128,6 @@ func (r *userRepository) WithTx(tx *gorm.DB) interfaces.UserRepository <span cla
 import (
         "context"
         "errors"
-        "log"
         "time"
 
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
@@ -1960,6 +2136,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
+        "go.uber.org/zap"
         "golang.org/x/crypto/bcrypt"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
@@ -1989,6 +2166,7 @@ func NewAuthService(
 
 func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.RegisterResponse, error) <span class="cov8"
                                                                                                            title="1">{
+        const appCtx = "services.auth.Service.Register"
         if err := req.ValidateAll(); err != nil </span><span class="cov8" title="1">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
@@ -2008,7 +2186,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
 
         <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("Register: %v", err)
+                zap.L().Error(appCtx+": hash password failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, err.Error())
         }</span>
 
@@ -2019,13 +2197,13 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
 
         createdUser, err := s.userRepo.CreateUser(ctx, user)
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("Register: %v", err)
+                zap.L().Error(appCtx+": save user failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, err.Error())
         }</span>
 
         <span class="cov8" title="1">if err = s.passwordHistorySvc.StorePasswordHash(ctx, createdUser, string(hashedPassword)); err != nil </span><span
                         class="cov0" title="0">{
-                log.Printf("Register StorePasswordHash: %v", err)
+                zap.L().Error(appCtx+": store password history failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "failed to persist password history")
         }</span>
 
@@ -2052,6 +2230,7 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 }
 
 func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutResponse, error) <span class="cov8" title="1">{
+        const appCtx = "services.auth.Service.Logout"
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
@@ -2068,7 +2247,7 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
 
         <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("Logout: %v", err)
+                zap.L().Error(appCtx+": delete refresh token failed", zap.Error(err))
                 return nil, status.Errorf(codes.Internal, "error deleting refresh token: %v", err)
         }</span>
 
@@ -2076,6 +2255,7 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
 }
 
 func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest) (*a.TokenResponse, error) <span class="cov8" title="1">{
+        const appCtx = "services.auth.Service.RefreshTokens"
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
@@ -2106,7 +2286,7 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 
         <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("RefreshTokens: %v", err)
+                zap.L().Error(appCtx+": delete refresh token failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "Ошибка при удалении refresh токена")
         }</span>
 
@@ -2140,6 +2320,7 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
 }
 
 func (s *Service) generateTokens(ctx context.Context, user *models.User) (*models.AccessToken, *models.RefreshToken, error) <span class="cov8" title="1">{
+        const appCtx = "services.auth.Service.generateTokens"
         var refreshToken *models.RefreshToken
         var accessToken *models.AccessToken
         var refreshErr, accessErr error
@@ -2148,11 +2329,11 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (*model
         accessToken, accessErr = s.tokenSrv.NewAccessToken(user)
 
         if refreshErr != nil </span><span class="cov0" title="0">{
-                log.Printf("generateTokens: %v", refreshErr)
+                zap.L().Error(appCtx+": refresh token", zap.Error(refreshErr))
                 return nil, nil, status.Errorf(codes.Internal, "error create refreshToken: %v", refreshErr)
         }</span>
         <span class="cov8" title="1">if accessErr != nil </span><span class="cov0" title="0">{
-                log.Printf("generateTokens: %v", refreshErr)
+                zap.L().Error(appCtx+": access token", zap.Error(accessErr))
                 return nil, nil, status.Errorf(codes.Internal, "error create accessToken: %v", refreshErr)
         }</span>
 
@@ -2713,8 +2894,9 @@ func (v *Validator) ValidateAccessToken(ctx context.Context, tokenStr string) (*
 import (
         "context"
         "fmt"
-        "log"
         "time"
+
+        "go.uber.org/zap"
 
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
@@ -2787,6 +2969,7 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
 
 func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordRequest) (*u.UpdatePasswordResponse, error) <span
                         class="cov8" title="1">{
+        const appCtx = "services.user.Service.UpdateUserPassword"
         userID, ok := ctx.Value("userID").(uint)
         if !ok </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.Internal, "user ID not found")
@@ -2836,7 +3019,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
         <span class="cov8" title="1">inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("UpdateUserPassword IsPasswordInHistory: %v", err)
+                zap.L().Error(appCtx+": check history failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
         }</span>
 
@@ -2846,7 +3029,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
         <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("Register: %v", err)
+                zap.L().Error(appCtx+": hash password failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, err.Error())
         }</span>
 
@@ -2859,13 +3042,13 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
         <span class="cov8" title="1">if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil </span><span
                         class="cov0" title="0">{
-                log.Printf("UpdateUserPassword StorePasswordHash: %v", err)
+                zap.L().Error(appCtx+": store password history failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
         }</span>
 
         <span class="cov8" title="1">if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil </span><span
                         class="cov0" title="0">{
-                log.Printf("UpdateUserPassword DeleteUserTokens: %v", err)
+                zap.L().Error(appCtx+": delete refresh tokens failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
         }</span>
 
@@ -2881,6 +3064,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
 func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) (*u.UpdatePasswordResponse, error) <span
                         class="cov8" title="1">{
+        const appCtx = "services.user.Service.ActivateUser"
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
@@ -2905,7 +3089,7 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 
         <span class="cov8" title="1">inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("ActivateUser IsPasswordInHistory: %v", err)
+                zap.L().Error(appCtx+": check history failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
         }</span>
 
@@ -2915,7 +3099,7 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 
         <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("ActivateUser GenerateFromPassword: %v", err)
+                zap.L().Error(appCtx+": hash password failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, err.Error())
         }</span>
 
@@ -2928,13 +3112,13 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 
         <span class="cov8" title="1">if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil </span><span
                         class="cov0" title="0">{
-                log.Printf("ActivateUser StorePasswordHash: %v", err)
+                zap.L().Error(appCtx+": store password history failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
         }</span>
 
         <span class="cov8" title="1">if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil </span><span
                         class="cov0" title="0">{
-                log.Printf("ActivateUser DeleteUserTokens: %v", err)
+                zap.L().Error(appCtx+": delete refresh tokens failed", zap.Error(err))
                 return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
         }</span>
 

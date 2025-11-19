@@ -1,8 +1,10 @@
 package token
 
 import (
-	"github.com/spf13/viper"
 	"time"
+
+	"github.com/spf13/viper"
+	"go.uber.org/zap"
 )
 
 type Config struct {
@@ -14,9 +16,10 @@ type Config struct {
 }
 
 func Load() *Config {
+	const appCtx = "config.token.Load"
 	var cfg Config
 	if err := viper.Sub("tokens").Unmarshal(&cfg); err != nil {
-		panic(err.Error())
+		zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
 	}
 	return &cfg
 }
