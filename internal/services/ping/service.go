@@ -2,7 +2,8 @@ package ping
 
 import (
 	"context"
-	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
+
+	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/ping"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

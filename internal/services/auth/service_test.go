@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
 )
 
 type AuthServiceTestSuite struct {

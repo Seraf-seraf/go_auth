@@ -11,7 +11,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -39,7 +39,7 @@ func NewAuthService(
 	}
 }
 
-func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) {
+func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.RegisterResponse, error) {
 	if err := req.ValidateAll(); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
@@ -79,7 +79,9 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
 		return nil, status.Error(codes.Internal, "failed to persist password history")
 	}
 
-	return s.generateTokenResponse(ctx, createdUser)
+	return &a.RegisterResponse{
+		Message: "Регистрация успешна, активируйте аккаунт",
+	}, nil
 }
 
 func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {

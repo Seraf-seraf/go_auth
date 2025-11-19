@@ -4,11 +4,12 @@ import (
 	"context"
 	"crypto/x509"
 	"encoding/pem"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	"testing"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
 )
 
 type KeyServiceTestSuite struct {

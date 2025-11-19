@@ -5,13 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
+	"time"
+
 	redis2 "github.com/redis/go-redis/v9"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	"log"
-	"time"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
 )
 
 type jwkRepository struct {
