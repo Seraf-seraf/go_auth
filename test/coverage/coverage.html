@@ -223,7 +223,7 @@
                     </option>
 
                     <option value="file41">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (74.6%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user/service.go (71.6%)
                     </option>
 
                     <option value="file42">
@@ -598,21 +598,19 @@ func Load() *Config <span class="cov0" title="0">{
             <pre class="file" id="file6" style="display: none">package config
 
 import (
-        "fmt"
-        "github.com/joho/godotenv"
+        "log"
+        "os"
+        "path/filepath"
+        "sync"
+
         "github.com/spf13/viper"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
-        "log"
-        "os"
-        "path/filepath"
-        "sync"
 )
 
 var (
@@ -632,33 +630,11 @@ var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config <span class="cov0" title="0">{
         once.Do(func() </span><span class="cov0" title="0">{
-                path, err := utils.GetPathFromProjectRoot(".env")
-                if err != nil </span><span class="cov0" title="0">{
-                        log.Fatal(err)
-                }</span>
-
-                <span class="cov0" title="0">if err = godotenv.Load(path); err != nil </span><span class="cov0" title="0">{
-                        log.Fatalf("Ошибка загрузки .env: %v", err)
-                }</span>
-
-                <span class="cov0" title="0">env := os.Getenv("APP_ENV")
-                if env == "" </span><span class="cov0" title="0">{
-                        log.Fatal("APP_ENV must be set")
-                }</span>
-
-                <span class="cov0" title="0">path, err = utils.GetPathFromProjectRoot("configs")
-                if err != nil </span><span class="cov0" title="0">{
-                        log.Fatal(err)
-                }</span>
-
-                <span class="cov0" title="0">configPath := filepath.Join(
-                        path,
-                        fmt.Sprintf("config.%s.yaml", env),
-                )
+                configPath := resolveConfigPath()
                 viper.SetConfigFile(configPath)
                 viper.SetConfigType("yaml")
 
-                if err = viper.ReadInConfig(); err != nil </span><span class="cov0" title="0">{
+                if err := viper.ReadInConfig(); err != nil </span><span class="cov0" title="0">{
                         log.Fatalf("Ошибка чтения конфига: %v", err)
                 }</span>
 
@@ -672,6 +648,52 @@ func MustLoad() *Config <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">return cfg</span>
+}
+
+func resolveConfigPath() string <span class="cov0" title="0">{
+        for _, dir := range candidateDirs() </span><span class="cov0" title="0">{
+                path := filepath.Join(dir, "configs", "config.yaml")
+                if _, err := os.Stat(path); err == nil </span><span class="cov0" title="0">{
+                        return path
+                }</span>
+        }
+
+        <span class="cov0" title="0">log.Fatalf("configs/config.yaml not found relative to working directory or executable")
+        return ""</span>
+}
+
+func candidateDirs() []string <span class="cov0" title="0">{
+        seen := make(map[string]struct{})
+        var dirs []string
+
+        addDir := func(dir string) </span><span class="cov0" title="0">{
+                if dir == "" </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">for </span><span class="cov0" title="0">{
+                        dir = filepath.Clean(dir)
+                        if _, ok := seen[dir]; !ok </span><span class="cov0" title="0">{
+                                seen[dir] = struct{}{}
+                                dirs = append(dirs, dir)
+                        }</span>
+                        <span class="cov0" title="0">parent := filepath.Dir(dir)
+                        if parent == dir </span><span class="cov0" title="0">{
+                                break</span>
+                        }
+                        <span class="cov0" title="0">dir = parent</span>
+                }
+        }
+
+        <span class="cov0" title="0">if wd, err := os.Getwd(); err == nil </span><span class="cov0" title="0">{
+                addDir(wd)
+        }</span>
+
+        <span class="cov0" title="0">if execPath, err := os.Executable(); err == nil </span><span class="cov0"
+                                                                                                  title="0">{
+                addDir(filepath.Dir(execPath))
+        }</span>
+
+        <span class="cov0" title="0">return dirs</span>
 }
 </pre>
 
@@ -1055,9 +1077,9 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user"
-        a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-        p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
-        u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
+        a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
+        p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/ping"
+        u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/user"
 )
 
 type GatewayDependencies struct {
@@ -1073,7 +1095,7 @@ type GatewayDependencies struct {
 func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) <span class="cov0" title="0">{
         ctx := deps.Context
 
-        authMiddleware, err := auth2.NewAuthMiddleware(deps.Config, deps.RedisClient, deps.TokenService)
+        authMiddleware, err := auth2.NewAuthMiddleware(deps.Config, deps.RedisClient, deps.TokenService, deps.RepositoryMgr.UserRepo)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -1119,6 +1141,7 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) <span cla
 
 import (
         "context"
+        "errors"
         "fmt"
         "log"
         "net/http"
@@ -1128,8 +1151,10 @@ import (
         "github.com/go-redis/redis_rate/v10"
         "github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+        pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
         redis2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         "google.golang.org/grpc/codes"
 )
@@ -1138,6 +1163,8 @@ type Route struct {
         Method string
         Path   string
 }
+
+var ErrUserRepositoryIsNil = errors.New("user repository is nil")
 
 var authRoutes = map[Route]struct{}{
         {http.MethodPost, "/api/v1/login"}:    {},
@@ -1156,6 +1183,7 @@ func NewAuthMiddleware(
         cfg *config.Config,
         redisClient *redis2.Client,
         tokenService *token.Service,
+        userRepo interfaces.UserRepository,
 ) (runtime.Middleware, error) <span class="cov0" title="0">{
         if redisClient == nil </span><span class="cov0" title="0">{
                 return nil, redis2.ErrRedisClientIsNil
@@ -1166,6 +1194,9 @@ func NewAuthMiddleware(
         <span class="cov0" title="0">if cfg == nil </span><span class="cov0" title="0">{
                 return nil, config.ErrConfigIsNil
         }</span>
+        <span class="cov0" title="0">if userRepo == nil </span><span class="cov0" title="0">{
+                return nil, ErrUserRepositoryIsNil
+        }</span>
 
         <span class="cov0" title="0">return func(next runtime.HandlerFunc) runtime.HandlerFunc </span><span class="cov0" title="0">{
                 return func(w http.ResponseWriter, r *http.Request, pathParams map[string]string) </span><span class="cov0" title="0">{
@@ -1175,7 +1206,7 @@ func NewAuthMiddleware(
                         if isAuthRoute(r.Method, path) </span><span class="cov0" title="0">{
                                 clientIP := r.RemoteAddr
                                 if clientIP == "" </span><span class="cov0" title="0">{
-                                        errors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
+                                        pkgerrors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
                                         return
                                 }</span>
 
@@ -1186,11 +1217,11 @@ func NewAuthMiddleware(
 
                                 res, err := limiter.Allow(ctx, key, limit)
                                 if err != nil </span><span class="cov0" title="0">{
-                                        errors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
+                                        pkgerrors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
                                         return
                                 }</span>
                                 <span class="cov0" title="0">if res.Allowed == 0 </span><span class="cov0" title="0">{
-                                        errors.ErrorJsonWrapper(w, "превышено кол-во попыток аутентификации", codes.ResourceExhausted)
+                                        pkgerrors.ErrorJsonWrapper(w, "превышено кол-во попыток аутентификации", codes.ResourceExhausted)
                                         return
                                 }</span>
                         }
@@ -1203,19 +1234,31 @@ func NewAuthMiddleware(
                         <span class="cov0" title="0">extractedToken, tokenType, err := Extract(r)
                         if err != nil </span><span class="cov0" title="0">{
                                 log.Printf("Extract: %v", err)
-                                errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+                                pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
                                 return
                         }</span>
 
                         <span class="cov0" title="0">tokenWithPayload, err := tokenService.ValidateTokenByType(ctx, extractedToken, tokenType)
                         if err != nil </span><span class="cov0" title="0">{
-                                errors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+                                pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
                                 return
                         }</span>
 
                         <span class="cov0" title="0">userID, err := tokenWithPayload.GetUserID()
                         if err != nil </span><span class="cov0" title="0">{
-                                errors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+                                pkgerrors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+                                return
+                        }</span>
+
+                        <span class="cov0" title="0">user, err := userRepo.FindById(ctx, userID)
+                        if err != nil </span><span class="cov0" title="0">{
+                                log.Printf("NewAuthMiddleware FindById: %v", err)
+                                pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+                                return
+                        }</span>
+
+                        <span class="cov0" title="0">if !user.IsActive </span><span class="cov0" title="0">{
+                                pkgerrors.ErrorJsonWrapper(w, models.ErrUserIsNotActivated.Error(), codes.PermissionDenied)
                                 return
                         }</span>
 
@@ -1493,13 +1536,14 @@ import (
         "encoding/json"
         "errors"
         "fmt"
+        "log"
+        "time"
+
         redis2 "github.com/redis/go-redis/v9"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-        "log"
-        "time"
+        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
 )
 
 type jwkRepository struct {
@@ -1915,7 +1959,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-        a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+        a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
         "golang.org/x/crypto/bcrypt"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
@@ -1943,7 +1987,8 @@ func NewAuthService(
         }
 }</span>
 
-func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.TokenResponse, error) <span class="cov8" title="1">{
+func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.RegisterResponse, error) <span class="cov8"
+                                                                                                           title="1">{
         if err := req.ValidateAll(); err != nil </span><span class="cov8" title="1">{
                 return nil, status.Error(codes.InvalidArgument, err.Error())
         }</span>
@@ -1984,7 +2029,9 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Toke
                 return nil, status.Error(codes.Internal, "failed to persist password history")
         }</span>
 
-        <span class="cov8" title="1">return s.generateTokenResponse(ctx, createdUser)</span>
+        <span class="cov8" title="1">return &amp;a.RegisterResponse{
+                Message: "Регистрация успешна, активируйте аккаунт",
+        }, nil</span>
 }
 
 func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenResponse, error) <span class="cov8" title="1">{
@@ -2121,14 +2168,15 @@ import (
         "crypto/x509"
         "encoding/base64"
         "encoding/pem"
+        "math/big"
+
         "github.com/golang-jwt/jwt/v5"
         "github.com/google/uuid"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
-        "math/big"
 )
 
 type Service struct {
@@ -2355,7 +2403,8 @@ func (s *Service) GetLatestPassword(ctx context.Context, user *models.User) (*mo
 
 import (
         "context"
-        p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
+
+        p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/ping"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
 )
@@ -2484,7 +2533,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
         tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
-        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
 )
@@ -2672,7 +2721,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
-        u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
+        u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/user"
         "golang.org/x/crypto/bcrypt"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
@@ -2817,6 +2866,75 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
         <span class="cov8" title="1">if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil </span><span
                         class="cov0" title="0">{
                 log.Printf("UpdateUserPassword DeleteUserTokens: %v", err)
+                return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
+        }</span>
+
+        <span class="cov8" title="1">return &amp;u.UpdatePasswordResponse{
+                Data: &amp;u.UserDTO{
+                        Id:        uint64(existingUser.ID),
+                        Email:     existingUser.Email,
+                        CreatedAt: timestamppb.New(existingUser.CreatedAt),
+                        UpdatedAt: timestamppb.New(existingUser.UpdatedAt),
+                },
+        }, nil</span>
+}
+
+func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) (*u.UpdatePasswordResponse, error) <span
+                        class="cov8" title="1">{
+        if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
+                return nil, status.Error(codes.InvalidArgument, err.Error())
+        }</span>
+
+        <span class="cov8" title="1">existingUser, err := s.userRepo.FindById(ctx, uint(req.Id))
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">if existingUser.IsActive </span><span class="cov8" title="1">{
+                return nil, status.Error(codes.FailedPrecondition, "пользователь уже активирован")
+        }</span>
+
+        <span class="cov8" title="1">if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil </span><span
+                        class="cov8" title="1">{
+                return nil, models.ErrInvalidCredentials
+        }</span>
+
+        <span class="cov8" title="1">if req.Password != req.PasswordConfirmation </span><span class="cov8" title="1">{
+                return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
+        }</span>
+
+        <span class="cov8" title="1">inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("ActivateUser IsPasswordInHistory: %v", err)
+                return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
+        }</span>
+
+        <span class="cov8" title="1">if inHistory </span><span class="cov8" title="1">{
+                return nil, status.Error(codes.InvalidArgument, "нельзя использовать последние пароли")
+        }</span>
+
+        <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Printf("ActivateUser GenerateFromPassword: %v", err)
+                return nil, status.Error(codes.Internal, err.Error())
+        }</span>
+
+        <span class="cov8" title="1">existingUser.Password = string(hashedPassword)
+        existingUser.IsActive = true
+
+        if _, err = s.userRepo.UpdateUser(ctx, existingUser); err != nil </span><span class="cov0" title="0">{
+                return nil, status.Error(codes.InvalidArgument, err.Error())
+        }</span>
+
+        <span class="cov8" title="1">if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil </span><span
+                        class="cov0" title="0">{
+                log.Printf("ActivateUser StorePasswordHash: %v", err)
+                return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
+        }</span>
+
+        <span class="cov8" title="1">if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil </span><span
+                        class="cov0" title="0">{
+                log.Printf("ActivateUser DeleteUserTokens: %v", err)
                 return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
         }</span>
 
@@ -3125,8 +3243,9 @@ func NewTestServer(t *testing.T) *TestServer <span class="cov8" title="1">{
 
 import (
         "context"
+
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+        "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/v2/gen/auth"
 )
 
 type jwkRepository struct {

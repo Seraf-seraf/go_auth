@@ -2,6 +2,7 @@ package config
 
 import (
 	"log"
+	"os"
 	"path/filepath"
 	"sync"
 
@@ -11,7 +12,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -33,19 +33,11 @@ var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config {
 	once.Do(func() {
-		path, err := utils.GetPathFromProjectRoot("configs")
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		configPath := filepath.Join(
-			path,
-			"config.yaml",
-		)
+		configPath := resolveConfigPath()
 		viper.SetConfigFile(configPath)
 		viper.SetConfigType("yaml")
 
-		if err = viper.ReadInConfig(); err != nil {
+		if err := viper.ReadInConfig(); err != nil {
 			log.Fatalf("Ошибка чтения конфига: %v", err)
 		}
 
@@ -59,4 +51,49 @@ func MustLoad() *Config {
 	})
 
 	return cfg
+}
+
+func resolveConfigPath() string {
+	for _, dir := range candidateDirs() {
+		path := filepath.Join(dir, "configs", "config.yaml")
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+
+	log.Fatalf("configs/config.yaml not found relative to working directory or executable")
+	return ""
+}
+
+func candidateDirs() []string {
+	seen := make(map[string]struct{})
+	var dirs []string
+
+	addDir := func(dir string) {
+		if dir == "" {
+			return
+		}
+		for {
+			dir = filepath.Clean(dir)
+			if _, ok := seen[dir]; !ok {
+				seen[dir] = struct{}{}
+				dirs = append(dirs, dir)
+			}
+			parent := filepath.Dir(dir)
+			if parent == dir {
+				break
+			}
+			dir = parent
+		}
+	}
+
+	if wd, err := os.Getwd(); err == nil {
+		addDir(wd)
+	}
+
+	if execPath, err := os.Executable(); err == nil {
+		addDir(filepath.Dir(execPath))
+	}
+
+	return dirs
 }
