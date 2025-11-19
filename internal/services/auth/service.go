@@ -95,6 +95,10 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 		return nil, models.ErrInvalidCredentials
 	}
 
+	if !user.IsActive {
+		return nil, models.ErrUserIsNotActivated
+	}
+
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
 		return nil, models.ErrInvalidCredentials
 	}
