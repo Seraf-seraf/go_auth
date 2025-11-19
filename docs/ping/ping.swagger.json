@@ -27,7 +27,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/PingResponse"
+              "$ref": "#/definitions/pingPingResponse"
             }
           },
           "default": {
@@ -44,7 +44,7 @@
     }
   },
   "definitions": {
-    "PingResponse": {
+    "pingPingResponse": {
       "type": "object",
       "properties": {
         "message": {

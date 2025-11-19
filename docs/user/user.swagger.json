@@ -29,7 +29,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/UpdateUserResponse"
+              "$ref": "#/definitions/userUpdateUserResponse"
             }
           },
           "default": {
@@ -66,6 +66,47 @@
         ]
       }
     },
+    "/api/v1/users/{id}/activate": {
+      "post": {
+        "summary": "Активация пользователя",
+        "description": "Активация пользователя, обновление первичного пароля",
+        "operationId": "User_ActivateUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/userUpdatePasswordResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uint64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UserActivateUserBody"
+            }
+          }
+        ],
+        "tags": [
+          "User"
+        ]
+      }
+    },
     "/api/v1/users/{id}/update_password": {
       "patch": {
         "summary": "Обновления пароля пользователя",
@@ -75,7 +116,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/UpdatePasswordResponse"
+              "$ref": "#/definitions/userUpdatePasswordResponse"
             }
           },
           "default": {
@@ -114,39 +155,17 @@
     }
   },
   "definitions": {
-    "UpdatePasswordResponse": {
+    "UserActivateUserBody": {
       "type": "object",
       "properties": {
-        "data": {
-          "$ref": "#/definitions/UserDTO"
-        }
-      }
-    },
-    "UpdateUserResponse": {
-      "type": "object",
-      "properties": {
-        "data": {
-          "$ref": "#/definitions/UserDTO"
-        }
-      }
-    },
-    "UserDTO": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "format": "uint64"
-        },
-        "email": {
+        "currentPassword": {
           "type": "string"
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
+        "password": {
+          "type": "string"
         },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
+        "passwordConfirmation": {
+          "type": "string"
         }
       }
     },
@@ -197,6 +216,42 @@
             "type": "object",
             "$ref": "#/definitions/protobufAny"
           }
+        }
+      }
+    },
+    "userUpdatePasswordResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userUserDTO"
+        }
+      }
+    },
+    "userUpdateUserResponse": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "$ref": "#/definitions/userUserDTO"
+        }
+      }
+    },
+    "userUserDTO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "email": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     }
