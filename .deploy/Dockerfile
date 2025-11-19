@@ -19,7 +19,7 @@ RUN git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER
 
 RUN go mod download
 RUN go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
-RUN go build -a -o bin/app cmd/app/main.go
+RUN go build -a -o bin/server cmd/app/main.go
 RUN go build -a -o bin/tools cmd/tools/main.go
 
 FROM registry.event-horizon.systems/tasurtspb/infra/alpine:3.22
@@ -32,11 +32,11 @@ RUN apk add --no-cache curl \
 
 WORKDIR /app
 
-COPY --from=builder /go/src/app/bin/app .
+COPY --from=builder /go/src/app/bin/server .
 COPY --from=builder /go/src/app/bin/tools .
 COPY --from=builder /go/src/app/web ./web
 COPY --from=builder /go/src/app/internal/database/migrations ./internal/database/migrations
 
 USER $USER
 
-ENTRYPOINT ["/app/tools", "migrate", "up", "&&", "/app/bin/app"]
+ENTRYPOINT ["/app/tools", "migrate", "up", "&&", "/app/server"]
