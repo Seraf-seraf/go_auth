@@ -10,6 +10,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+	logcfg "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
 	"google.golang.org/grpc/codes"
@@ -27,6 +28,7 @@ type Config struct {
 	HttpServer *http_server.Config
 	Token      *token.Config
 	Redis      *redis.Config
+	Logger     *logcfg.Config
 }
 
 var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
@@ -47,6 +49,7 @@ func MustLoad() *Config {
 			HttpServer: http_server.Load(),
 			Token:      token.Load(),
 			Redis:      redis.Load(),
+			Logger:     logcfg.Load(),
 		}
 	})
 

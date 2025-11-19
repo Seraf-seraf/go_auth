@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
@@ -20,6 +21,8 @@ type ShutdownFunc func()
 
 func Run(ctx context.Context) (ShutdownFunc, error) {
 	cfg := config.MustLoad()
+	log2.Init(cfg.Logger)
+
 	dbClient, err := database.NewClient(cfg)
 	if err != nil {
 		return nil, err
