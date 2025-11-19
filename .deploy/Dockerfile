@@ -38,6 +38,7 @@ WORKDIR /app
 COPY --from=builder /go/src/app/bin/app .
 COPY --from=builder /go/src/app/bin/tools .
 COPY --from=builder /go/src/app/web ./web
+COPY --from=builder /go/src/app/internal/database/migrations ./internal/database/migrations
 
 USER $USER
 
