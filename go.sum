@@ -192,6 +192,8 @@ gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.1 h1:EhVB3diwGV
 gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.1/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
 gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.2 h1:jhosjsgfqpULLRlvmNAora8E4qOvGDCcGPMKpYP5Jvg=
 gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.2/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.3 h1:FCfy8LYmyufVdFbqD6Xl2BcMNSWtAGa+v3qbajUWucU=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.3/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
 go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=
 go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.63.0 h1:RbKq8BG0FI8OiXhBfcRtqqHcZcka+gU3cskNuf05R18=

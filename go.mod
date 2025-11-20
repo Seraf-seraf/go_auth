@@ -19,7 +19,7 @@ require (
 	github.com/testcontainers/testcontainers-go v0.39.0
 	github.com/testcontainers/testcontainers-go/modules/postgres v0.39.0
 	github.com/testcontainers/testcontainers-go/modules/redis v0.39.0
-	gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.2
+	gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.1.3
 	go.uber.org/zap v1.27.0
 	golang.org/x/crypto v0.43.0
 	golang.org/x/net v0.46.0

@@ -11,10 +11,12 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type Service struct {
@@ -82,6 +84,12 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
 
 	return &a.RegisterResponse{
 		Message: "Регистрация успешна, активируйте аккаунт",
+		Data: &u.UserDTO{
+			Id:        uint64(createdUser.ID),
+			Email:     createdUser.Email,
+			CreatedAt: timestamppb.New(createdUser.CreatedAt),
+			UpdatedAt: timestamppb.New(createdUser.UpdatedAt),
+		},
 	}, nil
 }
 
