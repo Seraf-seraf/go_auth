@@ -29,7 +29,7 @@ redis:
 
 # go.uber.org/zap
 logger:
-  level: info
+  level: debug
   encoding: console
   development: false
   disable_caller: false

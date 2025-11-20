@@ -21,10 +21,5 @@ func Load() *Config {
 		zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
 	}
 
-	zap.L().Info("auth config loaded",
-		zap.Duration("min_password_age", cfg.MinPasswordAge),
-		zap.Duration("max_password_age", cfg.MaxPasswordAge),
-	)
-
 	return &cfg
 }
