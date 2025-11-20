@@ -110,11 +110,6 @@ func createRepoManagerAndServices(
 		return nil, nil, nil, err
 	}
 
-	zap.L().Info("auth config loaded",
-		zap.Duration("min_password_age", cfg.Auth.MinPasswordAge),
-		zap.Duration("max_password_age", cfg.Auth.MaxPasswordAge),
-	)
-
 	passwordHistoryService, err := passwordhistory.NewService(
 		repositoryManager.PasswordHistoryRepo,
 		cfg.Auth.PasswordHistoryLimit,
