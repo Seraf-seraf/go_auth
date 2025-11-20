@@ -6,6 +6,8 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
+	"math/big"
+
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
@@ -13,7 +15,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"math/big"
 )
 
 type Service struct {

@@ -2,6 +2,8 @@ package database
 
 import (
 	"fmt"
+	"time"
+
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
 	"google.golang.org/grpc/codes"
@@ -9,7 +11,6 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
-	"time"
 )
 
 type Client struct {
@@ -27,7 +28,7 @@ func NewClient(cfg *config.Config) (*Client, error) {
 	)
 
 	newLogger := logger.New(
-		log2.SetUp(),
+		log2.SetUp(cfg.Logger),
 		logger.Config{
 			SlowThreshold:             5 * time.Second,
 			LogLevel:                  logger.Info,

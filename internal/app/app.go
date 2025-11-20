@@ -2,9 +2,11 @@ package app
 
 import (
 	"context"
-	"log"
+
+	"go.uber.org/zap"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
@@ -19,18 +21,21 @@ import (
 type ShutdownFunc func()
 
 func Run(ctx context.Context) (ShutdownFunc, error) {
+	const appCtx = "app.Run"
 	cfg := config.MustLoad()
+	log2.Init(cfg.Logger)
+
 	dbClient, err := database.NewClient(cfg)
 	if err != nil {
 		return nil, err
 	}
-	log.Println("Успешное подключение к базе данных")
+	zap.L().Info(appCtx + ": успешно подключились к базе данных")
 
 	redisClient, err := redis.NewClient(cfg)
 	if err != nil {
 		return nil, err
 	}
-	log.Println("Успешное подключение к redis")
+	zap.L().Info(appCtx + ": успешно подключились к redis")
 
 	repoManager, tokenService, passwordHistoryService, err := createRepoManagerAndServices(cfg, dbClient, redisClient)
 	if err != nil {

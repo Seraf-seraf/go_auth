@@ -1,21 +1,21 @@
 package config
 
 import (
-	"fmt"
-	"github.com/joho/godotenv"
-	"github.com/spf13/viper"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-	"log"
 	"os"
 	"path/filepath"
 	"sync"
+
+	"github.com/spf13/viper"
+	"go.uber.org/zap"
+
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/database"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
+	logcfg "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 var (
@@ -29,40 +29,20 @@ type Config struct {
 	HttpServer *http_server.Config
 	Token      *token.Config
 	Redis      *redis.Config
+	Logger     *logcfg.Config
 }
 
 var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
 
 func MustLoad() *Config {
+	const appCtx = "config.MustLoad"
 	once.Do(func() {
-		path, err := utils.GetPathFromProjectRoot(".env")
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		if err = godotenv.Load(path); err != nil {
-			log.Fatalf("Ошибка загрузки .env: %v", err)
-		}
-
-		env := os.Getenv("APP_ENV")
-		if env == "" {
-			log.Fatal("APP_ENV must be set")
-		}
-
-		path, err = utils.GetPathFromProjectRoot("configs")
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		configPath := filepath.Join(
-			path,
-			fmt.Sprintf("config.%s.yaml", env),
-		)
+		configPath := resolveConfigPath()
 		viper.SetConfigFile(configPath)
 		viper.SetConfigType("yaml")
 
-		if err = viper.ReadInConfig(); err != nil {
-			log.Fatalf("Ошибка чтения конфига: %v", err)
+		if err := viper.ReadInConfig(); err != nil {
+			zap.L().Fatal(appCtx+": failed to read config", zap.Error(err))
 		}
 
 		cfg = &Config{
@@ -71,8 +51,55 @@ func MustLoad() *Config {
 			HttpServer: http_server.Load(),
 			Token:      token.Load(),
 			Redis:      redis.Load(),
+			Logger:     logcfg.Load(),
 		}
 	})
 
 	return cfg
+}
+
+func resolveConfigPath() string {
+	const appCtx = "config.resolveConfigPath"
+	for _, dir := range candidateDirs() {
+		path := filepath.Join(dir, "configs", "config.yaml")
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+
+	zap.L().Fatal(appCtx + ": configs/config.yaml not found relative to working directory or executable")
+	return ""
+}
+
+func candidateDirs() []string {
+	seen := make(map[string]struct{})
+	var dirs []string
+
+	addDir := func(dir string) {
+		if dir == "" {
+			return
+		}
+		for {
+			dir = filepath.Clean(dir)
+			if _, ok := seen[dir]; !ok {
+				seen[dir] = struct{}{}
+				dirs = append(dirs, dir)
+			}
+			parent := filepath.Dir(dir)
+			if parent == dir {
+				break
+			}
+			dir = parent
+		}
+	}
+
+	if wd, err := os.Getwd(); err == nil {
+		addDir(wd)
+	}
+
+	if execPath, err := os.Executable(); err == nil {
+		addDir(filepath.Dir(execPath))
+	}
+
+	return dirs
 }

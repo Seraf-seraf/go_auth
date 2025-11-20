@@ -10,6 +10,9 @@ services:
       - URL=/docs/auth/auth.swagger.json
     networks:
       - ritm_sail
+      - ritm_sso
+    depends_on:
+      - app
 
   app:
     build:

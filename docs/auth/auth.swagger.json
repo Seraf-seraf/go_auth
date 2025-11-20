@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "AuthService SSO API",
-    "version": "1.0.0"
+    "version": "1.1.3"
   },
   "tags": [
     {
@@ -29,7 +29,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/GetJwkSetResponse"
+              "$ref": "#/definitions/authGetJwkSetResponse"
             }
           },
           "default": {
@@ -53,7 +53,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/TokenResponse"
+              "$ref": "#/definitions/authTokenResponse"
             }
           },
           "default": {
@@ -69,7 +69,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/LoginRequest"
+              "$ref": "#/definitions/authLoginRequest"
             }
           }
         ],
@@ -87,7 +87,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/LogoutResponse"
+              "$ref": "#/definitions/authLogoutResponse"
             }
           },
           "default": {
@@ -116,7 +116,7 @@
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/TokenResponse"
+              "$ref": "#/definitions/authTokenResponse"
             }
           },
           "default": {
@@ -132,7 +132,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/RefreshTokensRequest"
+              "$ref": "#/definitions/authRefreshTokensRequest"
             }
           }
         ],
@@ -149,13 +149,13 @@
     "/api/v1/register": {
       "post": {
         "summary": "Регистрация пользователя",
-        "description": "Создает нового пользователя в системе и возвращает пару токенов.",
+        "description": "Создает нового пользователя в системе и возвращает сообщение, если регистрация успешна.",
         "operationId": "Auth_Register",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/TokenResponse"
+              "$ref": "#/definitions/authRegisterResponse"
             }
           },
           "default": {
@@ -171,7 +171,7 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/RegisterRequest"
+              "$ref": "#/definitions/authRegisterRequest"
             }
           }
         ],
@@ -182,19 +182,19 @@
     }
   },
   "definitions": {
-    "GetJwkSetResponse": {
+    "authGetJwkSetResponse": {
       "type": "object",
       "properties": {
         "keys": {
           "type": "array",
           "items": {
             "type": "object",
-            "$ref": "#/definitions/JWK"
+            "$ref": "#/definitions/authJWK"
           }
         }
       }
     },
-    "JWK": {
+    "authJWK": {
       "type": "object",
       "properties": {
         "kty": {
@@ -217,7 +217,7 @@
         }
       }
     },
-    "LoginRequest": {
+    "authLoginRequest": {
       "type": "object",
       "properties": {
         "email": {
@@ -228,7 +228,7 @@
         }
       }
     },
-    "LogoutResponse": {
+    "authLogoutResponse": {
       "type": "object",
       "properties": {
         "message": {
@@ -236,10 +236,10 @@
         }
       }
     },
-    "RefreshTokensRequest": {
+    "authRefreshTokensRequest": {
       "type": "object"
     },
-    "RegisterRequest": {
+    "authRegisterRequest": {
       "type": "object",
       "properties": {
         "email": {
@@ -253,7 +253,18 @@
         }
       }
     },
-    "TokenResponse": {
+    "authRegisterResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/definitions/userUserDTO"
+        }
+      }
+    },
+    "authTokenResponse": {
       "type": "object",
       "properties": {
         "accessToken": {
@@ -289,6 +300,26 @@
             "type": "object",
             "$ref": "#/definitions/protobufAny"
           }
+        }
+      }
+    },
+    "userUserDTO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "email": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     }

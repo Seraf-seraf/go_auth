@@ -21,9 +21,21 @@ tokens:
   refresh_ttl: 24h
   refresh_token_limit: 3
   jwk_ttl: 48h
-  reset_password_token_ttl: 10m
 
 redis:
   host: "redis"
   port: 6379
   password: redis
+
+# go.uber.org/zap
+logger:
+  level: info
+  encoding: console
+  development: false
+  disable_caller: false
+  disable_stacktrace: false
+  stacktrace_level: error
+  output_paths:
+    - stdout
+  error_output_paths:
+    - stderr

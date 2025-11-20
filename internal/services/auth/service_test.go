@@ -80,13 +80,12 @@ func (s *AuthServiceTestSuite) TestRegister() {
 			assert.Equal(t, tt.httpStatus, resp.StatusCode)
 			if tt.httpStatus == http.StatusOK {
 				body, err := io.ReadAll(resp.Body)
-
-				var tokenResp auth.TokenResponse
-				err = json.Unmarshal(body, &tokenResp)
 				assert.NoError(t, err)
-				assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
-				assert.NotEmpty(t, tokenResp.AccessToken)
-				assert.NotEmpty(t, tokenResp.RefreshToken)
+
+				var registerResp auth.RegisterResponse
+				err = json.Unmarshal(body, &registerResp)
+				assert.NoError(t, err)
+				assert.Equal(t, "Регистрация успешна, активируйте аккаунт", registerResp.Message)
 			}
 		})
 	}
@@ -101,8 +100,11 @@ func (s *AuthServiceTestSuite) TestLogin() {
 		"application/json",
 		strings.NewReader(`{"email": "test_login@test.com", "password": "password", "passwordConfirmation": "password"}`),
 	)
-	resp.Body.Close()
 	assert.NoError(t, err)
+	resp.Body.Close()
+
+	activatedPassword := "password_activated"
+	s.activateUser("test_login@test.com", "password", activatedPassword)
 
 	tests := []struct {
 		name       string
@@ -110,14 +112,14 @@ func (s *AuthServiceTestSuite) TestLogin() {
 		httpStatus int
 	}{
 		{
-			"валидный запрос",
-			`{"email": "test_login@test.com", "password": "password"}`,
-			http.StatusOK,
+			name:       "валидный запрос",
+			payload:    fmt.Sprintf(`{"email": "test_login@test.com", "password": "%s"}`, activatedPassword),
+			httpStatus: http.StatusOK,
 		},
 		{
-			"неправильный пароль",
-			`{"email": "test_login@test.com", "password": "password11111"}`,
-			http.StatusUnauthorized,
+			name:       "неправильный пароль",
+			payload:    `{"email": "test_login@test.com", "password": "password11111"}`,
+			httpStatus: http.StatusUnauthorized,
 		},
 		{
 			"неправильный формат почты",
@@ -167,13 +169,9 @@ func (s *AuthServiceTestSuite) TestLogout() {
 	assert.NoError(t, err)
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
-	assert.NoError(t, err)
-
-	var tokenResp auth.TokenResponse
-	err = json.Unmarshal(body, &tokenResp)
-	assert.NoError(t, err)
-	assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+	activatedPassword := "password_logout"
+	s.activateUser("test_logout@test.com", "password", activatedPassword)
+	tokenResp := s.loginUser("test_logout@test.com", activatedPassword)
 
 	tests := []struct {
 		name       string
@@ -257,13 +255,9 @@ func (s *AuthServiceTestSuite) TestRefreshTokens() {
 	assert.NoError(t, err)
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
-	assert.NoError(t, err)
-
-	var tokenResp auth.TokenResponse
-	err = json.Unmarshal(body, &tokenResp)
-	assert.NoError(t, err)
-	assert.IsType(t, &auth.TokenResponse{}, &tokenResp)
+	activatedPassword := "password_refresh"
+	s.activateUser("test_refresh_tokens@test.com", "password", activatedPassword)
+	tokenResp := s.loginUser("test_refresh_tokens@test.com", activatedPassword)
 
 	tests := []struct {
 		name       string
@@ -340,12 +334,9 @@ func (s *AuthServiceTestSuite) TestRefreshTokens_PasswordExpired() {
 	assert.NoError(t, err)
 	defer resp.Body.Close()
 
-	body, err := io.ReadAll(resp.Body)
-	assert.NoError(t, err)
-
-	var tokenResp auth.TokenResponse
-	err = json.Unmarshal(body, &tokenResp)
-	assert.NoError(t, err)
+	activatedPassword := "password_expired"
+	s.activateUser(email, password, activatedPassword)
+	tokenResp := s.loginUser(email, activatedPassword)
 
 	user, err := s.testServer.RepositoryManager.UserRepo.FindByEmail(context.Background(), email)
 	assert.NoError(t, err)
@@ -377,4 +368,60 @@ func (s *AuthServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.
 
 	history.ExpiresAt = expiresAt
 	s.Require().NoError(s.testServer.DatabaseClient.DB.Save(&history).Error)
+}
+
+func (s *AuthServiceTestSuite) activateUser(email, currentPassword, newPassword string) {
+	s.T().Helper()
+
+	payload := fmt.Sprintf(
+		`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		email,
+		currentPassword,
+		newPassword,
+		newPassword,
+	)
+
+	req, err := http.NewRequest(
+		http.MethodPost,
+		fmt.Sprintf("%s/api/v1/users/activate", s.testServer.Server.URL),
+		strings.NewReader(payload),
+	)
+	s.Require().NoError(err)
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := http.DefaultClient.Do(req)
+	s.Require().NoError(err)
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusOK, resp.StatusCode, string(body))
+}
+
+func (s *AuthServiceTestSuite) findUserByEmail(email string) *models.User {
+	s.T().Helper()
+
+	user, err := s.testServer.RepositoryManager.UserRepo.FindByEmail(context.Background(), email)
+	s.Require().NoError(err)
+	return user
+}
+
+func (s *AuthServiceTestSuite) loginUser(email, password string) auth.TokenResponse {
+	s.T().Helper()
+
+	resp, err := http.Post(
+		s.testServer.Server.URL+"/api/v1/login",
+		"application/json",
+		strings.NewReader(fmt.Sprintf(`{"email": "%s", "password": "%s"}`, email, password)),
+	)
+	s.Require().NoError(err)
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusOK, resp.StatusCode, string(body))
+
+	var tokenResp auth.TokenResponse
+	s.Require().NoError(json.Unmarshal(body, &tokenResp))
+	return tokenResp
 }

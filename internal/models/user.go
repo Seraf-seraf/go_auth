@@ -11,6 +11,7 @@ type User struct {
 	Email                  string `gorm:"type:varchar(255);unique;not null"`
 	Password               string `gorm:"type:text;not null"`
 	CanForceUpdatePassword bool   `gorm:"not null"`
+	IsActive               bool   `gorm:"not null"`
 }
 
 var (
@@ -18,4 +19,5 @@ var (
 	ErrEmailAlreadyExists = status.Error(codes.AlreadyExists, "email занят")
 	ErrInvalidCredentials = status.Error(codes.Unauthenticated, "неверный email или пароль")
 	ErrUnauthenticated    = status.Error(codes.Unauthenticated, "требуется авторизация")
+	ErrUserIsNotActivated = status.Error(codes.PermissionDenied, "требуется активация пользователя")
 )
