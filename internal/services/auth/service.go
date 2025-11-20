@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
@@ -164,6 +165,8 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
+
+	zap.L().Info(appCtx + fmt.Sprintf("exp: %v, now: %v", latestPassword.ExpiresAt, time.Now()))
 
 	if latestPassword.ExpiresAt.Before(time.Now()) {
 		return nil, status.Error(codes.Unauthenticated, "Пароль истёк, требуется смена пароля")
