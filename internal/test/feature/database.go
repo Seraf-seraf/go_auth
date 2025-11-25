@@ -3,6 +3,13 @@ package feature
 import (
 	"context"
 	"errors"
+	"fmt"
+	"path/filepath"
+	"runtime"
+	"testing"
+	"time"
+
+	"github.com/docker/go-connections/nat"
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
@@ -13,10 +20,6 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	postgres2 "gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"path/filepath"
-	"runtime"
-	"testing"
-	"time"
 )
 
 type TestPostgresContainer struct {
@@ -25,58 +28,43 @@ type TestPostgresContainer struct {
 }
 
 func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer {
-	ctx := context.Background()
+	t.Helper()
+
+	const (
+		postgresImage = "postgres:17-alpine"
+		dbName        = "test"
+		dbUser        = "postgres"
+		dbPassword    = "postgres"
+		dbPort        = "5432/tcp"
+	)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
 
 	postgresContainer, err := postgres.Run(ctx,
-		"postgres:latest",
-		postgres.WithDatabase("test"),
-		postgres.WithUsername("postgres"),
-		postgres.WithPassword("postgres"),
-		testcontainers.WithWaitStrategy(wait.ForListeningPort("5432/tcp")),
+		postgresImage,
+		postgres.WithDatabase(dbName),
+		postgres.WithUsername(dbUser),
+		postgres.WithPassword(dbPassword),
+		testcontainers.WithWaitStrategy(wait.ForAll(
+			wait.ForListeningPort(dbPort),
+			wait.ForSQL(dbPort, "postgres", func(host string, port nat.Port) string {
+				return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable", dbUser, dbPassword, host, port.Port(), dbName)
+			}).WithStartupTimeout(time.Minute),
+		)),
 	)
 	require.NoError(t, err)
 
 	dsn, err := postgresContainer.ConnectionString(ctx, "sslmode=disable")
 	require.NoError(t, err)
 
-	var newDB *gorm.DB
-	{
-		// Retry opening the DB until Postgres is fully ready.
-		deadline := time.Now().Add(60 * time.Second)
-		var lastErr error
-		for {
-			db, openErr := gorm.Open(postgres2.Open(dsn), &gorm.Config{})
-			if openErr == nil {
-				newDB = db
-				break
-			}
-			lastErr = openErr
-			if time.Now().After(deadline) {
-				require.NoError(t, lastErr)
-			}
-			time.Sleep(500 * time.Millisecond)
-		}
-	}
+	newDB, err := gorm.Open(postgres2.Open(dsn), &gorm.Config{})
+	require.NoError(t, err)
 
 	sqlDB, err := newDB.DB()
 	require.NoError(t, err)
 
-	// Postgres can accept TCP connections before it's fully ready.
-	// Add a short retry loop to wait until Ping succeeds.
-	{
-		deadline := time.Now().Add(60 * time.Second)
-		var lastErr error
-		for {
-			lastErr = sqlDB.Ping()
-			if lastErr == nil {
-				break
-			}
-			if time.Now().After(deadline) {
-				require.NoError(t, lastErr)
-			}
-			time.Sleep(500 * time.Millisecond)
-		}
-	}
+	require.NoError(t, sqlDB.Ping())
 
 	m, err := migrate.New(
 		getMigrationsPath(),

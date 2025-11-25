@@ -48,7 +48,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
 	}
 
 	if req.Password != req.PasswordConfirmation {
-		return nil, status.Error(codes.InvalidArgument, "Пароли не совпадают")
+		return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
 	}
 
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
@@ -166,13 +166,13 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 	}
 
 	if latestPassword.ExpiresAt.Before(time.Now()) {
-		return nil, status.Error(codes.Unauthenticated, "Пароль истёк, требуется смена пароля")
+		return nil, status.Error(codes.Unauthenticated, "пароль истёк, требуется смена пароля")
 	}
 
 	err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
 	if err != nil {
 		zap.L().Error(appCtx+": delete refresh token failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "Ошибка при удалении refresh токена")
+		return nil, status.Error(codes.Internal, "ошибка при удалении refresh токена")
 	}
 
 	return s.generateTokenResponse(ctx, user)
