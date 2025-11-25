@@ -6,7 +6,7 @@ import (
 
 	"go.uber.org/zap"
 
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
 )
 
 func StartJwkRotation(ctx context.Context, d time.Duration, tokenService *token.Service) {

@@ -1,11 +1,12 @@
 package token_test
 
 import (
+	"testing"
+
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/unit"
-	"testing"
 )
 
 func TestNewAccessToken(t *testing.T) {

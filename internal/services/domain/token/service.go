@@ -7,10 +7,11 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	i "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
-	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/key"
+	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/types"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/validator"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -96,6 +97,19 @@ func (s *Service) ValidateTokenByType(ctx context.Context, token string, typ tok
 	default:
 		return nil, tokenTypes.ErrInvalidTokenType
 	}
+}
+
+func (s *Service) ValidateClientToken(ctx context.Context, token string) (*models.ClientToken, error) {
+	if token == "" {
+		return nil, models.ErrMissingClientToken
+	}
+
+	clientToken, err := s.validator.ValidateClientToken(ctx, token)
+	if err != nil {
+		return nil, err
+	}
+
+	return clientToken, nil
 }
 
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")

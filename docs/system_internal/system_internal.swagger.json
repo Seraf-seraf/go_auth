@@ -1,0 +1,177 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "SystemInternalService SSO API",
+    "version": "1.2.0"
+  },
+  "tags": [
+    {
+      "name": "SystemInternal"
+    }
+  ],
+  "host": "localhost:8080",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/internal/v1/system/client_tokens": {
+      "post": {
+        "summary": "Выдача клиентского access токена",
+        "description": "Выдаёт короткоживущий токен для системного клиента по client_id и client_secret.",
+        "operationId": "SystemInternal_IssueClientToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/system_internalIssueClientTokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/system_internalIssueClientTokenRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SystemInternal"
+        ]
+      }
+    },
+    "/internal/v1/system/tokens": {
+      "post": {
+        "summary": "Выдача пары access/refresh токенов",
+        "description": "Выдаёт пару токенов для доверенного сервиса по идентификатору пользователя.",
+        "operationId": "SystemInternal_IssueTokens",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/authTokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/system_internalIssueSystemTokensRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SystemInternal"
+        ],
+        "security": [
+          {
+            "ClientAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "authTokenResponse": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "refreshToken": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "system_internalIssueClientTokenRequest": {
+      "type": "object",
+      "properties": {
+        "clientId": {
+          "type": "string"
+        },
+        "clientSecret": {
+          "type": "string"
+        }
+      }
+    },
+    "system_internalIssueClientTokenResponse": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "expiresIn": {
+          "type": "string"
+        }
+      }
+    },
+    "system_internalIssueSystemTokensRequest": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "ClientAuth": {
+      "type": "apiKey",
+      "description": "Bearer {clientAccessToken}: передавайте системный клиентский токен в Authorization.",
+      "name": "Authorization",
+      "in": "header"
+    }
+  }
+}

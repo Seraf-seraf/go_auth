@@ -12,13 +12,15 @@ import (
 	auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/ping"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/systeminternal"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/user"
 	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
+	si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/system_internal"
 	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
 )
 
@@ -69,6 +71,21 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 	)
 
 	err = u.RegisterUserHandlerServer(ctx, handler, userService)
+	if err != nil {
+		return nil, err
+	}
+
+	systemService, err := systeminternal.NewService(
+		deps.Config,
+		deps.RepositoryMgr.SystemClientRepo,
+		deps.RepositoryMgr.UserRepo,
+		deps.TokenService,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	err = si.RegisterSystemInternalHandlerServer(ctx, handler, systemService)
 	if err != nil {
 		return nil, err
 	}
