@@ -21,6 +21,7 @@ tokens:
   refresh_ttl: 24h
   refresh_token_limit: 3
   jwk_ttl: 48h
+  client_access_ttl: 5m
 
 redis:
   host: "redis"

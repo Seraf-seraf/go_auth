@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strings"
 
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/types"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

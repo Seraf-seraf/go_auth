@@ -38,3 +38,8 @@ type PasswordHistoryRepository interface {
 	GetLatestPasswords(context.Context, uint, int) ([]*models.PasswordHistory, error)
 	TrimPasswordHistory(context.Context, uint, int) error
 }
+
+type SystemClientRepository interface {
+	FindByClientID(context.Context, string) (*models.SystemClient, error)
+	UpdateLastUsedAt(context.Context, uint, time.Time) error
+}

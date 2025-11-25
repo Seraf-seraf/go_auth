@@ -2,8 +2,9 @@ package token
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"time"
+
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 )
 
 func (s *Service) NewRefreshToken(
