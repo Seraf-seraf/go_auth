@@ -2,6 +2,8 @@ package repositories_test
 
 import (
 	"context"
+	"testing"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
@@ -12,7 +14,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
-	"testing"
 )
 
 type UserRepositoryTestSuite struct {
@@ -33,6 +34,12 @@ func (s *UserRepositoryTestSuite) SetupSuite() {
 	require.NoError(t, err)
 
 	s.userRepo = repo
+}
+
+func (s *UserRepositoryTestSuite) SetupTest() {
+	t := s.T()
+	err := s.postgresContainer.Client.DB.Exec("TRUNCATE TABLE users RESTART IDENTITY CASCADE").Error
+	require.NoError(t, err)
 }
 
 func (s *UserRepositoryTestSuite) TearDownSuite() {

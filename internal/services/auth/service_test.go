@@ -82,7 +82,9 @@ func (s *AuthServiceTestSuite) TestRegister() {
 				body, err := io.ReadAll(resp.Body)
 				assert.NoError(t, err)
 
-				var registerResp auth.RegisterResponse
+				var registerResp struct {
+					Message string `json:"message"`
+				}
 				err = json.Unmarshal(body, &registerResp)
 				assert.NoError(t, err)
 				assert.Equal(t, "Регистрация успешна, активируйте аккаунт", registerResp.Message)

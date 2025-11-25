@@ -181,7 +181,7 @@
                     </option>
 
                     <option value="file31">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/user_repository.go (69.0%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/user_repository.go (65.5%)
                     </option>
 
                     <option value="file32">
@@ -223,7 +223,7 @@
                     </option>
 
                     <option value="file41">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (82.5%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature/database.go (100.0%)
                     </option>
 
                     <option value="file42">
@@ -458,8 +458,6 @@ func main() <span class="cov0" title="0">{
 import (
         "context"
 
-        "go.uber.org/zap"
-
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
@@ -471,6 +469,7 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+        "go.uber.org/zap"
 )
 
 type ShutdownFunc func()
@@ -601,6 +600,7 @@ func Load() *Config <span class="cov0" title="0">{
         if err := viper.Sub("auth").Unmarshal(&amp;cfg); err != nil </span><span class="cov0" title="0">{
                 zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
         }</span>
+
         <span class="cov0" title="0">return &amp;cfg</span>
 }
 </pre>
@@ -2004,7 +2004,7 @@ func (r *userRepository) CreateUser(
         ctx context.Context,
         user *models.User,
 ) (*models.User, error) <span class="cov8" title="1">{
-        if result := r.db.WithContext(ctx).Create(user); result.Error != nil </span><span class="cov8" title="1">{
+        if result := r.db.WithContext(ctx).Create(user); result.Error != nil </span><span class="cov0" title="0">{
                 return nil, result.Error
         }</span>
 
@@ -2079,10 +2079,12 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
         a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+        u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
         "go.uber.org/zap"
         "golang.org/x/crypto/bcrypt"
         "google.golang.org/grpc/codes"
         "google.golang.org/grpc/status"
+        "google.golang.org/protobuf/types/known/timestamppb"
 )
 
 type Service struct {
@@ -2115,7 +2117,7 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
         }</span>
 
         <span class="cov8" title="1">if req.Password != req.PasswordConfirmation </span><span class="cov8" title="1">{
-                return nil, status.Error(codes.InvalidArgument, "Пароли не совпадают")
+                return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
         }</span>
 
         <span class="cov8" title="1">existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
@@ -2152,6 +2154,12 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
 
         <span class="cov8" title="1">return &amp;a.RegisterResponse{
                 Message: "Регистрация успешна, активируйте аккаунт",
+                Data: &amp;u.UserDTO{
+                        Id:        uint64(createdUser.ID),
+                        Email:     createdUser.Email,
+                        CreatedAt: timestamppb.New(createdUser.CreatedAt),
+                        UpdatedAt: timestamppb.New(createdUser.UpdatedAt),
+                },
         }, nil</span>
 }
 
@@ -2228,13 +2236,13 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
         }</span>
 
         <span class="cov8" title="1">if latestPassword.ExpiresAt.Before(time.Now()) </span><span class="cov8" title="1">{
-                return nil, status.Error(codes.Unauthenticated, "Пароль истёк, требуется смена пароля")
+                return nil, status.Error(codes.Unauthenticated, "пароль истёк, требуется смена пароля")
         }</span>
 
         <span class="cov8" title="1">err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
         if err != nil </span><span class="cov0" title="0">{
                 zap.L().Error(appCtx+": delete refresh token failed", zap.Error(err))
-                return nil, status.Error(codes.Internal, "Ошибка при удалении refresh токена")
+                return nil, status.Error(codes.Internal, "ошибка при удалении refresh токена")
         }</span>
 
         <span class="cov8" title="1">return s.generateTokenResponse(ctx, user)</span>
@@ -3081,6 +3089,13 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 import (
         "context"
         "errors"
+        "fmt"
+        "path/filepath"
+        "runtime"
+        "testing"
+        "time"
+
+        "github.com/docker/go-connections/nat"
         "github.com/golang-migrate/migrate/v4"
         _ "github.com/golang-migrate/migrate/v4/database/postgres"
         _ "github.com/golang-migrate/migrate/v4/source/file"
@@ -3091,10 +3106,6 @@ import (
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
         postgres2 "gorm.io/driver/postgres"
         "gorm.io/gorm"
-        "path/filepath"
-        "runtime"
-        "testing"
-        "time"
 )
 
 type TestPostgresContainer struct {
@@ -3103,60 +3114,46 @@ type TestPostgresContainer struct {
 }
 
 func NewTestPostgresContainer(t *testing.T) *TestPostgresContainer <span class="cov8" title="1">{
-        ctx := context.Background()
+        t.Helper()
+
+        const (
+                postgresImage = "postgres:17-alpine"
+                dbName        = "test"
+                dbUser        = "postgres"
+                dbPassword    = "postgres"
+                dbPort        = "5432/tcp"
+        )
+
+        ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+        defer cancel()
 
         postgresContainer, err := postgres.Run(ctx,
-                "postgres:latest",
-                postgres.WithDatabase("test"),
-                postgres.WithUsername("postgres"),
-                postgres.WithPassword("postgres"),
-                testcontainers.WithWaitStrategy(wait.ForListeningPort("5432/tcp")),
+                postgresImage,
+                postgres.WithDatabase(dbName),
+                postgres.WithUsername(dbUser),
+                postgres.WithPassword(dbPassword),
+                testcontainers.WithWaitStrategy(wait.ForAll(
+                        wait.ForListeningPort(dbPort),
+                        wait.ForSQL(dbPort, "postgres", func(host string, port nat.Port) string </span><span
+                        class="cov8" title="1">{
+                                return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable", dbUser, dbPassword, host, port.Port(), dbName)
+                        }</span>).WithStartupTimeout(time.Minute),
+                )),
         )
-        require.NoError(t, err)
+        <span class="cov8" title="1">require.NoError(t, err)
 
         dsn, err := postgresContainer.ConnectionString(ctx, "sslmode=disable")
         require.NoError(t, err)
 
-        var newDB *gorm.DB
-        </span><span class="cov8" title="1">{
-                // Retry opening the DB until Postgres is fully ready.
-                deadline := time.Now().Add(60 * time.Second)
-                var lastErr error
-                for </span><span class="cov8" title="1">{
-                        db, openErr := gorm.Open(postgres2.Open(dsn), &amp;gorm.Config{})
-                        if openErr == nil </span><span class="cov8" title="1">{
-                                newDB = db
-                                break</span>
-                        }
-                        <span class="cov0" title="0">lastErr = openErr
-                        if time.Now().After(deadline) </span><span class="cov0" title="0">{
-                                require.NoError(t, lastErr)
-                        }</span>
-                        <span class="cov0" title="0">time.Sleep(500 * time.Millisecond)</span>
-                }
-        }
-
-        <span class="cov8" title="1">sqlDB, err := newDB.DB()
+        newDB, err := gorm.Open(postgres2.Open(dsn), &amp;gorm.Config{})
         require.NoError(t, err)
 
-        // Postgres can accept TCP connections before it's fully ready.
-        // Add a short retry loop to wait until Ping succeeds.
-        </span><span class="cov8" title="1">{
-                deadline := time.Now().Add(60 * time.Second)
-                var lastErr error
-                for </span><span class="cov8" title="1">{
-                        lastErr = sqlDB.Ping()
-                        if lastErr == nil </span><span class="cov8" title="1">{
-                                break</span>
-                        }
-                        <span class="cov0" title="0">if time.Now().After(deadline) </span><span class="cov0" title="0">{
-                                require.NoError(t, lastErr)
-                        }</span>
-                        <span class="cov0" title="0">time.Sleep(500 * time.Millisecond)</span>
-                }
-        }
+        sqlDB, err := newDB.DB()
+        require.NoError(t, err)
 
-        <span class="cov8" title="1">m, err := migrate.New(
+        require.NoError(t, sqlDB.Ping())
+
+        m, err := migrate.New(
                 getMigrationsPath(),
                 dsn,
         )
