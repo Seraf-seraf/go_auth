@@ -17,7 +17,7 @@ http_server:
   request_per_min: 50
 
 tokens:
-  access_ttl: 15m
+  access_ttl: 1m
   refresh_ttl: 24h
   refresh_token_limit: 3
   jwk_ttl: 48h
@@ -29,7 +29,7 @@ redis:
 
 # go.uber.org/zap
 logger:
-  level: info
+  level: debug
   encoding: console
   development: false
   disable_caller: false

@@ -3,8 +3,6 @@ package app
 import (
 	"context"
 
-	"go.uber.org/zap"
-
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron"
@@ -16,6 +14,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+	"go.uber.org/zap"
 )
 
 type ShutdownFunc func()

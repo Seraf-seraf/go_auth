@@ -20,5 +20,6 @@ func Load() *Config {
 	if err := viper.Sub("auth").Unmarshal(&cfg); err != nil {
 		zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
 	}
+
 	return &cfg
 }
