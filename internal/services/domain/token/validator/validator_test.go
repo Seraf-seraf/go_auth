@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/types"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/key"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/types"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/validator"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
 	"gorm.io/gorm"
@@ -120,4 +121,21 @@ func (s *ValidatorTestSuite) TestValidateTokenByType_AccessToken() {
 	userID, err := result.GetUserID()
 	assert.NoError(t, err)
 	assert.Equal(t, user.ID, userID)
+}
+
+func (s *ValidatorTestSuite) TestValidateClientToken() {
+	t := s.T()
+	ctx := context.Background()
+	client := &models.SystemClient{
+		ClientID: "svc",
+		Scopes:   pq.StringArray{"tokens.issue"},
+	}
+
+	tokenValue, _, err := s.testServer.TokenService.NewClientAccessToken(client)
+	assert.NoError(t, err)
+
+	clientToken, err := s.testServer.TokenService.ValidateClientToken(ctx, tokenValue)
+	assert.NoError(t, err)
+	assert.Equal(t, client.ClientID, clientToken.ClientID)
+	assert.True(t, clientToken.HasScope("tokens.issue"))
 }

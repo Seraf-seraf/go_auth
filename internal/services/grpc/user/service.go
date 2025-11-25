@@ -11,7 +11,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
 	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"

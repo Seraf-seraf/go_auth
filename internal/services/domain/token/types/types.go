@@ -6,9 +6,9 @@ import (
 )
 
 const (
-	AccessToken        Type = "accessToken"
-	RefreshToken       Type = "refreshToken"
-	ResetPasswordToken Type = "resetPasswordToken"
+	AccessToken       Type = "accessToken"
+	RefreshToken      Type = "refreshToken"
+	ClientAccessToken Type = "clientAccessToken"
 )
 
 type Type string

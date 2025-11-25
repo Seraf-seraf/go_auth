@@ -8,9 +8,9 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/http_server"
 	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/key"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/validator"
 	mock "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/mocks"
 )
 
@@ -24,6 +24,7 @@ func NewTestTokenService(t *testing.T) *token.Service {
 			RefreshTTL:            15 * time.Minute,
 			RefreshTokenLimit:     3,
 			JwkTTL:                15 * time.Minute,
+			ClientAccessTTL:       5 * time.Minute,
 			ResetPasswordTokenTTL: 15 * time.Minute,
 		},
 	}

@@ -15,6 +15,7 @@ type RepositoryManager struct {
 	JwkRepo             interfaces.JwkRepository
 	UserRepo            interfaces.UserRepository
 	PasswordHistoryRepo interfaces.PasswordHistoryRepository
+	SystemClientRepo    interfaces.SystemClientRepository
 	cfg                 *config.Config
 }
 
@@ -39,10 +40,16 @@ func NewRepositoryManager(cfg *config.Config, db *database.Client, rdb *redis.Cl
 		return nil, fmt.Errorf("failed to create password history repository: %w", err)
 	}
 
+	systemClientRepo, err := repositories.NewSystemClientRepository(db.DB)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create system client repository: %w", err)
+	}
+
 	return &RepositoryManager{
 		RefreshTokenRepo:    refreshTokenRepo,
 		UserRepo:            userRepo,
 		JwkRepo:             jwkRepo,
 		PasswordHistoryRepo: passwordHistoryRepo,
+		SystemClientRepo:    systemClientRepo,
 	}, nil
 }
