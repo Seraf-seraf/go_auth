@@ -370,6 +370,11 @@ func (s *AuthServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.
 
 	history.ExpiresAt = expiresAt
 	s.Require().NoError(s.testServer.DatabaseClient.DB.Save(&history).Error)
+	s.Require().NoError(
+		s.testServer.DatabaseClient.DB.Model(&models.User{}).
+			Where("id = ?", userID).
+			Update("password_change_due_at", expiresAt).Error,
+	)
 }
 
 func (s *AuthServiceTestSuite) activateUser(email, currentPassword, newPassword string) {

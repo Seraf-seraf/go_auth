@@ -33,10 +33,13 @@ type ErrorResponse struct {
 }
 
 type UserDTO struct {
-	ID        json.Number `json:"id,omitempty"`
-	Email     string      `json:"email,omitempty"`
-	CreatedAt string      `json:"createdAt,omitempty"`
-	UpdatedAt string      `json:"updatedAt,omitempty"`
+	ID                        json.Number `json:"id,omitempty"`
+	Email                     string      `json:"email,omitempty"`
+	CreatedAt                 string      `json:"createdAt,omitempty"`
+	UpdatedAt                 string      `json:"updatedAt,omitempty"`
+	PasswordChangeDueAt       string      `json:"passwordChangeDueAt,omitempty"`
+	PasswordChangeAvailableAt string      `json:"passwordChangeAvailableAt,omitempty"`
+	PasswordLastChangedAt     string      `json:"passwordLastChangedAt,omitempty"`
 }
 
 type UserServiceTestSuite struct {
@@ -156,6 +159,104 @@ func (s *UserServiceTestSuite) TestUpdateUser() {
 			}
 		})
 	}
+}
+
+func (s *UserServiceTestSuite) TestGetUser() {
+	t := s.T()
+	email := "get_user@test.com"
+	password := "Password123!"
+	activatedPassword := "Password456!"
+
+	req, err := http.NewRequest(
+		http.MethodPost,
+		s.testServer.Server.URL+"/api/v1/register",
+		strings.NewReader(
+			fmt.Sprintf(
+				`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+				email,
+				password,
+				password,
+			),
+		),
+	)
+	assert.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+
+	client := http.Client{}
+	resp, err := client.Do(req)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+	_, err = io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	s.activateUser(email, password, activatedPassword)
+	token := s.loginUser(email, activatedPassword)
+	user := s.findUserByEmail(email)
+
+	getReq, err := http.NewRequest(
+		http.MethodGet,
+		fmt.Sprintf("%s/api/v1/users/%d", s.testServer.Server.URL, user.ID),
+		nil,
+	)
+	assert.NoError(t, err)
+	getReq.Header.Set("Authorization", "Bearer "+token.AccessToken)
+
+	resp, err = client.Do(getReq)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	var getUserResp UpdateUserResponse
+	assert.NoError(t, json.Unmarshal(body, &getUserResp))
+	s.Require().NotNil(getUserResp.Data)
+	assert.Equal(t, strconv.FormatUint(uint64(user.ID), 10), getUserResp.Data.ID.String())
+	assert.Equal(t, email, getUserResp.Data.Email)
+	assert.NotEmpty(t, getUserResp.Data.PasswordChangeDueAt)
+	assert.NotEmpty(t, getUserResp.Data.PasswordChangeAvailableAt)
+	assert.NotEmpty(t, getUserResp.Data.PasswordLastChangedAt)
+
+	otherEmail := "get_user_denied@test.com"
+	otherPassword := "OtherPassword123!"
+	otherActivated := "OtherPassword456!"
+
+	req, err = http.NewRequest(
+		http.MethodPost,
+		s.testServer.Server.URL+"/api/v1/register",
+		strings.NewReader(
+			fmt.Sprintf(
+				`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+				otherEmail,
+				otherPassword,
+				otherPassword,
+			),
+		),
+	)
+	assert.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err = client.Do(req)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+	_, err = io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	s.activateUser(otherEmail, otherPassword, otherActivated)
+	otherUser := s.findUserByEmail(otherEmail)
+
+	forbiddenReq, err := http.NewRequest(
+		http.MethodGet,
+		fmt.Sprintf("%s/api/v1/users/%d", s.testServer.Server.URL, otherUser.ID),
+		nil,
+	)
+	assert.NoError(t, err)
+	forbiddenReq.Header.Set("Authorization", "Bearer "+token.AccessToken)
+
+	resp, err = client.Do(forbiddenReq)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+	assert.Equal(t, http.StatusForbidden, resp.StatusCode)
 }
 
 func (s *UserServiceTestSuite) TestUpdateUserPassword() {
@@ -394,7 +495,7 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 
 				expectedMessage := fmt.Sprintf(
 					"смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s",
-					s.testServer.Cfg.Auth.MinPasswordAge,
+					int(s.testServer.Cfg.Auth.MinPasswordAge.Hours()),
 					utils.FormatRuDate(allowedChangeTime),
 				)
 				assert.Equal(t, expectedMessage, updatePasswordError.Error)
@@ -895,6 +996,17 @@ func (s *UserServiceTestSuite) setLatestPasswordHistory(userID uint, createdAt t
 	history.CreatedAt = createdAt
 	history.ExpiresAt = createdAt.Add(s.testServer.Cfg.Auth.MaxPasswordAge)
 	s.Require().NoError(s.testServer.DatabaseClient.DB.Save(&history).Error)
+
+	updates := map[string]any{
+		"password_last_changed_at":     createdAt,
+		"password_change_available_at": createdAt.Add(s.testServer.Cfg.Auth.MinPasswordAge),
+		"password_change_due_at":       history.ExpiresAt,
+	}
+	s.Require().NoError(
+		s.testServer.DatabaseClient.DB.Model(&models.User{}).
+			Where("id = ?", userID).
+			Updates(updates).Error,
+	)
 }
 
 func (s *UserServiceTestSuite) setForcePasswordUpdate(userID uint, enabled bool) {

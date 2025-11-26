@@ -160,12 +160,15 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 		return nil, models.ErrUnauthenticated
 	}
 
-	latestPassword, err := s.passwordHistorySvc.GetLatestPassword(ctx, user)
-	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+	var latestPassword *models.PasswordHistory
+	if user.PasswordChangeDueAt == nil {
+		latestPassword, err = s.passwordHistorySvc.GetLatestPassword(ctx, user)
+		if err != nil {
+			return nil, status.Error(codes.Internal, err.Error())
+		}
 	}
 
-	if latestPassword.ExpiresAt.Before(time.Now()) {
+	if due := user.PasswordChangeDueTime(latestPassword); due != nil && due.Before(time.Now()) {
 		return nil, status.Error(codes.Unauthenticated, "пароль истёк, требуется смена пароля")
 	}
 
