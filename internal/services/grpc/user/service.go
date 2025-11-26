@@ -38,6 +38,33 @@ func NewUserService(
 	}
 }
 
+func (s *Service) GetUser(ctx context.Context, req *u.GetUserRequest) (*u.GetUserResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	requestedID := uint(req.Id)
+	if uint64(requestedID) != req.Id {
+		return nil, status.Error(codes.InvalidArgument, "invalid user id")
+	}
+
+	ctxUserID, ok := ctx.Value("userID").(uint)
+	if !ok {
+		return nil, status.Error(codes.Internal, "user ID not found")
+	}
+
+	if ctxUserID != requestedID {
+		return nil, status.Error(codes.PermissionDenied, "permission denied")
+	}
+
+	user, err := s.userRepo.FindById(ctx, requestedID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &u.GetUserResponse{Data: buildUserDTO(user)}, nil
+}
+
 func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.UpdateUserResponse, error) {
 	userID, ok := ctx.Value("userID").(uint)
 	if !ok {
@@ -62,14 +89,7 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	return &u.UpdateUserResponse{
-		Data: &u.UserDTO{
-			Id:        uint64(existingUser.ID),
-			Email:     existingUser.Email,
-			CreatedAt: timestamppb.New(existingUser.CreatedAt),
-			UpdatedAt: timestamppb.New(existingUser.UpdatedAt),
-		},
-	}, nil
+	return &u.UpdateUserResponse{Data: buildUserDTO(existingUser)}, nil
 }
 
 func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordRequest) (*u.UpdatePasswordResponse, error) {
@@ -96,18 +116,19 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	cfg := config.MustLoad()
 	now := time.Now()
 	minAge := cfg.Auth.MinPasswordAge
-	allowedChangeTime := latestPassword.CreatedAt.Add(minAge)
-	formatted := utils.FormatRuDate(allowedChangeTime)
+	allowedChangeTime := existingUser.PasswordChangeAvailableTime(latestPassword, minAge)
 
 	if !existingUser.CanForceUpdatePassword {
 		if userID != existingUser.ID {
 			return nil, status.Error(codes.PermissionDenied, "permission denied")
 		}
 
-		if now.Before(allowedChangeTime) {
+		if allowedChangeTime != nil && now.Before(*allowedChangeTime) {
+			formatted := utils.FormatRuDate(*allowedChangeTime)
+			hours := int(minAge.Hours())
 			return nil, status.Error(
 				codes.PermissionDenied,
-				fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", minAge, formatted),
+				fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", hours, formatted),
 			)
 		}
 	}
@@ -137,6 +158,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	}
 
 	existingUser.Password = string(hashedPassword)
+	existingUser.UpdatePasswordSchedule(now, cfg.Auth.MinPasswordAge, cfg.Auth.MaxPasswordAge)
 
 	_, err = s.userRepo.UpdateUser(ctx, existingUser)
 	if err != nil {
@@ -153,14 +175,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
 	}
 
-	return &u.UpdatePasswordResponse{
-		Data: &u.UserDTO{
-			Id:        uint64(existingUser.ID),
-			Email:     existingUser.Email,
-			CreatedAt: timestamppb.New(existingUser.CreatedAt),
-			UpdatedAt: timestamppb.New(existingUser.UpdatedAt),
-		},
-	}, nil
+	return &u.UpdatePasswordResponse{Data: buildUserDTO(existingUser)}, nil
 }
 
 func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) (*u.UpdatePasswordResponse, error) {
@@ -202,8 +217,11 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 
+	now := time.Now()
 	existingUser.Password = string(hashedPassword)
 	existingUser.IsActive = true
+	cfg := config.MustLoad()
+	existingUser.UpdatePasswordSchedule(now, cfg.Auth.MinPasswordAge, cfg.Auth.MaxPasswordAge)
 
 	if _, err = s.userRepo.UpdateUser(ctx, existingUser); err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
@@ -219,12 +237,29 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
 	}
 
-	return &u.UpdatePasswordResponse{
-		Data: &u.UserDTO{
-			Id:        uint64(existingUser.ID),
-			Email:     existingUser.Email,
-			CreatedAt: timestamppb.New(existingUser.CreatedAt),
-			UpdatedAt: timestamppb.New(existingUser.UpdatedAt),
-		},
-	}, nil
+	return &u.UpdatePasswordResponse{Data: buildUserDTO(existingUser)}, nil
+}
+
+func buildUserDTO(user *models.User) *u.UserDTO {
+	if user == nil {
+		return nil
+	}
+
+	return &u.UserDTO{
+		Id:                        uint64(user.ID),
+		Email:                     user.Email,
+		CreatedAt:                 timestamppb.New(user.CreatedAt),
+		UpdatedAt:                 timestamppb.New(user.UpdatedAt),
+		PasswordChangeDueAt:       timestampFromPointer(user.PasswordChangeDueAt),
+		PasswordChangeAvailableAt: timestampFromPointer(user.PasswordChangeAvailableAt),
+		PasswordLastChangedAt:     timestampFromPointer(user.PasswordLastChangedAt),
+	}
+}
+
+func timestampFromPointer(value *time.Time) *timestamppb.Timestamp {
+	if value == nil {
+		return nil
+	}
+
+	return timestamppb.New(*value)
 }
