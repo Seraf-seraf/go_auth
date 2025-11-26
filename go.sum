@@ -184,8 +184,8 @@ github.com/tklauser/numcpus v0.11.0 h1:nSTwhKH5e1dMNsCdVBukSZrURJRoHbSEQjdEbY+9R
 github.com/tklauser/numcpus v0.11.0/go.mod h1:z+LwcLq54uWZTX0u/bGobaV34u6V7KNlTZejzM6/3MQ=
 github.com/yusufpapurcu/wmi v1.2.4 h1:zFUKzehAFReQwLys1b/iSMl+JQGSCSjtVqQn9bBrPo0=
 github.com/yusufpapurcu/wmi v1.2.4/go.mod h1:SBZ9tNy3G9/m5Oi98Zks0QjeHVDvuK0qfxQmPyzfmi0=
-gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.2.0 h1:mo2GWQzuIz072Db5HvvGeUiynJFctrC+H8JZ1dqvnmk=
-gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.2.0/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.3.0 h1:DeyimJ/JFJ/RKu4JtxSzQNHk9i1IcBsk/J63QsD3XSU=
+gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions v1.3.0/go.mod h1:UuQQBFCNssj7IMCl+/heovsz8GQq6myVSAQ9oU+Ihqk=
 go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=
 go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.63.0 h1:RbKq8BG0FI8OiXhBfcRtqqHcZcka+gU3cskNuf05R18=

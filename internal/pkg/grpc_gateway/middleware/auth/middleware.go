@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/go-redis/redis_rate/v10"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
@@ -37,6 +38,10 @@ var protectedRoutes = map[Route]struct{}{
 	{http.MethodPost, "/api/v1/reset_password"}:         {},
 	{http.MethodPatch, "/api/v1/users"}:                 {},
 	{http.MethodPatch, "/api/v1/users/update_password"}: {},
+}
+
+var protectedRoutePrefixes = []Route{
+	{http.MethodGet, "/api/v1/users/"},
 }
 
 func NewAuthMiddleware(
@@ -136,6 +141,15 @@ func isAuthRoute(method, path string) bool {
 }
 
 func isProtectedRoute(method, path string) bool {
-	_, ok := protectedRoutes[Route{method, path}]
-	return ok
+	if _, ok := protectedRoutes[Route{method, path}]; ok {
+		return true
+	}
+
+	for _, route := range protectedRoutePrefixes {
+		if route.Method == method && strings.HasPrefix(path, route.Path) {
+			return true
+		}
+	}
+
+	return false
 }
