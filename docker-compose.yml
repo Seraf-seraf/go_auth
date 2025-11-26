@@ -30,6 +30,8 @@ services:
     networks:
       - ritm_sail
       - ritm_sso
+    ports:
+      - "8080:8080"
     depends_on:
       - pgsql
       - redis
