@@ -5,11 +5,13 @@ import (
 	"net/http"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors"
 	auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/metrics"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
@@ -37,13 +39,18 @@ type GatewayDependencies struct {
 func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 	ctx := deps.Context
 
+	mtr, err := metrics.New()
+	if err != nil {
+		return nil, err
+	}
+
 	authMiddleware, err := auth2.New(deps.Config, deps.RedisClient, deps.TokenService, deps.RepositoryMgr.UserRepo)
 	if err != nil {
 		return nil, err
 	}
 
 	handler := runtime.NewServeMux(
-		runtime.WithMiddlewares(authMiddleware),
+		runtime.WithMiddlewares(mtr, authMiddleware),
 		runtime.WithErrorHandler(errors.NewErrorHandler()),
 	)
 
@@ -90,5 +97,11 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 		return nil, err
 	}
 
-	return cors.NewCorsHandler().Handler(handler), nil
+	api := cors.NewCorsHandler().Handler(handler)
+
+	mux := http.NewServeMux()
+	mux.Handle("/", api)
+	mux.Handle("/metrics", promhttp.Handler())
+
+	return mux, nil
 }
