@@ -37,7 +37,7 @@ type GatewayDependencies struct {
 func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 	ctx := deps.Context
 
-	authMiddleware, err := auth2.NewAuthMiddleware(deps.Config, deps.RedisClient, deps.TokenService, deps.RepositoryMgr.UserRepo)
+	authMiddleware, err := auth2.New(deps.Config, deps.RedisClient, deps.TokenService, deps.RepositoryMgr.UserRepo)
 	if err != nil {
 		return nil, err
 	}
