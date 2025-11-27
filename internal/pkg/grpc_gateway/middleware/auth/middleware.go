@@ -44,13 +44,13 @@ var protectedRoutePrefixes = []Route{
 	{http.MethodGet, "/api/v1/users/"},
 }
 
-func NewAuthMiddleware(
+func New(
 	cfg *config.Config,
 	redisClient *redis2.Client,
 	tokenService *token.Service,
 	userRepo interfaces.UserRepository,
 ) (runtime.Middleware, error) {
-	const appCtx = "grpc_gateway.middleware.auth.NewAuthMiddleware"
+	const appCtx = "grpc_gateway.middleware.auth.New"
 	if redisClient == nil {
 		return nil, redis2.ErrRedisClientIsNil
 	}
