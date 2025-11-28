@@ -25,6 +25,7 @@ var (
 	ErrInvalidCredentials = status.Error(codes.Unauthenticated, "неверный email или пароль")
 	ErrUnauthenticated    = status.Error(codes.Unauthenticated, "требуется авторизация")
 	ErrUserIsNotActivated = status.Error(codes.PermissionDenied, "требуется активация пользователя")
+	ErrPasswordExpired    = status.Error(codes.Unauthenticated, "пароль истёк, требуется смена пароля")
 )
 
 func (u *User) UpdatePasswordSchedule(now time.Time, minAge, maxAge time.Duration) {

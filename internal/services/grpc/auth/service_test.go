@@ -160,6 +160,43 @@ func (s *AuthServiceTestSuite) TestLogin() {
 	}
 }
 
+func (s *AuthServiceTestSuite) TestLogin_PasswordExpired() {
+	t := s.T()
+
+	email := "expired_login@test.com"
+	password := "password123"
+
+	resp, err := http.Post(
+		s.testServer.Server.URL+"/api/v1/register",
+		"application/json",
+		strings.NewReader(
+			fmt.Sprintf(`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`, email, password, password),
+		),
+	)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	activatedPassword := "password_login_expired"
+	s.activateUser(email, password, activatedPassword)
+
+	user, err := s.testServer.RepositoryManager.UserRepo.FindByEmail(context.Background(), email)
+	assert.NoError(t, err)
+
+	s.expireLatestPassword(user.ID, time.Now().Add(-time.Hour))
+
+	loginResp, err := http.Post(
+		s.testServer.Server.URL+"/api/v1/login",
+		"application/json",
+		strings.NewReader(
+			fmt.Sprintf(`{"email": "%s", "password": "%s"}`, email, activatedPassword),
+		),
+	)
+	assert.NoError(t, err)
+	defer loginResp.Body.Close()
+
+	assert.Equal(t, http.StatusUnauthorized, loginResp.StatusCode)
+}
+
 func (s *AuthServiceTestSuite) TestLogout() {
 	t := s.T()
 

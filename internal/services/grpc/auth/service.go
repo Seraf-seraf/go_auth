@@ -111,6 +111,18 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 		return nil, models.ErrInvalidCredentials
 	}
 
+	var latestPassword *models.PasswordHistory
+	if user.PasswordChangeDueAt == nil {
+		latestPassword, err = s.passwordHistorySvc.GetLatestPassword(ctx, user)
+		if err != nil {
+			return nil, status.Error(codes.Internal, err.Error())
+		}
+	}
+
+	if due := user.PasswordChangeDueTime(latestPassword); due != nil && due.Before(time.Now()) {
+		return nil, models.ErrPasswordExpired
+	}
+
 	return s.generateTokenResponse(ctx, user)
 }
 
@@ -169,7 +181,7 @@ func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest
 	}
 
 	if due := user.PasswordChangeDueTime(latestPassword); due != nil && due.Before(time.Now()) {
-		return nil, status.Error(codes.Unauthenticated, "пароль истёк, требуется смена пароля")
+		return nil, models.ErrPasswordExpired
 	}
 
 	err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
