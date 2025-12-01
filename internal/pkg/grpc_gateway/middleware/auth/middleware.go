@@ -72,7 +72,7 @@ func New(
 			if isAuthRoute(r.Method, path) {
 				clientIP := r.RemoteAddr
 				if clientIP == "" {
-					pkgerrors.ErrorJsonWrapper(w, "Permission denied", codes.PermissionDenied)
+					pkgerrors.ErrorJsonWrapper(w, pkgerrors.NewAuthError(codes.PermissionDenied, "Permission denied"))
 					return
 				}
 
@@ -83,11 +83,11 @@ func New(
 
 				res, err := limiter.Allow(ctx, key, limit)
 				if err != nil {
-					pkgerrors.ErrorJsonWrapper(w, err.Error(), codes.Internal)
+					pkgerrors.ErrorJsonWrapper(w, pkgerrors.NewInternalError(err.Error()))
 					return
 				}
 				if res.Allowed == 0 {
-					pkgerrors.ErrorJsonWrapper(w, "превышено кол-во попыток аутентификации", codes.ResourceExhausted)
+					pkgerrors.ErrorJsonWrapper(w, pkgerrors.NewAuthError(codes.ResourceExhausted, "превышено кол-во попыток аутентификации"))
 					return
 				}
 			}
@@ -100,31 +100,31 @@ func New(
 			extractedToken, tokenType, err := Extract(r)
 			if err != nil {
 				zap.L().Error(appCtx+": extract token failed", zap.Error(err))
-				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				pkgerrors.ErrorJsonWrapper(w, pkgerrors.NewAuthError(codes.Unauthenticated, "Unauthenticated"))
 				return
 			}
 
 			tokenWithPayload, err := tokenService.ValidateTokenByType(ctx, extractedToken, tokenType)
 			if err != nil {
-				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				pkgerrors.ErrorJsonWrapper(w, pkgerrors.NewAuthError(codes.Unauthenticated, "Unauthenticated"))
 				return
 			}
 
 			userID, err := tokenWithPayload.GetUserID()
 			if err != nil {
-				pkgerrors.ErrorJsonWrapper(w, "User ID not found", codes.Internal)
+				pkgerrors.ErrorJsonWrapper(w, pkgerrors.NewInternalError("User ID not found"))
 				return
 			}
 
 			user, err := userRepo.FindById(ctx, userID)
 			if err != nil {
 				zap.L().Error(appCtx+": find user failed", zap.Error(err))
-				pkgerrors.ErrorJsonWrapper(w, "Unauthenticated", codes.Unauthenticated)
+				pkgerrors.ErrorJsonWrapper(w, pkgerrors.NewAuthError(codes.Unauthenticated, "Unauthenticated"))
 				return
 			}
 
 			if !user.IsActive {
-				pkgerrors.ErrorJsonWrapper(w, models.ErrUserIsNotActivated.Error(), codes.PermissionDenied)
+				pkgerrors.ErrorJsonWrapper(w, models.ErrUserIsNotActivated)
 				return
 			}
 

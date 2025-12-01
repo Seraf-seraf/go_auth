@@ -5,8 +5,9 @@ import (
 
 	"github.com/lib/pq"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
+
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 )
 
 type SystemClient struct {
@@ -36,10 +37,10 @@ func (t *ClientToken) HasScope(scope string) bool {
 }
 
 var (
-	ErrSystemClientNotFound = status.Error(codes.NotFound, "system client not found")
-	ErrSystemClientInactive = status.Error(codes.PermissionDenied, "system client is inactive")
-	ErrInvalidClientSecret  = status.Error(codes.Unauthenticated, "invalid client credentials")
-	ErrMissingClientScope   = status.Error(codes.PermissionDenied, "required client scope is missing")
-	ErrMissingClientToken   = status.Error(codes.Unauthenticated, "missing client token")
-	ErrInvalidClientToken   = status.Error(codes.Unauthenticated, "invalid client token")
+	ErrSystemClientNotFound = pkgerrors.NewAuthError(codes.NotFound, "system client not found")
+	ErrSystemClientInactive = pkgerrors.NewAuthError(codes.PermissionDenied, "system client is inactive")
+	ErrInvalidClientSecret  = pkgerrors.NewAuthError(codes.Unauthenticated, "invalid client credentials")
+	ErrMissingClientScope   = pkgerrors.NewAuthError(codes.PermissionDenied, "required client scope is missing")
+	ErrMissingClientToken   = pkgerrors.NewAuthError(codes.Unauthenticated, "missing client token")
+	ErrInvalidClientToken   = pkgerrors.NewAuthError(codes.Unauthenticated, "invalid client token")
 )

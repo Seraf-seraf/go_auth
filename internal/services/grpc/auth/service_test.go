@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
@@ -20,6 +21,15 @@ import (
 type AuthServiceTestSuite struct {
 	suite.Suite
 	testServer *feature.TestServer
+}
+
+type apiErrorResponse struct {
+	Error struct {
+		Message string            `json:"message"`
+		Type    string            `json:"type"`
+		Data    map[string]string `json:"data"`
+	} `json:"error"`
+	Status string `json:"status"`
 }
 
 func (s *AuthServiceTestSuite) SetupTest() {
@@ -194,7 +204,14 @@ func (s *AuthServiceTestSuite) TestLogin_PasswordExpired() {
 	assert.NoError(t, err)
 	defer loginResp.Body.Close()
 
+	body, readErr := io.ReadAll(loginResp.Body)
+	assert.NoError(t, readErr)
 	assert.Equal(t, http.StatusUnauthorized, loginResp.StatusCode)
+
+	var errResp apiErrorResponse
+	assert.NoError(t, json.Unmarshal(body, &errResp))
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Error.Type)
+	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error.Message)
 }
 
 func (s *AuthServiceTestSuite) TestLogout() {
@@ -392,7 +409,14 @@ func (s *AuthServiceTestSuite) TestRefreshTokens_PasswordExpired() {
 	assert.NoError(t, err)
 	defer refreshResp.Body.Close()
 
+	body, readErr := io.ReadAll(refreshResp.Body)
+	assert.NoError(t, readErr)
 	assert.Equal(t, http.StatusUnauthorized, refreshResp.StatusCode)
+
+	var errResp apiErrorResponse
+	assert.NoError(t, json.Unmarshal(body, &errResp))
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Error.Type)
+	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error.Message)
 }
 
 func (s *AuthServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.Time) {

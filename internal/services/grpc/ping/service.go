@@ -3,9 +3,9 @@ package ping
 import (
 	"context"
 
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 )
 
 type Service struct {
@@ -14,7 +14,7 @@ type Service struct {
 
 func (s *Service) Ping(_ context.Context, req *p.PingRequest) (*p.PingResponse, error) {
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	return &p.PingResponse{Message: "pong"}, nil

@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
@@ -27,9 +28,15 @@ type UpdatePasswordResponse struct {
 	Data *UserDTO `json:"data,omitempty"`
 }
 
+type APIError struct {
+	Message string            `json:"message,omitempty"`
+	Type    string            `json:"type,omitempty"`
+	Data    map[string]string `json:"data,omitempty"`
+}
+
 type ErrorResponse struct {
-	Error  string `json:"error,omitempty"`
-	Status string `json:"status,omitempty"`
+	Error  APIError `json:"error"`
+	Status string   `json:"status,omitempty"`
 }
 
 type UserDTO struct {
@@ -498,7 +505,8 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 					int(s.testServer.Cfg.Auth.MinPasswordAge.Hours()),
 					utils.FormatRuDate(allowedChangeTime),
 				)
-				assert.Equal(t, expectedMessage, updatePasswordError.Error)
+				assert.Equal(t, expectedMessage, updatePasswordError.Error.Message)
+				assert.Equal(t, pkgerrors.ErrorTypeChangePassword, updatePasswordError.Error.Type)
 			}
 
 			if tt.expectPasswordUpdated {
@@ -771,6 +779,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 		setup             func(email string, registerPassword string)
 		expectedHTTPCode  int
 		expectedErrorText string
+		expectedErrorType string
 	}
 
 	tests := []testCase{
@@ -790,6 +799,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			confirmation:      "activatePass789",
 			expectedHTTPCode:  http.StatusUnauthorized,
 			expectedErrorText: "неверный email или пароль",
+			expectedErrorType: pkgerrors.ErrorTypeAuth,
 		},
 		{
 			name:              "подтверждение не совпадает",
@@ -799,6 +809,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			confirmation:      "mismatch",
 			expectedHTTPCode:  http.StatusBadRequest,
 			expectedErrorText: "пароли не совпадают",
+			expectedErrorType: pkgerrors.ErrorTypeAuth,
 		},
 		{
 			name:             "повторная активация недоступна",
@@ -811,6 +822,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			},
 			expectedHTTPCode:  http.StatusBadRequest,
 			expectedErrorText: "пользователь уже активирован",
+			expectedErrorType: pkgerrors.ErrorTypeAuth,
 		},
 		{
 			name:              "нельзя использовать последний пароль",
@@ -820,6 +832,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			confirmation:      "activatePass333",
 			expectedHTTPCode:  http.StatusBadRequest,
 			expectedErrorText: "нельзя использовать последние пароли",
+			expectedErrorType: pkgerrors.ErrorTypeChangePassword,
 		},
 	}
 
@@ -892,7 +905,10 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			} else {
 				var errResp ErrorResponse
 				assert.NoError(t, json.Unmarshal(body, &errResp))
-				assert.Equal(t, tt.expectedErrorText, errResp.Error)
+				assert.Equal(t, tt.expectedErrorText, errResp.Error.Message)
+				if tt.expectedErrorType != "" {
+					assert.Equal(t, tt.expectedErrorType, errResp.Error.Type)
+				}
 			}
 		})
 	}
@@ -953,7 +969,8 @@ func (s *UserServiceTestSuite) TestProtectedRoutesRequireActiveUser() {
 
 	var errResp ErrorResponse
 	assert.NoError(t, json.Unmarshal(body, &errResp))
-	assert.Equal(t, models.ErrUserIsNotActivated.Error(), errResp.Error)
+	assert.Equal(t, models.ErrUserIsNotActivated.Error(), errResp.Error.Message)
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Error.Type)
 
 	s.setUserActive(uint(user.ID), true)
 	tokenResp = s.loginUser(userEmail, activatedPassword)
