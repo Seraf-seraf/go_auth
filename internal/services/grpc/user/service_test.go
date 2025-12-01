@@ -28,15 +28,10 @@ type UpdatePasswordResponse struct {
 	Data *UserDTO `json:"data,omitempty"`
 }
 
-type APIError struct {
-	Message string            `json:"message,omitempty"`
-	Type    string            `json:"type,omitempty"`
-	Data    map[string]string `json:"data,omitempty"`
-}
-
 type ErrorResponse struct {
-	Error  APIError `json:"error"`
-	Status string   `json:"status,omitempty"`
+	Error  string `json:"error,omitempty"`
+	Type   string `json:"type,omitempty"`
+	Status string `json:"status,omitempty"`
 }
 
 type UserDTO struct {
@@ -505,8 +500,8 @@ func (s *UserServiceTestSuite) TestUpdateUserPassword() {
 					int(s.testServer.Cfg.Auth.MinPasswordAge.Hours()),
 					utils.FormatRuDate(allowedChangeTime),
 				)
-				assert.Equal(t, expectedMessage, updatePasswordError.Error.Message)
-				assert.Equal(t, pkgerrors.ErrorTypeChangePassword, updatePasswordError.Error.Type)
+				assert.Equal(t, expectedMessage, updatePasswordError.Error)
+				assert.Equal(t, pkgerrors.ErrorTypeChangePassword, updatePasswordError.Type)
 			}
 
 			if tt.expectPasswordUpdated {
@@ -905,9 +900,9 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			} else {
 				var errResp ErrorResponse
 				assert.NoError(t, json.Unmarshal(body, &errResp))
-				assert.Equal(t, tt.expectedErrorText, errResp.Error.Message)
+				assert.Equal(t, tt.expectedErrorText, errResp.Error)
 				if tt.expectedErrorType != "" {
-					assert.Equal(t, tt.expectedErrorType, errResp.Error.Type)
+					assert.Equal(t, tt.expectedErrorType, errResp.Type)
 				}
 			}
 		})
@@ -969,8 +964,8 @@ func (s *UserServiceTestSuite) TestProtectedRoutesRequireActiveUser() {
 
 	var errResp ErrorResponse
 	assert.NoError(t, json.Unmarshal(body, &errResp))
-	assert.Equal(t, models.ErrUserIsNotActivated.Error(), errResp.Error.Message)
-	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Error.Type)
+	assert.Equal(t, models.ErrUserIsNotActivated.Error(), errResp.Error)
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Type)
 
 	s.setUserActive(uint(user.ID), true)
 	tokenResp = s.loginUser(userEmail, activatedPassword)

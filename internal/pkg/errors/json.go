@@ -17,12 +17,11 @@ func ErrorJsonWrapper(w http.ResponseWriter, apiErr *APIError) {
 	httpStatus := runtime.HTTPStatusFromCode(apiErr.Code())
 
 	w.WriteHeader(httpStatus)
-	_ = json.NewEncoder(w).Encode(map[string]interface{}{
-		"error": map[string]interface{}{
-			"message": apiErr.Message,
-			"type":    apiErr.Type,
-			"data":    apiErr.Data,
-		},
+	resp := map[string]interface{}{
+		"error":  apiErr.Message,
 		"status": strconv.Itoa(httpStatus),
-	})
+		"type":   apiErr.Type,
+	}
+
+	_ = json.NewEncoder(w).Encode(resp)
 }

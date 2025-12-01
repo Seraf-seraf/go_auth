@@ -15,13 +15,12 @@ const (
 )
 
 type APIError struct {
-	Message string            `json:"message"`
-	Type    string            `json:"type"`
-	Data    map[string]string `json:"data,omitempty"`
+	Message string `json:"message"`
+	Type    string `json:"type"`
 	code    codes.Code
 }
 
-func NewAPIError(code codes.Code, errType, message string, data map[string]string) *APIError {
+func NewAPIError(code codes.Code, errType, message string) *APIError {
 	if errType == "" {
 		errType = determineType(message, code)
 	}
@@ -29,13 +28,12 @@ func NewAPIError(code codes.Code, errType, message string, data map[string]strin
 	return &APIError{
 		Message: message,
 		Type:    errType,
-		Data:    data,
 		code:    code,
 	}
 }
 
 func NewAuthError(code codes.Code, message string) *APIError {
-	return NewAPIError(code, ErrorTypeAuth, message, nil)
+	return NewAPIError(code, ErrorTypeAuth, message)
 }
 
 func NewAuthErrorf(code codes.Code, format string, args ...interface{}) *APIError {
@@ -43,7 +41,7 @@ func NewAuthErrorf(code codes.Code, format string, args ...interface{}) *APIErro
 }
 
 func NewInternalError(message string) *APIError {
-	return NewAPIError(codes.Internal, ErrorTypeInternal, message, nil)
+	return NewAPIError(codes.Internal, ErrorTypeInternal, message)
 }
 
 func NewInternalErrorf(format string, args ...interface{}) *APIError {
@@ -51,10 +49,7 @@ func NewInternalErrorf(format string, args ...interface{}) *APIError {
 }
 
 func NewChangePasswordError(code codes.Code, message string) *APIError {
-	return NewAPIError(code, ErrorTypeChangePassword, message, map[string]string{
-		"message": message,
-		"type":    ErrorTypeChangePassword,
-	})
+	return NewAPIError(code, ErrorTypeChangePassword, message)
 }
 
 func (e *APIError) Error() string {
@@ -111,5 +106,5 @@ func APIErrorFromStatus(st *status.Status) *APIError {
 		return NewInternalError("internal error")
 	}
 
-	return NewAPIError(st.Code(), determineType(st.Message(), st.Code()), st.Message(), nil)
+	return NewAPIError(st.Code(), determineType(st.Message(), st.Code()), st.Message())
 }

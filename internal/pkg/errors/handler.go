@@ -23,11 +23,8 @@ func NewErrorHandler() runtime.ErrorHandlerFunc {
 		codeFormatted := runtime.HTTPStatusFromCode(st.Code())
 		apiErr := APIErrorFromStatus(st)
 		resp := map[string]any{
-			"error": map[string]any{
-				"message": apiErr.Message,
-				"type":    apiErr.Type,
-				"data":    apiErr.Data,
-			},
+			"error":  apiErr.Message,
+			"type":   apiErr.Type,
 			"status": strconv.Itoa(codeFormatted),
 		}
 

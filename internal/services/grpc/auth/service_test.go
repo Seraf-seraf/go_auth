@@ -24,11 +24,8 @@ type AuthServiceTestSuite struct {
 }
 
 type apiErrorResponse struct {
-	Error struct {
-		Message string            `json:"message"`
-		Type    string            `json:"type"`
-		Data    map[string]string `json:"data"`
-	} `json:"error"`
+	Error  string `json:"error"`
+	Type   string `json:"type"`
 	Status string `json:"status"`
 }
 
@@ -210,8 +207,8 @@ func (s *AuthServiceTestSuite) TestLogin_PasswordExpired() {
 
 	var errResp apiErrorResponse
 	assert.NoError(t, json.Unmarshal(body, &errResp))
-	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Error.Type)
-	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error.Message)
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Type)
+	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error)
 }
 
 func (s *AuthServiceTestSuite) TestLogout() {
@@ -415,8 +412,8 @@ func (s *AuthServiceTestSuite) TestRefreshTokens_PasswordExpired() {
 
 	var errResp apiErrorResponse
 	assert.NoError(t, json.Unmarshal(body, &errResp))
-	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Error.Type)
-	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error.Message)
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Type)
+	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error)
 }
 
 func (s *AuthServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.Time) {
