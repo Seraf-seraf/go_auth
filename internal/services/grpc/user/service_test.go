@@ -809,7 +809,7 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 		{
 			name:             "повторная активация недоступна",
 			registerPassword: "activatePass111",
-			currentPassword:  "activatePass111",
+			currentPassword:  "activatePass999",
 			newPassword:      "activatePass222",
 			confirmation:     "activatePass222",
 			setup: func(email string, registerPassword string) {
@@ -907,6 +907,72 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			}
 		})
 	}
+}
+
+func (s *UserServiceTestSuite) TestActivateUser_AllowsExpiredActiveUser() {
+	t := s.T()
+
+	email := "expired_active_user@test.com"
+	initialPassword := "password123"
+	firstActivated := "password456"
+	secondActivated := "password789"
+
+	req, err := http.NewRequest(
+		http.MethodPost,
+		s.testServer.Server.URL+"/api/v1/register",
+		strings.NewReader(
+			fmt.Sprintf(
+				`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+				email,
+				initialPassword,
+				initialPassword,
+			),
+		),
+	)
+	assert.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+	_, err = io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	s.activateUser(email, initialPassword, firstActivated)
+
+	user := s.findUserByEmail(email)
+	s.expireLatestPassword(user.ID, time.Now().Add(-time.Hour))
+
+	payload := fmt.Sprintf(
+		`{"email": "%s", "currentPassword": "%s", "password": "%s", "passwordConfirmation": "%s"}`,
+		email,
+		firstActivated,
+		secondActivated,
+		secondActivated,
+	)
+
+	req, err = http.NewRequest(
+		http.MethodPost,
+		s.testServer.Server.URL+"/api/v1/users/activate",
+		strings.NewReader(payload),
+	)
+	assert.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+
+	client := http.Client{}
+	resp, err = client.Do(req)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+	assert.Equal(t, http.StatusOK, resp.StatusCode, string(body))
+
+	var activationResp UpdatePasswordResponse
+	assert.NoError(t, json.Unmarshal(body, &activationResp))
+	assert.Equal(t, email, activationResp.Data.Email)
+
+	loginResp := s.loginUser(email, secondActivated)
+	assert.NotEmpty(t, loginResp.AccessToken)
 }
 
 func (s *UserServiceTestSuite) TestProtectedRoutesRequireActiveUser() {
@@ -1039,6 +1105,25 @@ func (s *UserServiceTestSuite) setUserActive(userID uint, active bool) {
 		Where("id = ?", userID).
 		Update("is_active", active).Error
 	s.Require().NoError(err)
+}
+
+func (s *UserServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.Time) {
+	s.T().Helper()
+
+	var history models.PasswordHistory
+	err := s.testServer.DatabaseClient.DB.
+		Where("user_id = ?", userID).
+		Order("created_at DESC, id DESC").
+		First(&history).Error
+	s.Require().NoError(err)
+
+	history.ExpiresAt = expiresAt
+	s.Require().NoError(s.testServer.DatabaseClient.DB.Save(&history).Error)
+	s.Require().NoError(
+		s.testServer.DatabaseClient.DB.Model(&models.User{}).
+			Where("id = ?", userID).
+			Update("password_change_due_at", expiresAt).Error,
+	)
 }
 
 func (s *UserServiceTestSuite) loginUser(email, password string) auth.TokenResponse {

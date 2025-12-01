@@ -187,12 +187,23 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 		return nil, err
 	}
 
-	if existingUser.IsActive {
-		return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
-	}
-
 	if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
 		return nil, models.ErrInvalidCredentials
+	}
+
+	now := time.Now()
+	var latestPassword *models.PasswordHistory
+	if existingUser.IsActive && existingUser.PasswordChangeDueAt == nil {
+		latestPassword, err = s.passwordHistorySvc.GetLatestPassword(ctx, existingUser)
+		if err != nil {
+			return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
+		}
+	}
+
+	if existingUser.IsActive {
+		if due := existingUser.PasswordChangeDueTime(latestPassword); due == nil || due.After(now) {
+			return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
+		}
 	}
 
 	if req.Password != req.PasswordConfirmation {
@@ -215,7 +226,6 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 		return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
 	}
 
-	now := time.Now()
 	existingUser.Password = string(hashedPassword)
 	existingUser.IsActive = true
 	cfg := config.MustLoad()
