@@ -48,15 +48,6 @@ func (s *Service) GetUser(ctx context.Context, req *u.GetUserRequest) (*u.GetUse
 		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, "invalid user id").GRPCError()
 	}
 
-	ctxUserID, ok := ctx.Value("userID").(uint)
-	if !ok {
-		return nil, pkgerrors.NewInternalError("user ID not found").GRPCError()
-	}
-
-	if ctxUserID != requestedID {
-		return nil, pkgerrors.NewAuthError(codes.PermissionDenied, "permission denied").GRPCError()
-	}
-
 	user, err := s.userRepo.FindById(ctx, requestedID)
 	if err != nil {
 		return nil, err

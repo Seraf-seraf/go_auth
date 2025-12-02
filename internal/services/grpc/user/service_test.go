@@ -258,7 +258,16 @@ func (s *UserServiceTestSuite) TestGetUser() {
 	resp, err = client.Do(forbiddenReq)
 	assert.NoError(t, err)
 	defer resp.Body.Close()
-	assert.Equal(t, http.StatusForbidden, resp.StatusCode)
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+
+	body, err = io.ReadAll(resp.Body)
+	assert.NoError(t, err)
+
+	var otherUserResp UpdateUserResponse
+	assert.NoError(t, json.Unmarshal(body, &otherUserResp))
+	s.Require().NotNil(otherUserResp.Data)
+	assert.Equal(t, strconv.FormatUint(uint64(otherUser.ID), 10), otherUserResp.Data.ID.String())
+	assert.Equal(t, otherEmail, otherUserResp.Data.Email)
 }
 
 func (s *UserServiceTestSuite) TestUpdateUserPassword() {

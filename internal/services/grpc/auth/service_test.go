@@ -29,14 +29,12 @@ type apiErrorResponse struct {
 	Status string `json:"status"`
 }
 
-func (s *AuthServiceTestSuite) SetupTest() {
+func (s *AuthServiceTestSuite) SetupSuite() {
 	s.testServer = feature.NewTestServer(s.T())
 }
 
 func TestAuthServiceTestSuite(t *testing.T) {
-	suite.Run(t, &AuthServiceTestSuite{
-		testServer: feature.NewTestServer(t),
-	})
+	suite.Run(t, new(AuthServiceTestSuite))
 }
 
 func (s *AuthServiceTestSuite) TearDownSuite() {
