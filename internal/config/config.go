@@ -14,8 +14,7 @@ import (
 	logcfg "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 )
 
 var (
@@ -32,7 +31,7 @@ type Config struct {
 	Logger     *logcfg.Config
 }
 
-var ErrConfigIsNil = status.Error(codes.Internal, "config is nil")
+var ErrConfigIsNil = pkgerrors.NewInternalError("config is nil")
 
 func MustLoad() *Config {
 	const appCtx = "config.MustLoad"

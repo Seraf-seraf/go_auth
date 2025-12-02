@@ -9,13 +9,13 @@ import (
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
 	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -40,21 +40,12 @@ func NewUserService(
 
 func (s *Service) GetUser(ctx context.Context, req *u.GetUserRequest) (*u.GetUserResponse, error) {
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	requestedID := uint(req.Id)
 	if uint64(requestedID) != req.Id {
-		return nil, status.Error(codes.InvalidArgument, "invalid user id")
-	}
-
-	ctxUserID, ok := ctx.Value("userID").(uint)
-	if !ok {
-		return nil, status.Error(codes.Internal, "user ID not found")
-	}
-
-	if ctxUserID != requestedID {
-		return nil, status.Error(codes.PermissionDenied, "permission denied")
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, "invalid user id").GRPCError()
 	}
 
 	user, err := s.userRepo.FindById(ctx, requestedID)
@@ -68,11 +59,11 @@ func (s *Service) GetUser(ctx context.Context, req *u.GetUserRequest) (*u.GetUse
 func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.UpdateUserResponse, error) {
 	userID, ok := ctx.Value("userID").(uint)
 	if !ok {
-		return nil, status.Error(codes.Internal, "user ID not found")
+		return nil, pkgerrors.NewInternalError("user ID not found").GRPCError()
 	}
 
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	existingUser, err := s.userRepo.FindById(ctx, userID)
@@ -86,7 +77,7 @@ func (s *Service) UpdateUser(ctx context.Context, req *u.UpdateUserRequest) (*u.
 
 	_, err = s.userRepo.UpdateUser(ctx, existingUser)
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	return &u.UpdateUserResponse{Data: buildUserDTO(existingUser)}, nil
@@ -96,11 +87,11 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	const appCtx = "services.user.Service.UpdateUserPassword"
 	userID, ok := ctx.Value("userID").(uint)
 	if !ok {
-		return nil, status.Error(codes.Internal, "user ID not found")
+		return nil, pkgerrors.NewInternalError("user ID not found").GRPCError()
 	}
 
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
@@ -110,7 +101,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
 	latestPassword, err := s.passwordHistorySvc.GetLatestPassword(ctx, existingUser)
 	if err != nil {
-		return nil, status.Error(codes.Internal, err.Error())
+		return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
 	}
 
 	cfg := config.MustLoad()
@@ -120,16 +111,14 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
 	if !existingUser.CanForceUpdatePassword {
 		if userID != existingUser.ID {
-			return nil, status.Error(codes.PermissionDenied, "permission denied")
+			return nil, pkgerrors.NewAuthError(codes.PermissionDenied, "permission denied").GRPCError()
 		}
 
 		if allowedChangeTime != nil && now.Before(*allowedChangeTime) {
 			formatted := utils.FormatRuDate(*allowedChangeTime)
 			hours := int(minAge.Hours())
-			return nil, status.Error(
-				codes.PermissionDenied,
-				fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", hours, formatted),
-			)
+			message := fmt.Sprintf("смена пароля возможна не чаще одного раза в %d часов. Изменение пароля будет доступно: %s", hours, formatted)
+			return nil, pkgerrors.NewChangePasswordError(codes.PermissionDenied, message).GRPCError()
 		}
 	}
 
@@ -138,23 +127,23 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	}
 
 	if req.Password != req.PasswordConfirmation {
-		return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, "пароли не совпадают").GRPCError()
 	}
 
 	inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
 	if err != nil {
 		zap.L().Error(appCtx+": check history failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
+		return nil, pkgerrors.NewInternalError("не удалось проверить историю паролей").GRPCError()
 	}
 
 	if inHistory {
-		return nil, status.Error(codes.InvalidArgument, "нельзя использовать последние пароли")
+		return nil, pkgerrors.NewChangePasswordError(codes.InvalidArgument, "нельзя использовать последние пароли").GRPCError()
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		zap.L().Error(appCtx+": hash password failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, err.Error())
+		return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
 	}
 
 	existingUser.Password = string(hashedPassword)
@@ -162,17 +151,17 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
 	_, err = s.userRepo.UpdateUser(ctx, existingUser)
 	if err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil {
 		zap.L().Error(appCtx+": store password history failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
+		return nil, pkgerrors.NewInternalError("не удалось обновить историю паролей").GRPCError()
 	}
 
 	if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil {
 		zap.L().Error(appCtx+": delete refresh tokens failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
+		return nil, pkgerrors.NewInternalError("не удалось завершить активные сессии").GRPCError()
 	}
 
 	return &u.UpdatePasswordResponse{Data: buildUserDTO(existingUser)}, nil
@@ -181,7 +170,7 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) (*u.UpdatePasswordResponse, error) {
 	const appCtx = "services.user.Service.ActivateUser"
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
@@ -189,52 +178,62 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 		return nil, err
 	}
 
-	if existingUser.IsActive {
-		return nil, status.Error(codes.FailedPrecondition, "пользователь уже активирован")
-	}
-
 	if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
 		return nil, models.ErrInvalidCredentials
 	}
 
+	now := time.Now()
+	var latestPassword *models.PasswordHistory
+	if existingUser.IsActive && existingUser.PasswordChangeDueAt == nil {
+		latestPassword, err = s.passwordHistorySvc.GetLatestPassword(ctx, existingUser)
+		if err != nil {
+			return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
+		}
+	}
+
+	if existingUser.IsActive {
+		if due := existingUser.PasswordChangeDueTime(latestPassword); due == nil || due.After(now) {
+			return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
+		}
+	}
+
 	if req.Password != req.PasswordConfirmation {
-		return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, "пароли не совпадают").GRPCError()
 	}
 
 	inHistory, err := s.passwordHistorySvc.IsPasswordInHistory(ctx, existingUser, []byte(req.Password))
 	if err != nil {
 		zap.L().Error(appCtx+": check history failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "не удалось проверить историю паролей")
+		return nil, pkgerrors.NewInternalError("не удалось проверить историю паролей").GRPCError()
 	}
 
 	if inHistory {
-		return nil, status.Error(codes.InvalidArgument, "нельзя использовать последние пароли")
+		return nil, pkgerrors.NewChangePasswordError(codes.InvalidArgument, "нельзя использовать последние пароли").GRPCError()
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		zap.L().Error(appCtx+": hash password failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, err.Error())
+		return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
 	}
 
-	now := time.Now()
 	existingUser.Password = string(hashedPassword)
 	existingUser.IsActive = true
 	cfg := config.MustLoad()
 	existingUser.UpdatePasswordSchedule(now, cfg.Auth.MinPasswordAge, cfg.Auth.MaxPasswordAge)
 
 	if _, err = s.userRepo.UpdateUser(ctx, existingUser); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	if err = s.passwordHistorySvc.StorePasswordHash(ctx, existingUser, string(hashedPassword)); err != nil {
 		zap.L().Error(appCtx+": store password history failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "не удалось обновить историю паролей")
+		return nil, pkgerrors.NewInternalError("не удалось обновить историю паролей").GRPCError()
 	}
 
 	if err = s.refreshTokenRepo.DeleteUserTokens(ctx, existingUser); err != nil {
 		zap.L().Error(appCtx+": delete refresh tokens failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "не удалось завершить активные сессии")
+		return nil, pkgerrors.NewInternalError("не удалось завершить активные сессии").GRPCError()
 	}
 
 	return &u.UpdatePasswordResponse{Data: buildUserDTO(existingUser)}, nil

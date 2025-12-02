@@ -9,10 +9,10 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
-	"google.golang.org/grpc/status"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
 	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
@@ -40,10 +40,10 @@ func NewService(
 		return nil, config.ErrConfigIsNil
 	}
 	if clients == nil {
-		return nil, status.Error(codes.Internal, "system client repository is nil")
+		return nil, pkgerrors.NewInternalError("system client repository is nil")
 	}
 	if users == nil {
-		return nil, status.Error(codes.Internal, "user repository is nil")
+		return nil, pkgerrors.NewInternalError("user repository is nil")
 	}
 	if tokenSrv == nil {
 		return nil, token.ErrTokenServiceIsNil
@@ -59,7 +59,7 @@ func NewService(
 
 func (s *Service) IssueClientToken(ctx context.Context, req *si.IssueClientTokenRequest) (*si.IssueClientTokenResponse, error) {
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
 	}
 
 	client, err := s.clients.FindByClientID(ctx, req.ClientId)
@@ -77,7 +77,7 @@ func (s *Service) IssueClientToken(ctx context.Context, req *si.IssueClientToken
 	tokenValue, ttl, err := s.tokenSrv.NewClientAccessToken(client)
 	if err != nil {
 		zap.L().Error("systeminternal.IssueClientToken: issue token failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "failed to issue client token")
+		return nil, pkgerrors.NewInternalError("failed to issue client token")
 	}
 
 	if err := s.clients.UpdateLastUsedAt(ctx, client.ID, time.Now().UTC()); err != nil {
@@ -92,7 +92,7 @@ func (s *Service) IssueClientToken(ctx context.Context, req *si.IssueClientToken
 
 func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequest) (*a.TokenResponse, error) {
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
 	}
 
 	rawToken, err := extractBearerToken(ctx)
@@ -106,7 +106,7 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 	}
 
 	if clientToken == nil {
-		return nil, status.Error(codes.Internal, "invalid client token")
+		return nil, pkgerrors.NewInternalError("invalid client token")
 	}
 
 	client, err := s.clients.FindByClientID(ctx, clientToken.ClientID)
@@ -130,13 +130,13 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 	refreshToken, refreshErr := s.tokenSrv.NewRefreshToken(ctx, user)
 	if refreshErr != nil {
 		zap.L().Error("systeminternal.IssueTokens: refresh token", zap.Error(refreshErr))
-		return nil, status.Error(codes.Internal, "failed to create refresh token")
+		return nil, pkgerrors.NewInternalError("failed to create refresh token")
 	}
 
 	accessToken, accessErr := s.tokenSrv.NewAccessToken(user)
 	if accessErr != nil {
 		zap.L().Error("systeminternal.IssueTokens: access token", zap.Error(accessErr))
-		return nil, status.Error(codes.Internal, "failed to create access token")
+		return nil, pkgerrors.NewInternalError("failed to create access token")
 	}
 
 	return &a.TokenResponse{

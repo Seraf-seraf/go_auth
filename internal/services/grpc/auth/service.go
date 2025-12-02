@@ -7,6 +7,7 @@ import (
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
@@ -15,7 +16,6 @@ import (
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -44,26 +44,26 @@ func NewAuthService(
 func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.RegisterResponse, error) {
 	const appCtx = "services.auth.Service.Register"
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	if req.Password != req.PasswordConfirmation {
-		return nil, status.Error(codes.InvalidArgument, "пароли не совпадают")
+		return nil, pkgerrors.NewChangePasswordError(codes.InvalidArgument, "пароли не совпадают").GRPCError()
 	}
 
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil && !errors.Is(err, models.ErrUserNotFound) {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	if existingUser != nil {
-		return nil, models.ErrEmailAlreadyExists
+		return nil, models.ErrEmailAlreadyExists.GRPCError()
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
 	if err != nil {
 		zap.L().Error(appCtx+": hash password failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, err.Error())
+		return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
 	}
 
 	user := &models.User{
@@ -74,12 +74,12 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
 	createdUser, err := s.userRepo.CreateUser(ctx, user)
 	if err != nil {
 		zap.L().Error(appCtx+": save user failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, err.Error())
+		return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
 	}
 
 	if err = s.passwordHistorySvc.StorePasswordHash(ctx, createdUser, string(hashedPassword)); err != nil {
 		zap.L().Error(appCtx+": store password history failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "failed to persist password history")
+		return nil, pkgerrors.NewInternalError("failed to persist password history").GRPCError()
 	}
 
 	return &a.RegisterResponse{
@@ -95,20 +95,32 @@ func (s *Service) Register(ctx context.Context, req *a.RegisterRequest) (*a.Regi
 
 func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenResponse, error) {
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	user, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil {
-		return nil, models.ErrInvalidCredentials
+		return nil, models.ErrInvalidCredentials.GRPCError()
 	}
 
 	if !user.IsActive {
-		return nil, models.ErrUserIsNotActivated
+		return nil, models.ErrUserIsNotActivated.GRPCError()
 	}
 
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
-		return nil, models.ErrInvalidCredentials
+		return nil, models.ErrInvalidCredentials.GRPCError()
+	}
+
+	var latestPassword *models.PasswordHistory
+	if user.PasswordChangeDueAt == nil {
+		latestPassword, err = s.passwordHistorySvc.GetLatestPassword(ctx, user)
+		if err != nil {
+			return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
+		}
+	}
+
+	if due := user.PasswordChangeDueTime(latestPassword); due != nil && due.Before(time.Now()) {
+		return nil, models.ErrPasswordExpired.GRPCError()
 	}
 
 	return s.generateTokenResponse(ctx, user)
@@ -117,23 +129,23 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutResponse, error) {
 	const appCtx = "services.auth.Service.Logout"
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	stringRefreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
-		return nil, models.ErrUnauthenticated
+		return nil, models.ErrUnauthenticated.GRPCError()
 	}
 
 	refreshToken, err := s.tokenSrv.FindRefreshToken(ctx, stringRefreshToken)
 	if err != nil {
-		return nil, models.ErrUnauthenticated
+		return nil, models.ErrUnauthenticated.GRPCError()
 	}
 
 	err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
 	if err != nil {
 		zap.L().Error(appCtx+": delete refresh token failed", zap.Error(err))
-		return nil, status.Errorf(codes.Internal, "error deleting refresh token: %v", err)
+		return nil, pkgerrors.NewInternalErrorf("error deleting refresh token: %v", err).GRPCError()
 	}
 
 	return &a.LogoutResponse{Message: "Выход выполнен"}, nil
@@ -142,40 +154,40 @@ func (s *Service) Logout(ctx context.Context, req *a.LogoutRequest) (*a.LogoutRe
 func (s *Service) RefreshTokens(ctx context.Context, req *a.RefreshTokensRequest) (*a.TokenResponse, error) {
 	const appCtx = "services.auth.Service.RefreshTokens"
 	if err := req.ValidateAll(); err != nil {
-		return nil, status.Error(codes.InvalidArgument, err.Error())
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
 	stringRefreshToken, err := s.tokenSrv.ExtractTokenFromContext(ctx)
 	if err != nil {
-		return nil, models.ErrUnauthenticated
+		return nil, models.ErrUnauthenticated.GRPCError()
 	}
 
 	refreshToken, err := s.tokenSrv.FindRefreshToken(ctx, stringRefreshToken)
 	if err != nil {
-		return nil, models.ErrUnauthenticated
+		return nil, models.ErrUnauthenticated.GRPCError()
 	}
 
 	user, err := s.userRepo.FindById(ctx, refreshToken.UserID)
 	if err != nil {
-		return nil, models.ErrUnauthenticated
+		return nil, models.ErrUnauthenticated.GRPCError()
 	}
 
 	var latestPassword *models.PasswordHistory
 	if user.PasswordChangeDueAt == nil {
 		latestPassword, err = s.passwordHistorySvc.GetLatestPassword(ctx, user)
 		if err != nil {
-			return nil, status.Error(codes.Internal, err.Error())
+			return nil, pkgerrors.NewInternalError(err.Error()).GRPCError()
 		}
 	}
 
 	if due := user.PasswordChangeDueTime(latestPassword); due != nil && due.Before(time.Now()) {
-		return nil, status.Error(codes.Unauthenticated, "пароль истёк, требуется смена пароля")
+		return nil, models.ErrPasswordExpired.GRPCError()
 	}
 
 	err = s.tokenSrv.DeleteRefreshToken(ctx, refreshToken)
 	if err != nil {
 		zap.L().Error(appCtx+": delete refresh token failed", zap.Error(err))
-		return nil, status.Error(codes.Internal, "ошибка при удалении refresh токена")
+		return nil, pkgerrors.NewInternalError("ошибка при удалении refresh токена").GRPCError()
 	}
 
 	return s.generateTokenResponse(ctx, user)
@@ -198,7 +210,7 @@ func (s *Service) generateTokenResponse(ctx context.Context, user *models.User) 
 	}
 
 	if accessToken == nil || refreshToken == nil {
-		return nil, status.Error(codes.Internal, "пустые токены")
+		return nil, pkgerrors.NewInternalError("пустые токены").GRPCError()
 	}
 
 	return &a.TokenResponse{
@@ -218,11 +230,11 @@ func (s *Service) generateTokens(ctx context.Context, user *models.User) (*model
 
 	if refreshErr != nil {
 		zap.L().Error(appCtx+": refresh token", zap.Error(refreshErr))
-		return nil, nil, status.Errorf(codes.Internal, "error create refreshToken: %v", refreshErr)
+		return nil, nil, pkgerrors.NewInternalErrorf("error create refreshToken: %v", refreshErr).GRPCError()
 	}
 	if accessErr != nil {
 		zap.L().Error(appCtx+": access token", zap.Error(accessErr))
-		return nil, nil, status.Errorf(codes.Internal, "error create accessToken: %v", refreshErr)
+		return nil, nil, pkgerrors.NewInternalErrorf("error create accessToken: %v", refreshErr).GRPCError()
 	}
 
 	return accessToken, refreshToken, nil

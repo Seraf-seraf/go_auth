@@ -6,8 +6,7 @@ import (
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -71,4 +70,4 @@ func (db *Client) Close() error {
 	return sqlDB.Close()
 }
 
-var ErrGormIsNil = status.Error(codes.Internal, "не инициализирован клиент gorm")
+var ErrGormIsNil = pkgerrors.NewInternalError("не инициализирован клиент gorm")

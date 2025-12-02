@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
 	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
 )
@@ -22,14 +23,18 @@ type AuthServiceTestSuite struct {
 	testServer *feature.TestServer
 }
 
-func (s *AuthServiceTestSuite) SetupTest() {
+type apiErrorResponse struct {
+	Error  string `json:"error"`
+	Type   string `json:"type"`
+	Status string `json:"status"`
+}
+
+func (s *AuthServiceTestSuite) SetupSuite() {
 	s.testServer = feature.NewTestServer(s.T())
 }
 
 func TestAuthServiceTestSuite(t *testing.T) {
-	suite.Run(t, &AuthServiceTestSuite{
-		testServer: feature.NewTestServer(t),
-	})
+	suite.Run(t, new(AuthServiceTestSuite))
 }
 
 func (s *AuthServiceTestSuite) TearDownSuite() {
@@ -158,6 +163,50 @@ func (s *AuthServiceTestSuite) TestLogin() {
 			}
 		})
 	}
+}
+
+func (s *AuthServiceTestSuite) TestLogin_PasswordExpired() {
+	t := s.T()
+
+	email := "expired_login@test.com"
+	password := "password123"
+
+	resp, err := http.Post(
+		s.testServer.Server.URL+"/api/v1/register",
+		"application/json",
+		strings.NewReader(
+			fmt.Sprintf(`{"email": "%s", "password": "%s", "passwordConfirmation": "%s"}`, email, password, password),
+		),
+	)
+	assert.NoError(t, err)
+	defer resp.Body.Close()
+
+	activatedPassword := "password_login_expired"
+	s.activateUser(email, password, activatedPassword)
+
+	user, err := s.testServer.RepositoryManager.UserRepo.FindByEmail(context.Background(), email)
+	assert.NoError(t, err)
+
+	s.expireLatestPassword(user.ID, time.Now().Add(-time.Hour))
+
+	loginResp, err := http.Post(
+		s.testServer.Server.URL+"/api/v1/login",
+		"application/json",
+		strings.NewReader(
+			fmt.Sprintf(`{"email": "%s", "password": "%s"}`, email, activatedPassword),
+		),
+	)
+	assert.NoError(t, err)
+	defer loginResp.Body.Close()
+
+	body, readErr := io.ReadAll(loginResp.Body)
+	assert.NoError(t, readErr)
+	assert.Equal(t, http.StatusUnauthorized, loginResp.StatusCode)
+
+	var errResp apiErrorResponse
+	assert.NoError(t, json.Unmarshal(body, &errResp))
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Type)
+	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error)
 }
 
 func (s *AuthServiceTestSuite) TestLogout() {
@@ -355,7 +404,14 @@ func (s *AuthServiceTestSuite) TestRefreshTokens_PasswordExpired() {
 	assert.NoError(t, err)
 	defer refreshResp.Body.Close()
 
+	body, readErr := io.ReadAll(refreshResp.Body)
+	assert.NoError(t, readErr)
 	assert.Equal(t, http.StatusUnauthorized, refreshResp.StatusCode)
+
+	var errResp apiErrorResponse
+	assert.NoError(t, json.Unmarshal(body, &errResp))
+	assert.Equal(t, pkgerrors.ErrorTypeChangePassword, errResp.Type)
+	assert.Equal(t, models.ErrPasswordExpired.Error(), errResp.Error)
 }
 
 func (s *AuthServiceTestSuite) expireLatestPassword(userID uint, expiresAt time.Time) {
