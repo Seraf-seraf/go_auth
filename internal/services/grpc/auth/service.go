@@ -103,12 +103,12 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 		return nil, models.ErrInvalidCredentials.GRPCError()
 	}
 
-	if !user.IsActive {
-		return nil, models.ErrUserIsNotActivated.GRPCError()
-	}
-
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
 		return nil, models.ErrInvalidCredentials.GRPCError()
+	}
+
+	if !user.IsActive {
+		return nil, models.ErrUserIsNotActivated.GRPCError()
 	}
 
 	var latestPassword *models.PasswordHistory
