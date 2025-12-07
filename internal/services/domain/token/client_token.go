@@ -31,7 +31,6 @@ func (s *Service) NewClientAccessToken(client *models.SystemClient) (string, tim
 		"exp":        now.Add(ttl).Unix(),
 		"kid":        s.keyService.LastKid(),
 		"token_type": tokenTypes.ClientAccessToken,
-		"scopes":     []string(client.Scopes),
 	}
 
 	header := jwt.MapClaims{

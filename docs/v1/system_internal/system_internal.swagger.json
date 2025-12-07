@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "SystemInternalService SSO API",
-    "version": "1.4.1"
+    "version": "1.5.0"
   },
   "tags": [
     {
@@ -20,16 +20,16 @@
     "application/json"
   ],
   "paths": {
-    "/internal/v1/system/admins/register": {
+    "/internal/v1/system/admins/grant": {
       "post": {
-        "summary": "Регистрация администратора",
-        "description": "Создаёт администратора в системе с данными как при обычной регистрации.",
-        "operationId": "SystemInternal_RegisterAdmin",
+        "summary": "Назначение роли администратора",
+        "description": "Выдаёт пользователю роль администратора по его идентификатору.",
+        "operationId": "SystemInternal_GrantAdmin",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/authRegisterResponse"
+              "$ref": "#/definitions/system_internalUpdateAdminRoleResponse"
             }
           },
           "default": {
@@ -45,7 +45,46 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/authRegisterRequest"
+              "$ref": "#/definitions/system_internalUpdateAdminRoleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SystemInternal"
+        ],
+        "security": [
+          {
+            "ClientAuth": []
+          }
+        ]
+      }
+    },
+    "/internal/v1/system/admins/revoke": {
+      "post": {
+        "summary": "Снятие роли администратора",
+        "description": "Снимает у пользователя роль администратора по его идентификатору.",
+        "operationId": "SystemInternal_RevokeAdmin",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/system_internalUpdateAdminRoleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/system_internalUpdateAdminRoleRequest"
             }
           }
         ],
@@ -134,31 +173,6 @@
     }
   },
   "definitions": {
-    "authRegisterRequest": {
-      "type": "object",
-      "properties": {
-        "email": {
-          "type": "string"
-        },
-        "password": {
-          "type": "string"
-        },
-        "passwordConfirmation": {
-          "type": "string"
-        }
-      }
-    },
-    "authRegisterResponse": {
-      "type": "object",
-      "properties": {
-        "message": {
-          "type": "string"
-        },
-        "data": {
-          "$ref": "#/definitions/userUserDTO"
-        }
-      }
-    },
     "authTokenResponse": {
       "type": "object",
       "properties": {
@@ -229,35 +243,23 @@
         }
       }
     },
-    "userUserDTO": {
+    "system_internalUpdateAdminRoleRequest": {
       "type": "object",
       "properties": {
-        "id": {
+        "userId": {
           "type": "string",
           "format": "uint64"
-        },
-        "email": {
+        }
+      }
+    },
+    "system_internalUpdateAdminRoleResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
           "type": "string"
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "passwordChangeDueAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "passwordChangeAvailableAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "passwordLastChangedAt": {
-          "type": "string",
-          "format": "date-time"
+        "status": {
+          "type": "string"
         }
       }
     }

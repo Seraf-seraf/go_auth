@@ -2,37 +2,29 @@ package systeminternal
 
 import (
 	"context"
-	"errors"
-	"strings"
 	"time"
 
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
-	"google.golang.org/protobuf/types/known/timestamppb"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
 	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
 	si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/system_internal"
-	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/user"
-	"google.golang.org/protobuf/types/known/durationpb"
 )
-
-const issueTokensScope = "tokens.issue"
 
 type Service struct {
 	si.UnimplementedSystemInternalServer
-	cfg                *config.Config
-	clients            interfaces.SystemClientRepository
-	users              interfaces.UserRepository
-	tokenSrv           *token.Service
-	passwordHistorySvc *passwordhistory.Service
+	cfg      *config.Config
+	clients  interfaces.SystemClientRepository
+	users    interfaces.UserRepository
+	tokenSrv *token.Service
 }
 
 func NewService(
@@ -40,7 +32,6 @@ func NewService(
 	clients interfaces.SystemClientRepository,
 	users interfaces.UserRepository,
 	tokenSrv *token.Service,
-	passwordHistorySvc *passwordhistory.Service,
 ) (*Service, error) {
 	if cfg == nil {
 		return nil, config.ErrConfigIsNil
@@ -54,16 +45,12 @@ func NewService(
 	if tokenSrv == nil {
 		return nil, token.ErrTokenServiceIsNil
 	}
-	if passwordHistorySvc == nil {
-		return nil, pkgerrors.NewInternalError("password history service is nil")
-	}
 
 	return &Service{
-		cfg:                cfg,
-		clients:            clients,
-		users:              users,
-		tokenSrv:           tokenSrv,
-		passwordHistorySvc: passwordHistorySvc,
+		cfg:      cfg,
+		clients:  clients,
+		users:    users,
+		tokenSrv: tokenSrv,
 	}, nil
 }
 
@@ -105,7 +92,7 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
 	}
 
-	rawToken, err := extractBearerToken(ctx)
+	rawToken, err := utils.ExtractBearerToken(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -126,10 +113,6 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 
 	if !client.IsActive {
 		return nil, models.ErrSystemClientInactive
-	}
-
-	if !clientToken.HasScope(issueTokensScope) {
-		return nil, models.ErrMissingClientScope
 	}
 
 	user, err := s.users.FindById(ctx, uint(req.UserId))
@@ -155,13 +138,20 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 	}, nil
 }
 
-func (s *Service) RegisterAdmin(ctx context.Context, req *a.RegisterRequest) (*a.RegisterResponse, error) {
-	const appCtx = "services.systeminternal.Service.RegisterAdmin"
+func (s *Service) GrantAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest) (*si.UpdateAdminRoleResponse, error) {
+	return s.updateAdminRole(ctx, req, true)
+}
+
+func (s *Service) RevokeAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest) (*si.UpdateAdminRoleResponse, error) {
+	return s.updateAdminRole(ctx, req, false)
+}
+
+func (s *Service) updateAdminRole(ctx context.Context, req *si.UpdateAdminRoleRequest, isAdmin bool) (*si.UpdateAdminRoleResponse, error) {
 	if err := req.ValidateAll(); err != nil {
 		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
 	}
 
-	rawToken, err := extractBearerToken(ctx)
+	rawToken, err := utils.ExtractBearerToken(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -184,82 +174,24 @@ func (s *Service) RegisterAdmin(ctx context.Context, req *a.RegisterRequest) (*a
 		return nil, models.ErrSystemClientInactive
 	}
 
-	if req.Password != req.PasswordConfirmation {
-		return nil, pkgerrors.NewChangePasswordError(codes.InvalidArgument, "пароли не совпадают")
-	}
-
-	existingUser, err := s.users.FindByEmail(ctx, req.Email)
-	if err != nil && !errors.Is(err, models.ErrUserNotFound) {
-		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
-	}
-
-	if existingUser != nil {
-		return nil, models.ErrEmailAlreadyExists
-	}
-
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	user, err := s.users.FindById(ctx, uint(req.UserId))
 	if err != nil {
-		zap.L().Error(appCtx+": hash password failed", zap.Error(err))
-		return nil, pkgerrors.NewInternalError(err.Error())
+		return nil, err
 	}
 
-	now := time.Now()
-	user := &models.User{
-		Email:                  req.Email,
-		Password:               string(hashedPassword),
-		IsActive:               true,
-		CanForceUpdatePassword: true,
-	}
-	user.UpdatePasswordSchedule(now, s.cfg.Auth.MinPasswordAge, s.cfg.Auth.MaxPasswordAge)
+	user.CanForceUpdatePassword = isAdmin
 
-	createdUser, err := s.users.CreateUser(ctx, user)
-	if err != nil {
-		zap.L().Error(appCtx+": save user failed", zap.Error(err))
-		return nil, pkgerrors.NewInternalError(err.Error())
+	if _, err := s.users.UpdateUser(ctx, user); err != nil {
+		return nil, pkgerrors.NewInternalError("failed to update user admin role")
 	}
 
-	if err = s.passwordHistorySvc.StorePasswordHash(ctx, createdUser, string(hashedPassword)); err != nil {
-		zap.L().Error(appCtx+": store password history failed", zap.Error(err))
-		return nil, pkgerrors.NewInternalError("failed to persist password history")
+	message := "Роль администратора снята"
+	if isAdmin {
+		message = "Роль администратора назначена"
 	}
 
-	return &a.RegisterResponse{
-		Message: "Администратор создан",
-		Data: &u.UserDTO{
-			Id:                        uint64(createdUser.ID),
-			Email:                     createdUser.Email,
-			CreatedAt:                 timestamppb.New(createdUser.CreatedAt),
-			UpdatedAt:                 timestamppb.New(createdUser.UpdatedAt),
-			PasswordChangeDueAt:       timestamppb.New(*createdUser.PasswordChangeDueAt),
-			PasswordChangeAvailableAt: timestamppb.New(*createdUser.PasswordChangeAvailableAt),
-			PasswordLastChangedAt:     timestamppb.New(*createdUser.PasswordLastChangedAt),
-		},
+	return &si.UpdateAdminRoleResponse{
+		Message: message,
+		Status:  "ok",
 	}, nil
-}
-
-func extractBearerToken(ctx context.Context) (string, error) {
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		return "", models.ErrMissingClientToken
-	}
-
-	values := md.Get("authorization")
-	if len(values) == 0 {
-		return "", models.ErrMissingClientToken
-	}
-
-	value := strings.TrimSpace(values[0])
-	if value == "" {
-		return "", models.ErrMissingClientToken
-	}
-
-	if len(value) > 7 && strings.EqualFold(value[:6], "bearer") {
-		t := strings.TrimSpace(value[6:])
-		if t == "" {
-			return "", models.ErrMissingClientToken
-		}
-		return t, nil
-	}
-
-	return "", models.ErrMissingClientToken
 }

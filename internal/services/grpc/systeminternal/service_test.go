@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
@@ -39,7 +38,6 @@ func TestSystemInternalService_IssueClientTokenAndTokens(t *testing.T) {
 		Name:             "laravel",
 		ClientID:         "laravel-app",
 		ClientSecretHash: string(hash),
-		Scopes:           pq.StringArray{"tokens.issue"},
 		IsActive:         true,
 	}
 	require.NoError(t, server.DatabaseClient.DB.WithContext(ctx).Create(client).Error)
@@ -75,7 +73,7 @@ func TestSystemInternalService_IssueClientTokenAndTokens(t *testing.T) {
 	assert.NotEmpty(t, issued.RefreshToken)
 }
 
-func TestSystemInternalService_AdminCanForcePasswordChange(t *testing.T) {
+func TestSystemInternalService_AdminRoleLifecycleAndForcePasswordChange(t *testing.T) {
 	server := feature.NewTestServer(t)
 	t.Cleanup(server.Server.Close)
 
@@ -88,7 +86,6 @@ func TestSystemInternalService_AdminCanForcePasswordChange(t *testing.T) {
 		Name:             "admin-client",
 		ClientID:         "admin-app",
 		ClientSecretHash: string(hash),
-		Scopes:           pq.StringArray{"tokens.issue"},
 		IsActive:         true,
 	}
 	require.NoError(t, server.DatabaseClient.DB.WithContext(ctx).Create(client).Error)
@@ -96,8 +93,17 @@ func TestSystemInternalService_AdminCanForcePasswordChange(t *testing.T) {
 	clientToken := issueClientToken(t, server.Server.URL, client.ClientID, secret)
 
 	adminEmail := "admin@test.com"
+	adminInitialPassword := "AdminInit123!"
 	adminPassword := "AdminPass123!"
-	registerAdmin(t, server.Server.URL, clientToken, adminEmail, adminPassword)
+	registerUser(t, server.Server.URL, adminEmail, adminInitialPassword)
+	activateUser(t, server.Server.URL, adminEmail, adminInitialPassword, adminPassword)
+	admin, err := server.RepositoryManager.UserRepo.FindByEmail(context.Background(), adminEmail)
+	require.NoError(t, err)
+
+	grantAdmin(t, server.Server.URL, clientToken, admin.ID)
+	granted, err := server.RepositoryManager.UserRepo.FindByEmail(context.Background(), adminEmail)
+	require.NoError(t, err)
+	assert.True(t, granted.CanForceUpdatePassword)
 
 	adminTokens := loginUser(t, server.Server.URL, adminEmail, adminPassword)
 
@@ -141,6 +147,11 @@ func TestSystemInternalService_AdminCanForcePasswordChange(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, attemptLoginStatus(t, server.Server.URL, targetEmail, "AdminSets789!"))
 	assert.Equal(t, http.StatusUnauthorized, attemptLoginStatus(t, server.Server.URL, targetEmail, targetActivated))
+
+	revokeAdmin(t, server.Server.URL, clientToken, admin.ID)
+	revoked, err := server.RepositoryManager.UserRepo.FindByEmail(context.Background(), adminEmail)
+	require.NoError(t, err)
+	assert.False(t, revoked.CanForceUpdatePassword)
 }
 
 func issueClientToken(t *testing.T, baseURL, clientID, secret string) string {
@@ -156,21 +167,6 @@ func issueClientToken(t *testing.T, baseURL, clientID, secret string) string {
 	require.NoError(t, json.NewDecoder(resp.Body).Decode(&clientTokenResp))
 	require.NotEmpty(t, clientTokenResp.AccessToken)
 	return clientTokenResp.AccessToken
-}
-
-func registerAdmin(t *testing.T, baseURL, clientToken, email, password string) {
-	t.Helper()
-
-	body := []byte(fmt.Sprintf(`{"email":"%s","password":"%s","passwordConfirmation":"%s"}`, email, password, password))
-	req, err := http.NewRequest(http.MethodPost, baseURL+"/internal/v1/system/admins/register", bytes.NewReader(body))
-	require.NoError(t, err)
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+clientToken)
-
-	resp, err := http.DefaultClient.Do(req)
-	require.NoError(t, err)
-	defer resp.Body.Close()
-	require.Equal(t, http.StatusOK, resp.StatusCode)
 }
 
 func registerUser(t *testing.T, baseURL, email, password string) {
@@ -227,4 +223,32 @@ func attemptLoginStatus(t *testing.T, baseURL, email, password string) int {
 	defer resp.Body.Close()
 	io.ReadAll(resp.Body)
 	return resp.StatusCode
+}
+
+func grantAdmin(t *testing.T, baseURL, clientToken string, userID uint) {
+	t.Helper()
+	body := []byte(fmt.Sprintf(`{"userId": %d}`, userID))
+	req, err := http.NewRequest(http.MethodPost, baseURL+"/internal/v1/system/admins/grant", bytes.NewReader(body))
+	require.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+clientToken)
+
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+}
+
+func revokeAdmin(t *testing.T, baseURL, clientToken string, userID uint) {
+	t.Helper()
+	body := []byte(fmt.Sprintf(`{"userId": %d}`, userID))
+	req, err := http.NewRequest(http.MethodPost, baseURL+"/internal/v1/system/admins/revoke", bytes.NewReader(body))
+	require.NoError(t, err)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+clientToken)
+
+	resp, err := http.DefaultClient.Do(req)
+	require.NoError(t, err)
+	defer resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
 }

@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "UserService SSO API",
-    "version": "1.4.1"
+    "version": "1.5.0"
   },
   "tags": [
     {
@@ -23,7 +23,7 @@
     "/api/v1/users": {
       "patch": {
         "summary": "Обновление пользователя",
-        "description": "Обновление пользователя по id в sso",
+        "description": "Обновление пользователя по id в sso.",
         "operationId": "User_UpdateUser",
         "responses": {
           "200": {
@@ -62,7 +62,7 @@
     "/api/v1/users/activate": {
       "post": {
         "summary": "Активация пользователя",
-        "description": "Активация пользователя, обновление первичного пароля",
+        "description": "Активация пользователя, обновление первичного пароля.",
         "operationId": "User_ActivateUser",
         "responses": {
           "200": {
@@ -96,7 +96,7 @@
     "/api/v1/users/update_password": {
       "patch": {
         "summary": "Обновления пароля пользователя",
-        "description": "Обновление пароля пользователя",
+        "description": "Обновление пароля пользователя.",
         "operationId": "User_UpdateUserPassword",
         "responses": {
           "200": {

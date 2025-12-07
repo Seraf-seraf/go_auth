@@ -87,7 +87,6 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 		deps.RepositoryMgr.SystemClientRepo,
 		deps.RepositoryMgr.UserRepo,
 		deps.TokenService,
-		deps.PasswordHistoryService,
 	)
 	if err != nil {
 		return nil, err

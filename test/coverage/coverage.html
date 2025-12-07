@@ -111,62 +111,62 @@
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/refresh_token.go (0.0%)
                     </option>
 
-                    <option value="file15">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/system_client.go (0.0%)
-                    </option>
-
-                    <option value="file16">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/user.go
+                    <option value="file15">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models/user.go
                         (0.0%)
                     </option>
 
-                    <option value="file17">
+                    <option value="file16">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/cron/jwk_rotation.go (0.0%)
                     </option>
 
-                    <option value="file18">
+                    <option value="file17">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database/database.go (0.0%)
                     </option>
 
-                    <option value="file19">
+                    <option value="file18">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/api_error.go (0.0%)
                     </option>
 
-                    <option value="file20">
+                    <option value="file19">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/handler.go (0.0%)
                     </option>
 
-                    <option value="file21">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/json.go
+                    <option value="file20">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors/json.go
                         (0.0%)
                     </option>
 
-                    <option value="file22">
+                    <option value="file21">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors/cors.go (100.0%)
                     </option>
 
-                    <option value="file23">
+                    <option value="file22">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/handler.go (0.0%)
                     </option>
 
-                    <option value="file24">
+                    <option value="file23">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth/middleware.go
                         (0.0%)
                     </option>
 
-                    <option value="file25">
+                    <option value="file24">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth/token_extractor.go
                         (100.0%)
                     </option>
 
-                    <option value="file26">
+                    <option value="file25">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/metrics/middleware.go
                         (0.0%)
                     </option>
 
-                    <option value="file27">
+                    <option value="file26">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/server.go (0.0%)
                     </option>
 
-                    <option value="file28">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis/redis.go
+                    <option value="file27">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis/redis.go
+                        (0.0%)
+                    </option>
+
+                    <option value="file28">gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils/bearer.go
                         (0.0%)
                     </option>
 
@@ -237,7 +237,7 @@
 
                     <option value="file43">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/validator/validator.go
-                        (66.7%)
+                        (68.0%)
                     </option>
 
                     <option value="file44">
@@ -250,7 +250,7 @@
 
                     <option value="file46">
                         gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/systeminternal/service.go
-                        (59.6%)
+                        (62.0%)
                     </option>
 
                     <option value="file47">
@@ -1067,54 +1067,6 @@ var (
 import (
         "time"
 
-        "github.com/lib/pq"
-        "google.golang.org/grpc/codes"
-        "gorm.io/gorm"
-
-        pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
-)
-
-type SystemClient struct {
-        gorm.Model
-        Name             string         `gorm:"type:varchar(255);not null"`
-        ClientID         string         `gorm:"type:varchar(255);uniqueIndex;not null"`
-        ClientSecretHash string         `gorm:"type:text;not null"`
-        Scopes           pq.StringArray `gorm:"type:text[];not null"`
-        IsActive         bool           `gorm:"not null;default:true"`
-        LastUsedAt       *time.Time
-}
-
-type ClientToken struct {
-        ClientID  string
-        Scopes    []string
-        ExpiresAt time.Time
-        Raw       string
-}
-
-func (t *ClientToken) HasScope(scope string) bool <span class="cov0" title="0">{
-        for _, s := range t.Scopes </span><span class="cov0" title="0">{
-                if s == scope </span><span class="cov0" title="0">{
-                        return true
-                }</span>
-        }
-        <span class="cov0" title="0">return false</span>
-}
-
-var (
-        ErrSystemClientNotFound = pkgerrors.NewAuthError(codes.NotFound, "system client not found")
-        ErrSystemClientInactive = pkgerrors.NewAuthError(codes.PermissionDenied, "system client is inactive")
-        ErrInvalidClientSecret  = pkgerrors.NewAuthError(codes.Unauthenticated, "invalid client credentials")
-        ErrMissingClientScope   = pkgerrors.NewAuthError(codes.PermissionDenied, "required client scope is missing")
-        ErrMissingClientToken   = pkgerrors.NewAuthError(codes.Unauthenticated, "missing client token")
-        ErrInvalidClientToken   = pkgerrors.NewAuthError(codes.Unauthenticated, "invalid client token")
-)
-</pre>
-
-            <pre class="file" id="file16" style="display: none">package models
-
-import (
-        "time"
-
         "google.golang.org/grpc/codes"
         "gorm.io/gorm"
 
@@ -1177,7 +1129,7 @@ func (u *User) PasswordChangeDueTime(latest *PasswordHistory) *time.Time <span c
 }
 </pre>
 
-            <pre class="file" id="file17" style="display: none">package cron
+            <pre class="file" id="file16" style="display: none">package cron
 
 import (
         "context"
@@ -1207,7 +1159,7 @@ func StartJwkRotation(ctx context.Context, d time.Duration, tokenService *token.
 }
 </pre>
 
-            <pre class="file" id="file18" style="display: none">package database
+            <pre class="file" id="file17" style="display: none">package database
 
 import (
         "fmt"
@@ -1282,7 +1234,7 @@ func (db *Client) Close() error <span class="cov0" title="0">{
 var ErrGormIsNil = pkgerrors.NewInternalError("не инициализирован клиент gorm")
 </pre>
 
-            <pre class="file" id="file19" style="display: none">package errors
+            <pre class="file" id="file18" style="display: none">package errors
 
 import (
         "fmt"
@@ -1394,7 +1346,7 @@ func APIErrorFromStatus(st *status.Status) *APIError <span class="cov0" title="0
 }
 </pre>
 
-            <pre class="file" id="file20" style="display: none">package errors
+            <pre class="file" id="file19" style="display: none">package errors
 
 import (
         "context"
@@ -1435,7 +1387,7 @@ func NewErrorHandler() runtime.ErrorHandlerFunc <span class="cov0" title="0">{
 }
 </pre>
 
-            <pre class="file" id="file21" style="display: none">package errors
+            <pre class="file" id="file20" style="display: none">package errors
 
 import (
         "encoding/json"
@@ -1464,7 +1416,7 @@ func ErrorJsonWrapper(w http.ResponseWriter, apiErr *APIError) <span class="cov0
 }
 </pre>
 
-            <pre class="file" id="file22" style="display: none">package cors
+            <pre class="file" id="file21" style="display: none">package cors
 
 import (
         "github.com/rs/cors"
@@ -1488,7 +1440,7 @@ func NewCorsHandler() *cors.Cors <span class="cov8" title="1">{
 }</span>
 </pre>
 
-            <pre class="file" id="file23" style="display: none">package grpc_gateway
+            <pre class="file" id="file22" style="display: none">package grpc_gateway
 
 import (
         "context"
@@ -1577,7 +1529,6 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) <span cla
                 deps.RepositoryMgr.SystemClientRepo,
                 deps.RepositoryMgr.UserRepo,
                 deps.TokenService,
-                deps.PasswordHistoryService,
         )
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -1598,7 +1549,7 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) <span cla
 }
 </pre>
 
-            <pre class="file" id="file24" style="display: none">package auth
+            <pre class="file" id="file23" style="display: none">package auth
 
 import (
         "context"
@@ -1755,7 +1706,7 @@ func isProtectedRoute(method, path string) bool <span class="cov0" title="0">{
 }
 </pre>
 
-            <pre class="file" id="file25" style="display: none">package auth
+            <pre class="file" id="file24" style="display: none">package auth
 
 import (
         "net/http"
@@ -1784,7 +1735,7 @@ func Extract(r *http.Request) (string, types.Type, error) <span class="cov8" tit
 }
 </pre>
 
-            <pre class="file" id="file26" style="display: none">package metrics
+            <pre class="file" id="file25" style="display: none">package metrics
 
 import (
         "net/http"
@@ -1847,7 +1798,7 @@ func New() (runtime.Middleware, error) <span class="cov0" title="0">{
 }
 </pre>
 
-            <pre class="file" id="file27" style="display: none">package grpc_gateway
+            <pre class="file" id="file26" style="display: none">package grpc_gateway
 
 import (
         "context"
@@ -1930,7 +1881,7 @@ func (s *Server) Shutdown() <span class="cov0" title="0">{
 }
 </pre>
 
-            <pre class="file" id="file28" style="display: none">package redis
+            <pre class="file" id="file27" style="display: none">package redis
 
 import (
         "context"
@@ -1975,6 +1926,46 @@ func (c *Client) Close() error <span class="cov0" title="0">{
 }</span>
 
 var ErrRedisClientIsNil = pkgerrors.NewInternalError("redis client is nil")
+</pre>
+
+            <pre class="file" id="file28" style="display: none">package utils
+
+import (
+        "context"
+        "strings"
+
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
+        "google.golang.org/grpc/metadata"
+)
+
+// ExtractBearerToken извлекает токен из grpc metadata Authorization.
+func ExtractBearerToken(ctx context.Context) (string, error) <span class="cov0" title="0">{
+        md, ok := metadata.FromIncomingContext(ctx)
+        if !ok </span><span class="cov0" title="0">{
+                return "", models.ErrMissingClientToken
+        }</span>
+
+        <span class="cov0" title="0">values := md.Get("authorization")
+        if len(values) == 0 </span><span class="cov0" title="0">{
+                return "", models.ErrMissingClientToken
+        }</span>
+
+        <span class="cov0" title="0">value := strings.TrimSpace(values[0])
+        if value == "" </span><span class="cov0" title="0">{
+                return "", models.ErrMissingClientToken
+        }</span>
+
+        <span class="cov0" title="0">if len(value) &gt; 7 &amp;&amp; strings.EqualFold(value[:6], "bearer") </span><span
+                        class="cov0" title="0">{
+                token := strings.TrimSpace(value[6:])
+                if token == "" </span><span class="cov0" title="0">{
+                        return "", models.ErrMissingClientToken
+                }</span>
+                <span class="cov0" title="0">return token, nil</span>
+        }
+
+        <span class="cov0" title="0">return "", models.ErrMissingClientToken</span>
+}
 </pre>
 
             <pre class="file" id="file29" style="display: none">package utils
@@ -2397,6 +2388,7 @@ func (r *SystemClientRepository) UpdateLastUsedAt(ctx context.Context, id uint, 
 import (
         "context"
         "errors"
+
         "github.com/jackc/pgx/v5/pgconn"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
@@ -2446,7 +2438,8 @@ func (r *userRepository) UpdateUser(
         ctx context.Context,
         user *models.User,
 ) (*models.User, error) <span class="cov8" title="1">{
-        if result := r.db.WithContext(ctx).Model(&amp;user).Updates(user); result.Error != nil </span><span class="cov0" title="0">{
+        if result := r.db.WithContext(ctx).Model(&amp;user).Select("*").Updates(user); result.Error != nil </span><span
+                        class="cov0" title="0">{
                 if errors.Is(result.Error, gorm.ErrRecordNotFound) </span><span class="cov0" title="0">{
                         return nil, models.ErrUserNotFound
                 }</span>
@@ -2810,7 +2803,6 @@ func (s *Service) NewClientAccessToken(client *models.SystemClient) (string, tim
                 "exp":        now.Add(ttl).Unix(),
                 "kid":        s.keyService.LastKid(),
                 "token_type": tokenTypes.ClientAccessToken,
-                "scopes":     []string(client.Scopes),
         }
 
         header := jwt.MapClaims{
@@ -3083,11 +3075,6 @@ func (v *Validator) ValidateClientToken(ctx context.Context, tokenStr string) (*
                 return nil, models.ErrInvalidClientToken
         }</span>
 
-        <span class="cov8" title="1">scopes, err := extractScopes(claims["scopes"])
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, status.Errorf(codes.InvalidArgument, "invalid scopes: %v", err)
-        }</span>
-
         <span class="cov8" title="1">expiresAt, err := extractExpiry(claims["exp"])
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
@@ -3095,7 +3082,6 @@ func (v *Validator) ValidateClientToken(ctx context.Context, tokenStr string) (*
 
         <span class="cov8" title="1">return &amp;models.ClientToken{
                 ClientID:  subject,
-                Scopes:    scopes,
                 ExpiresAt: expiresAt,
                 Raw:       tokenStr,
         }, nil</span>
@@ -3130,31 +3116,6 @@ func (v *Validator) parseAndValidateJWT(ctx context.Context, tokenStr string) (*
         }</span>
 
         <span class="cov8" title="1">return token, claims, nil</span>
-}
-
-func extractScopes(value interface{}) ([]string, error) <span class="cov8" title="1">{
-        if value == nil </span><span class="cov0" title="0">{
-                return nil, nil
-        }</span>
-
-        <span class="cov8" title="1">switch v := value.(type) </span>{
-        case []interface{}:<span class="cov8" title="1">
-                result := make([]string, 0, len(v))
-                for _, scopeValue := range v </span><span class="cov8" title="1">{
-                        text, ok := scopeValue.(string)
-                        if !ok </span><span class="cov0" title="0">{
-                                return nil, fmt.Errorf("unexpected scope type %T", scopeValue)
-                        }</span>
-                        <span class="cov8" title="1">result = append(result, text)</span>
-                }
-                <span class="cov8" title="1">return result, nil</span>
-        case []string:<span class="cov0" title="0">
-                return v, nil</span>
-        case string:<span class="cov0" title="0">
-                return []string{v}, nil</span>
-        default:<span class="cov0" title="0">
-                return nil, fmt.Errorf("unexpected scopes value type %T", value)</span>
-        }
 }
 
 func extractExpiry(value interface{}) (time.Time, error) <span class="cov8" title="1">{
@@ -3444,37 +3405,29 @@ func (s *Service) Ping(_ context.Context, req *p.PingRequest) (*p.PingResponse, 
 
 import (
         "context"
-        "errors"
-        "strings"
         "time"
 
         "go.uber.org/zap"
         "golang.org/x/crypto/bcrypt"
         "google.golang.org/grpc/codes"
-        "google.golang.org/grpc/metadata"
-        "google.golang.org/protobuf/types/known/timestamppb"
+        "google.golang.org/protobuf/types/known/durationpb"
 
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
         pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
+        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-        "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
         "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
         a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
         si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/system_internal"
-        u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/user"
-        "google.golang.org/protobuf/types/known/durationpb"
 )
-
-const issueTokensScope = "tokens.issue"
 
 type Service struct {
         si.UnimplementedSystemInternalServer
-        cfg                *config.Config
-        clients            interfaces.SystemClientRepository
-        users              interfaces.UserRepository
-        tokenSrv           *token.Service
-        passwordHistorySvc *passwordhistory.Service
+        cfg      *config.Config
+        clients  interfaces.SystemClientRepository
+        users    interfaces.UserRepository
+        tokenSrv *token.Service
 }
 
 func NewService(
@@ -3482,7 +3435,6 @@ func NewService(
         clients interfaces.SystemClientRepository,
         users interfaces.UserRepository,
         tokenSrv *token.Service,
-        passwordHistorySvc *passwordhistory.Service,
 ) (*Service, error) <span class="cov8" title="1">{
         if cfg == nil </span><span class="cov0" title="0">{
                 return nil, config.ErrConfigIsNil
@@ -3496,16 +3448,12 @@ func NewService(
         <span class="cov8" title="1">if tokenSrv == nil </span><span class="cov0" title="0">{
                 return nil, token.ErrTokenServiceIsNil
         }</span>
-        <span class="cov8" title="1">if passwordHistorySvc == nil </span><span class="cov0" title="0">{
-                return nil, pkgerrors.NewInternalError("password history service is nil")
-        }</span>
 
         <span class="cov8" title="1">return &amp;Service{
-                cfg:                cfg,
-                clients:            clients,
-                users:              users,
-                tokenSrv:           tokenSrv,
-                passwordHistorySvc: passwordHistorySvc,
+                cfg:      cfg,
+                clients:  clients,
+                users:    users,
+                tokenSrv: tokenSrv,
         }, nil</span>
 }
 
@@ -3547,7 +3495,7 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
                 return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
         }</span>
 
-        <span class="cov8" title="1">rawToken, err := extractBearerToken(ctx)
+        <span class="cov8" title="1">rawToken, err := utils.ExtractBearerToken(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -3568,10 +3516,6 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 
         <span class="cov8" title="1">if !client.IsActive </span><span class="cov0" title="0">{
                 return nil, models.ErrSystemClientInactive
-        }</span>
-
-        <span class="cov8" title="1">if !clientToken.HasScope(issueTokensScope) </span><span class="cov0" title="0">{
-                return nil, models.ErrMissingClientScope
         }</span>
 
         <span class="cov8" title="1">user, err := s.users.FindById(ctx, uint(req.UserId))
@@ -3597,14 +3541,23 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
         }, nil</span>
 }
 
-func (s *Service) RegisterAdmin(ctx context.Context, req *a.RegisterRequest) (*a.RegisterResponse, error) <span
+func (s *Service) GrantAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest) (*si.UpdateAdminRoleResponse, error) <span
                         class="cov8" title="1">{
-        const appCtx = "services.systeminternal.Service.RegisterAdmin"
+        return s.updateAdminRole(ctx, req, true)
+}</span>
+
+func (s *Service) RevokeAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest) (*si.UpdateAdminRoleResponse, error) <span
+                        class="cov8" title="1">{
+        return s.updateAdminRole(ctx, req, false)
+}</span>
+
+func (s *Service) updateAdminRole(ctx context.Context, req *si.UpdateAdminRoleRequest, isAdmin bool) (*si.UpdateAdminRoleResponse, error) <span
+                        class="cov8" title="1">{
         if err := req.ValidateAll(); err != nil </span><span class="cov0" title="0">{
                 return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
         }</span>
 
-        <span class="cov8" title="1">rawToken, err := extractBearerToken(ctx)
+        <span class="cov8" title="1">rawToken, err := utils.ExtractBearerToken(ctx)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -3627,85 +3580,26 @@ func (s *Service) RegisterAdmin(ctx context.Context, req *a.RegisterRequest) (*a
                 return nil, models.ErrSystemClientInactive
         }</span>
 
-        <span class="cov8" title="1">if req.Password != req.PasswordConfirmation </span><span class="cov0" title="0">{
-                return nil, pkgerrors.NewChangePasswordError(codes.InvalidArgument, "пароли не совпадают")
-        }</span>
-
-        <span class="cov8" title="1">existingUser, err := s.users.FindByEmail(ctx, req.Email)
-        if err != nil &amp;&amp; !errors.Is(err, models.ErrUserNotFound) </span><span class="cov0" title="0">{
-                return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
-        }</span>
-
-        <span class="cov8" title="1">if existingUser != nil </span><span class="cov0" title="0">{
-                return nil, models.ErrEmailAlreadyExists
-        }</span>
-
-        <span class="cov8" title="1">hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+        <span class="cov8" title="1">user, err := s.users.FindById(ctx, uint(req.UserId))
         if err != nil </span><span class="cov0" title="0">{
-                zap.L().Error(appCtx+": hash password failed", zap.Error(err))
-                return nil, pkgerrors.NewInternalError(err.Error())
+                return nil, err
         }</span>
 
-        <span class="cov8" title="1">now := time.Now()
-        user := &amp;models.User{
-                Email:                  req.Email,
-                Password:               string(hashedPassword),
-                IsActive:               true,
-                CanForceUpdatePassword: true,
-        }
-        user.UpdatePasswordSchedule(now, s.cfg.Auth.MinPasswordAge, s.cfg.Auth.MaxPasswordAge)
+        <span class="cov8" title="1">user.CanForceUpdatePassword = isAdmin
 
-        createdUser, err := s.users.CreateUser(ctx, user)
-        if err != nil </span><span class="cov0" title="0">{
-                zap.L().Error(appCtx+": save user failed", zap.Error(err))
-                return nil, pkgerrors.NewInternalError(err.Error())
+        if _, err := s.users.UpdateUser(ctx, user); err != nil </span><span class="cov0" title="0">{
+                return nil, pkgerrors.NewInternalError("failed to update user admin role")
         }</span>
 
-        <span class="cov8" title="1">if err = s.passwordHistorySvc.StorePasswordHash(ctx, createdUser, string(hashedPassword)); err != nil </span><span
-                        class="cov0" title="0">{
-                zap.L().Error(appCtx+": store password history failed", zap.Error(err))
-                return nil, pkgerrors.NewInternalError("failed to persist password history")
+        <span class="cov8" title="1">message := "Роль администратора снята"
+        if isAdmin </span><span class="cov8" title="1">{
+                message = "Роль администратора назначена"
         }</span>
 
-        <span class="cov8" title="1">return &amp;a.RegisterResponse{
-                Message: "Администратор создан",
-                Data: &amp;u.UserDTO{
-                        Id:                        uint64(createdUser.ID),
-                        Email:                     createdUser.Email,
-                        CreatedAt:                 timestamppb.New(createdUser.CreatedAt),
-                        UpdatedAt:                 timestamppb.New(createdUser.UpdatedAt),
-                        PasswordChangeDueAt:       timestamppb.New(*createdUser.PasswordChangeDueAt),
-                        PasswordChangeAvailableAt: timestamppb.New(*createdUser.PasswordChangeAvailableAt),
-                        PasswordLastChangedAt:     timestamppb.New(*createdUser.PasswordLastChangedAt),
-                },
+        <span class="cov8" title="1">return &amp;si.UpdateAdminRoleResponse{
+                Message: message,
+                Status:  "ok",
         }, nil</span>
-}
-
-func extractBearerToken(ctx context.Context) (string, error) <span class="cov8" title="1">{
-        md, ok := metadata.FromIncomingContext(ctx)
-        if !ok </span><span class="cov0" title="0">{
-                return "", models.ErrMissingClientToken
-        }</span>
-
-        <span class="cov8" title="1">values := md.Get("authorization")
-        if len(values) == 0 </span><span class="cov0" title="0">{
-                return "", models.ErrMissingClientToken
-        }</span>
-
-        <span class="cov8" title="1">value := strings.TrimSpace(values[0])
-        if value == "" </span><span class="cov0" title="0">{
-                return "", models.ErrMissingClientToken
-        }</span>
-
-        <span class="cov8" title="1">if len(value) &gt; 7 &amp;&amp; strings.EqualFold(value[:6], "bearer") </span><span class="cov8" title="1">{
-                t := strings.TrimSpace(value[6:])
-                if t == "" </span><span class="cov0" title="0">{
-                        return "", models.ErrMissingClientToken
-                }</span>
-                <span class="cov8" title="1">return t, nil</span>
-        }
-
-        <span class="cov0" title="0">return "", models.ErrMissingClientToken</span>
 }
 </pre>
 

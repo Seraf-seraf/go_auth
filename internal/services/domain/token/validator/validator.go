@@ -78,11 +78,6 @@ func (v *Validator) ValidateClientToken(ctx context.Context, tokenStr string) (*
 		return nil, models.ErrInvalidClientToken
 	}
 
-	scopes, err := extractScopes(claims["scopes"])
-	if err != nil {
-		return nil, status.Errorf(codes.InvalidArgument, "invalid scopes: %v", err)
-	}
-
 	expiresAt, err := extractExpiry(claims["exp"])
 	if err != nil {
 		return nil, err
@@ -90,7 +85,6 @@ func (v *Validator) ValidateClientToken(ctx context.Context, tokenStr string) (*
 
 	return &models.ClientToken{
 		ClientID:  subject,
-		Scopes:    scopes,
 		ExpiresAt: expiresAt,
 		Raw:       tokenStr,
 	}, nil
@@ -125,31 +119,6 @@ func (v *Validator) parseAndValidateJWT(ctx context.Context, tokenStr string) (*
 	}
 
 	return token, claims, nil
-}
-
-func extractScopes(value interface{}) ([]string, error) {
-	if value == nil {
-		return nil, nil
-	}
-
-	switch v := value.(type) {
-	case []interface{}:
-		result := make([]string, 0, len(v))
-		for _, scopeValue := range v {
-			text, ok := scopeValue.(string)
-			if !ok {
-				return nil, fmt.Errorf("unexpected scope type %T", scopeValue)
-			}
-			result = append(result, text)
-		}
-		return result, nil
-	case []string:
-		return v, nil
-	case string:
-		return []string{v}, nil
-	default:
-		return nil, fmt.Errorf("unexpected scopes value type %T", value)
-	}
 }
 
 func extractExpiry(value interface{}) (time.Time, error) {
