@@ -12,7 +12,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/key"
 	tokenTypes "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/types"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/validator"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

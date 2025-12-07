@@ -15,7 +15,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
 )
 
 type AuthServiceTestSuite struct {

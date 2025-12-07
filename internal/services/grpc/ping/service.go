@@ -4,7 +4,7 @@ import (
 	"context"
 
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
-	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
+	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/ping"
 	"google.golang.org/grpc/codes"
 )
 

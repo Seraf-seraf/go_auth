@@ -36,7 +36,6 @@ func (u *User) UpdatePasswordSchedule(now time.Time, minAge, maxAge time.Duratio
 	u.PasswordLastChangedAt = &now
 	u.PasswordChangeAvailableAt = &available
 	u.PasswordChangeDueAt = &due
-	u.CanForceUpdatePassword = false
 }
 
 func (u *User) PasswordChangeAvailableTime(latest *PasswordHistory, minAge time.Duration) *time.Time {
