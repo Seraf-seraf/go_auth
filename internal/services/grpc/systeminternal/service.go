@@ -2,25 +2,22 @@ package systeminternal
 
 import (
 	"context"
-	"strings"
 	"time"
 
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
-	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/system_internal"
-	"google.golang.org/protobuf/types/known/durationpb"
+	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
+	si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/system_internal"
 )
-
-const issueTokensScope = "tokens.issue"
 
 type Service struct {
 	si.UnimplementedSystemInternalServer
@@ -95,7 +92,7 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
 	}
 
-	rawToken, err := extractBearerToken(ctx)
+	rawToken, err := utils.ExtractBearerToken(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -116,10 +113,6 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 
 	if !client.IsActive {
 		return nil, models.ErrSystemClientInactive
-	}
-
-	if !clientToken.HasScope(issueTokensScope) {
-		return nil, models.ErrMissingClientScope
 	}
 
 	user, err := s.users.FindById(ctx, uint(req.UserId))
@@ -145,29 +138,60 @@ func (s *Service) IssueTokens(ctx context.Context, req *si.IssueSystemTokensRequ
 	}, nil
 }
 
-func extractBearerToken(ctx context.Context) (string, error) {
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		return "", models.ErrMissingClientToken
+func (s *Service) GrantAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest) (*si.UpdateAdminRoleResponse, error) {
+	return s.updateAdminRole(ctx, req, true)
+}
+
+func (s *Service) RevokeAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest) (*si.UpdateAdminRoleResponse, error) {
+	return s.updateAdminRole(ctx, req, false)
+}
+
+func (s *Service) updateAdminRole(ctx context.Context, req *si.UpdateAdminRoleRequest, isAdmin bool) (*si.UpdateAdminRoleResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
 	}
 
-	values := md.Get("authorization")
-	if len(values) == 0 {
-		return "", models.ErrMissingClientToken
+	rawToken, err := utils.ExtractBearerToken(ctx)
+	if err != nil {
+		return nil, err
 	}
 
-	value := strings.TrimSpace(values[0])
-	if value == "" {
-		return "", models.ErrMissingClientToken
+	clientToken, err := s.tokenSrv.ValidateClientToken(ctx, rawToken)
+	if err != nil {
+		return nil, err
 	}
 
-	if len(value) > 7 && strings.EqualFold(value[:6], "bearer") {
-		t := strings.TrimSpace(value[6:])
-		if t == "" {
-			return "", models.ErrMissingClientToken
-		}
-		return t, nil
+	if clientToken == nil {
+		return nil, pkgerrors.NewInternalError("invalid client token")
 	}
 
-	return "", models.ErrMissingClientToken
+	client, err := s.clients.FindByClientID(ctx, clientToken.ClientID)
+	if err != nil {
+		return nil, err
+	}
+
+	if !client.IsActive {
+		return nil, models.ErrSystemClientInactive
+	}
+
+	user, err := s.users.FindById(ctx, uint(req.UserId))
+	if err != nil {
+		return nil, err
+	}
+
+	user.CanForceUpdatePassword = isAdmin
+
+	if _, err := s.users.UpdateUser(ctx, user); err != nil {
+		return nil, pkgerrors.NewInternalError("failed to update user admin role")
+	}
+
+	message := "Роль администратора снята"
+	if isAdmin {
+		message = "Роль администратора назначена"
+	}
+
+	return &si.UpdateAdminRoleResponse{
+		Message: message,
+		Status:  "ok",
+	}, nil
 }

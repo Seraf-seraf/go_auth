@@ -17,7 +17,7 @@ import (
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/test/feature"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
 )
 
 type UpdateUserResponse struct {
@@ -838,6 +838,22 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			expectedErrorText: "нельзя использовать последние пароли",
 			expectedErrorType: pkgerrors.ErrorTypeChangePassword,
 		},
+		{
+			name:             "активация разрешена за 2 дня до истечения",
+			registerPassword: "activatePassDueSoon",
+			currentPassword:  "activatePassDueSoonInit",
+			newPassword:      "activatePassDueSoon2",
+			confirmation:     "activatePassDueSoon2",
+			setup: func(email string, registerPassword string) {
+				s.activateUser(email, registerPassword, "activatePassDueSoonInit")
+				dueAt := time.Now().Add(24 * time.Hour)
+				_ = s.testServer.DatabaseClient.DB.
+					Model(&models.User{}).
+					Where("email = ?", email).
+					Update("password_change_due_at", dueAt).Error
+			},
+			expectedHTTPCode: http.StatusOK,
+		},
 	}
 
 	for idx, tt := range tests {
@@ -892,11 +908,14 @@ func (s *UserServiceTestSuite) TestActivateUser() {
 			resp, err := client.Do(req)
 			assert.NoError(t, err)
 
-			assert.Equal(t, tt.expectedHTTPCode, resp.StatusCode)
-
 			body, err := io.ReadAll(resp.Body)
 			assert.NoError(t, err)
 			resp.Body.Close()
+			if tt.expectedHTTPCode != resp.StatusCode {
+				var errResp ErrorResponse
+				_ = json.Unmarshal(body, &errResp)
+				t.Fatalf("unexpected status %d error: %s type: %s body: %s", resp.StatusCode, errResp.Error, errResp.Type, string(body))
+			}
 
 			if tt.expectedHTTPCode == http.StatusOK {
 				var activationResp UpdatePasswordResponse
@@ -1152,7 +1171,10 @@ func (s *UserServiceTestSuite) loginUser(email, password string) auth.TokenRespo
 	resp, err := client.Do(req)
 	s.Require().NoError(err)
 	defer resp.Body.Close()
-	s.Require().Equal(http.StatusOK, resp.StatusCode)
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		s.Require().FailNowf("activateUser failed", "status=%d body=%s", resp.StatusCode, string(body))
+	}
 
 	body, err := io.ReadAll(resp.Body)
 	s.Require().NoError(err)
@@ -1186,7 +1208,10 @@ func (s *UserServiceTestSuite) activateUser(email, currentPassword, newPassword 
 	resp, err := client.Do(req)
 	s.Require().NoError(err)
 	defer resp.Body.Close()
-	s.Require().Equal(http.StatusOK, resp.StatusCode)
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		s.Require().FailNowf("activateUser failed", "status=%d body=%s", resp.StatusCode, string(body))
+	}
 
 	body, err := io.ReadAll(resp.Body)
 	s.Require().NoError(err)

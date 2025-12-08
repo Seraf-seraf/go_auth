@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "AuthService SSO API",
-    "version": "1.3.0"
+    "version": "1.5.0"
   },
   "tags": [
     {
@@ -23,7 +23,7 @@
     "/api/v1/.well-known/jwks.json": {
       "get": {
         "summary": "Получение массива jwk",
-        "description": "Получение массива jwk для валидации jwt токена",
+        "description": "Получение массива jwk для валидации jwt токена.",
         "operationId": "Auth_GetJwkSet",
         "responses": {
           "200": {
@@ -47,7 +47,7 @@
     "/api/v1/login": {
       "post": {
         "summary": "Авторизация",
-        "description": "Проверяются email и пароль, если ок, возвращает пару токенов",
+        "description": "Проверяются email и пароль, если ок, возвращает пару токенов.",
         "operationId": "Auth_Login",
         "responses": {
           "200": {
@@ -81,7 +81,7 @@
     "/api/v1/logout": {
       "post": {
         "summary": "Логаут",
-        "description": "Инвалидация refresh_token, передавать refresh_token в заголовке X-Refresh-Token",
+        "description": "Инвалидация refresh_token, передавать refresh_token в заголовке X-Refresh-Token.",
         "operationId": "Auth_Logout",
         "responses": {
           "200": {
@@ -110,7 +110,7 @@
     "/api/v1/refresh_tokens": {
       "post": {
         "summary": "Перезагрузка токенов",
-        "description": "Перезагрузка токенов, передавать refresh_token в заголовке X-Refresh-Token",
+        "description": "Перезагрузка токенов, передавать refresh_token в заголовке X-Refresh-Token.",
         "operationId": "Auth_RefreshTokens",
         "responses": {
           "200": {

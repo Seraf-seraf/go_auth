@@ -1,12 +1,12 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "UserService SSO API",
-    "version": "1.3.0"
+    "title": "SystemInternalService SSO API",
+    "version": "1.5.0"
   },
   "tags": [
     {
-      "name": "User"
+      "name": "SystemInternal"
     }
   ],
   "host": "localhost:8080",
@@ -20,55 +20,16 @@
     "application/json"
   ],
   "paths": {
-    "/api/v1/users": {
-      "patch": {
-        "summary": "Обновление пользователя",
-        "description": "Обновление пользователя по id в sso",
-        "operationId": "User_UpdateUser",
-        "responses": {
-          "200": {
-            "description": "A successful response.",
-            "schema": {
-              "$ref": "#/definitions/userUpdateUserResponse"
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "schema": {
-              "$ref": "#/definitions/rpcStatus"
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/userUpdateUserRequest"
-            }
-          }
-        ],
-        "tags": [
-          "User"
-        ],
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
-      }
-    },
-    "/api/v1/users/activate": {
+    "/internal/v1/system/admins/grant": {
       "post": {
-        "summary": "Активация пользователя",
-        "description": "Активация пользователя, обновление первичного пароля",
-        "operationId": "User_ActivateUser",
+        "summary": "Назначение роли администратора",
+        "description": "Выдаёт пользователю роль администратора по его идентификатору.",
+        "operationId": "SystemInternal_GrantAdmin",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/userUpdatePasswordResponse"
+              "$ref": "#/definitions/system_internalUpdateAdminRoleResponse"
             }
           },
           "default": {
@@ -84,25 +45,30 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/userActivateUserRequest"
+              "$ref": "#/definitions/system_internalUpdateAdminRoleRequest"
             }
           }
         ],
         "tags": [
-          "User"
+          "SystemInternal"
+        ],
+        "security": [
+          {
+            "ClientAuth": []
+          }
         ]
       }
     },
-    "/api/v1/users/update_password": {
-      "patch": {
-        "summary": "Обновления пароля пользователя",
-        "description": "Обновление пароля пользователя",
-        "operationId": "User_UpdateUserPassword",
+    "/internal/v1/system/admins/revoke": {
+      "post": {
+        "summary": "Снятие роли администратора",
+        "description": "Снимает у пользователя роль администратора по его идентификатору.",
+        "operationId": "SystemInternal_RevokeAdmin",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/userUpdatePasswordResponse"
+              "$ref": "#/definitions/system_internalUpdateAdminRoleResponse"
             }
           },
           "default": {
@@ -118,30 +84,30 @@
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/userUpdatePasswordRequest"
+              "$ref": "#/definitions/system_internalUpdateAdminRoleRequest"
             }
           }
         ],
         "tags": [
-          "User"
+          "SystemInternal"
         ],
         "security": [
           {
-            "BearerAuth": []
+            "ClientAuth": []
           }
         ]
       }
     },
-    "/api/v1/users/{id}": {
-      "get": {
-        "summary": "Получение пользователя",
-        "description": "Возвращает информацию о пользователе по его идентификатору.",
-        "operationId": "User_GetUser",
+    "/internal/v1/system/client_tokens": {
+      "post": {
+        "summary": "Выдача клиентского access токена",
+        "description": "Выдаёт короткоживущий токен для системного клиента по client_id и client_secret.",
+        "operationId": "SystemInternal_IssueClientToken",
         "responses": {
           "200": {
             "description": "A successful response.",
             "schema": {
-              "$ref": "#/definitions/userGetUserResponse"
+              "$ref": "#/definitions/system_internalIssueClientTokenResponse"
             }
           },
           "default": {
@@ -153,25 +119,71 @@
         },
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
+            "name": "body",
+            "in": "body",
             "required": true,
-            "type": "string",
-            "format": "uint64"
+            "schema": {
+              "$ref": "#/definitions/system_internalIssueClientTokenRequest"
+            }
           }
         ],
         "tags": [
-          "User"
+          "SystemInternal"
+        ]
+      }
+    },
+    "/internal/v1/system/tokens": {
+      "post": {
+        "summary": "Выдача пары access/refresh токенов",
+        "description": "Выдаёт пару токенов для доверенного сервиса по идентификатору пользователя.",
+        "operationId": "SystemInternal_IssueTokens",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/authTokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/system_internalIssueSystemTokensRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SystemInternal"
         ],
         "security": [
           {
-            "BearerAuth": []
+            "ClientAuth": []
           }
         ]
       }
     }
   },
   "definitions": {
+    "authTokenResponse": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "refreshToken": {
+          "type": "string"
+        }
+      }
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -200,109 +212,62 @@
         }
       }
     },
-    "userActivateUserRequest": {
+    "system_internalIssueClientTokenRequest": {
       "type": "object",
       "properties": {
-        "email": {
+        "clientId": {
           "type": "string"
         },
-        "currentPassword": {
-          "type": "string"
-        },
-        "password": {
-          "type": "string"
-        },
-        "passwordConfirmation": {
+        "clientSecret": {
           "type": "string"
         }
       }
     },
-    "userGetUserResponse": {
+    "system_internalIssueClientTokenResponse": {
       "type": "object",
       "properties": {
-        "data": {
-          "$ref": "#/definitions/userUserDTO"
-        }
-      }
-    },
-    "userUpdatePasswordRequest": {
-      "type": "object",
-      "properties": {
-        "email": {
+        "accessToken": {
           "type": "string"
         },
-        "currentPassword": {
-          "type": "string"
-        },
-        "password": {
-          "type": "string"
-        },
-        "passwordConfirmation": {
+        "expiresIn": {
           "type": "string"
         }
       }
     },
-    "userUpdatePasswordResponse": {
+    "system_internalIssueSystemTokensRequest": {
       "type": "object",
       "properties": {
-        "data": {
-          "$ref": "#/definitions/userUserDTO"
-        }
-      }
-    },
-    "userUpdateUserRequest": {
-      "type": "object",
-      "properties": {
-        "email": {
-          "type": "string"
-        }
-      }
-    },
-    "userUpdateUserResponse": {
-      "type": "object",
-      "properties": {
-        "data": {
-          "$ref": "#/definitions/userUserDTO"
-        }
-      }
-    },
-    "userUserDTO": {
-      "type": "object",
-      "properties": {
-        "id": {
+        "userId": {
           "type": "string",
           "format": "uint64"
-        },
-        "email": {
+        }
+      }
+    },
+    "system_internalUpdateAdminRoleRequest": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    },
+    "system_internalUpdateAdminRoleResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
           "type": "string"
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "passwordChangeDueAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "passwordChangeAvailableAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "passwordLastChangedAt": {
-          "type": "string",
-          "format": "date-time"
+        "status": {
+          "type": "string"
         }
       }
     }
   },
   "securityDefinitions": {
-    "BearerAuth": {
+    "ClientAuth": {
       "type": "apiKey",
-      "description": "Bearer {AccessToken}: передавайте токен в Authorization.",
+      "description": "Bearer {clientAccessToken}: передавайте системный клиентский токен в Authorization.",
       "name": "Authorization",
       "in": "header"
     }

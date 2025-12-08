@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
@@ -128,7 +127,6 @@ func (s *ValidatorTestSuite) TestValidateClientToken() {
 	ctx := context.Background()
 	client := &models.SystemClient{
 		ClientID: "svc",
-		Scopes:   pq.StringArray{"tokens.issue"},
 	}
 
 	tokenValue, _, err := s.testServer.TokenService.NewClientAccessToken(client)
@@ -137,5 +135,4 @@ func (s *ValidatorTestSuite) TestValidateClientToken() {
 	clientToken, err := s.testServer.TokenService.ValidateClientToken(ctx, tokenValue)
 	assert.NoError(t, err)
 	assert.Equal(t, client.ClientID, clientToken.ClientID)
-	assert.True(t, clientToken.HasScope("tokens.issue"))
 }

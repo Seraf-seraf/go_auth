@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
 )
 
 type jwkRepository struct {

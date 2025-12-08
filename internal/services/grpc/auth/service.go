@@ -11,8 +11,8 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
-	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
+	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
+	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/user"
 	"go.uber.org/zap"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
@@ -103,12 +103,12 @@ func (s *Service) Login(ctx context.Context, req *a.LoginRequest) (*a.TokenRespo
 		return nil, models.ErrInvalidCredentials.GRPCError()
 	}
 
-	if !user.IsActive {
-		return nil, models.ErrUserIsNotActivated.GRPCError()
-	}
-
 	if err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(req.Password)); err != nil {
 		return nil, models.ErrInvalidCredentials.GRPCError()
+	}
+
+	if !user.IsActive {
+		return nil, models.ErrUserIsNotActivated.GRPCError()
 	}
 
 	var latestPassword *models.PasswordHistory

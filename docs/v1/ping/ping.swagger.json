@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "HealthCheck SSO API",
-    "version": "1.3.0"
+    "version": "1.5.0"
   },
   "tags": [
     {

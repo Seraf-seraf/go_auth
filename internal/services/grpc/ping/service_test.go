@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	service "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/ping"
-	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
+	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/ping"
 )
 
 func TestPingService_Ping(t *testing.T) {

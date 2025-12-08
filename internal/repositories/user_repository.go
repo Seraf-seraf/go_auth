@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 	"errors"
+
 	"github.com/jackc/pgx/v5/pgconn"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
@@ -52,7 +53,7 @@ func (r *userRepository) UpdateUser(
 	ctx context.Context,
 	user *models.User,
 ) (*models.User, error) {
-	if result := r.db.WithContext(ctx).Model(&user).Updates(user); result.Error != nil {
+	if result := r.db.WithContext(ctx).Model(&user).Select("*").Updates(user); result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 			return nil, models.ErrUserNotFound
 		}

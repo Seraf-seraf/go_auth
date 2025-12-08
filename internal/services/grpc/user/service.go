@@ -13,7 +13,7 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
-	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
+	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/user"
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -94,6 +94,11 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error()).GRPCError()
 	}
 
+	requester, err := s.userRepo.FindById(ctx, userID)
+	if err != nil {
+		return nil, models.ErrUserNotFound
+	}
+
 	existingUser, err := s.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil {
 		return nil, models.ErrUserNotFound
@@ -109,7 +114,9 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 	minAge := cfg.Auth.MinPasswordAge
 	allowedChangeTime := existingUser.PasswordChangeAvailableTime(latestPassword, minAge)
 
-	if !existingUser.CanForceUpdatePassword {
+	isAdmin := requester.CanForceUpdatePassword
+
+	if !isAdmin && !existingUser.CanForceUpdatePassword {
 		if userID != existingUser.ID {
 			return nil, pkgerrors.NewAuthError(codes.PermissionDenied, "permission denied").GRPCError()
 		}
@@ -122,8 +129,11 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 		}
 	}
 
-	if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
-		return nil, models.ErrInvalidCredentials
+	requiresCurrentPassword := !isAdmin || userID == existingUser.ID
+	if requiresCurrentPassword {
+		if err = bcrypt.CompareHashAndPassword([]byte(existingUser.Password), []byte(req.CurrentPassword)); err != nil {
+			return nil, models.ErrInvalidCredentials
+		}
 	}
 
 	if req.Password != req.PasswordConfirmation {
@@ -148,6 +158,9 @@ func (s *Service) UpdateUserPassword(ctx context.Context, req *u.UpdatePasswordR
 
 	existingUser.Password = string(hashedPassword)
 	existingUser.UpdatePasswordSchedule(now, cfg.Auth.MinPasswordAge, cfg.Auth.MaxPasswordAge)
+	if isAdmin && userID == existingUser.ID {
+		existingUser.CanForceUpdatePassword = true
+	}
 
 	_, err = s.userRepo.UpdateUser(ctx, existingUser)
 	if err != nil {
@@ -192,7 +205,14 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 	}
 
 	if existingUser.IsActive {
-		if due := existingUser.PasswordChangeDueTime(latestPassword); due == nil || due.After(now) {
+		realDue := existingUser.PasswordChangeDueTime(latestPassword)
+		if realDue == nil {
+			return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
+		}
+
+		cfg := config.MustLoad()
+		earlyDue := realDue.Add(-cfg.Auth.MinPasswordAge)
+		if now.Before(earlyDue) {
 			return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
 		}
 	}

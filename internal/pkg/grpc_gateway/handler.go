@@ -20,10 +20,10 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/ping"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/systeminternal"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/user"
-	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
-	si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/system_internal"
-	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
+	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
+	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/ping"
+	si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/system_internal"
+	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/user"
 )
 
 type GatewayDependencies struct {
