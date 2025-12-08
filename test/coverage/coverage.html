@@ -254,7 +254,7 @@
                     </option>
 
                     <option value="file47">
-                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/user/service.go (72.3%)
+                        gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/user/service.go (72.6%)
                     </option>
 
                     <option value="file48">
@@ -3811,8 +3811,14 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
         }
 
         <span class="cov8" title="1">if existingUser.IsActive </span><span class="cov8" title="1">{
-                if due := existingUser.PasswordChangeDueTime(latestPassword); due == nil || due.After(now) </span><span
-                        class="cov8" title="1">{
+                realDue := existingUser.PasswordChangeDueTime(latestPassword)
+                if realDue == nil </span><span class="cov0" title="0">{
+                        return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
+                }</span>
+
+                <span class="cov8" title="1">cfg := config.MustLoad()
+                earlyDue := realDue.Add(-cfg.Auth.MinPasswordAge)
+                if now.Before(earlyDue) </span><span class="cov8" title="1">{
                         return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
                 }</span>
         }

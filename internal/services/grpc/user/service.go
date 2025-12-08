@@ -205,7 +205,14 @@ func (s *Service) ActivateUser(ctx context.Context, req *u.ActivateUserRequest) 
 	}
 
 	if existingUser.IsActive {
-		if due := existingUser.PasswordChangeDueTime(latestPassword); due == nil || due.After(now) {
+		realDue := existingUser.PasswordChangeDueTime(latestPassword)
+		if realDue == nil {
+			return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
+		}
+
+		cfg := config.MustLoad()
+		earlyDue := realDue.Add(-cfg.Auth.MinPasswordAge)
+		if now.Before(earlyDue) {
 			return nil, pkgerrors.NewAuthError(codes.FailedPrecondition, "пользователь уже активирован").GRPCError()
 		}
 	}
