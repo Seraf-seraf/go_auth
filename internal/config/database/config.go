@@ -1,8 +1,8 @@
 package database
 
 import (
-	"fmt"
 	"github.com/spf13/viper"
+	"go.uber.org/zap"
 )
 
 type Config struct {
@@ -14,10 +14,10 @@ type Config struct {
 }
 
 func Load() *Config {
+	const appCtx = "config.database.Load"
 	var cfg Config
 	if err := viper.Sub("database").Unmarshal(&cfg); err != nil {
-		fmt.Printf("Unmarshal error: %v\n", err)
-		panic(err.Error())
+		zap.L().Fatal(appCtx+": unmarshal error", zap.Error(err))
 	}
 
 	return &cfg

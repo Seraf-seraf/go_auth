@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
 	"gorm.io/gorm"
 )
 
@@ -37,4 +37,9 @@ type PasswordHistoryRepository interface {
 	SavePasswordHash(context.Context, uint, string, time.Time) error
 	GetLatestPasswords(context.Context, uint, int) ([]*models.PasswordHistory, error)
 	TrimPasswordHistory(context.Context, uint, int) error
+}
+
+type SystemClientRepository interface {
+	FindByClientID(context.Context, string) (*models.SystemClient, error)
+	UpdateLastUsedAt(context.Context, uint, time.Time) error
 }

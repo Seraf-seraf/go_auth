@@ -1,9 +1,11 @@
 package models
 
 import (
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"time"
+
+	"google.golang.org/grpc/codes"
+
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 )
 
 type RefreshToken struct {
@@ -20,6 +22,6 @@ func (t *RefreshToken) GetUserID() (uint, error) {
 }
 
 var (
-	ErrRefreshTokenNotFound = status.Error(codes.NotFound, "refreshToken не найден")
-	ErrRefreshTokenExpired  = status.Error(codes.Unauthenticated, "невалидный refreshToken")
+	ErrRefreshTokenNotFound = pkgerrors.NewAuthError(codes.NotFound, "refreshToken не найден")
+	ErrRefreshTokenExpired  = pkgerrors.NewAuthError(codes.Unauthenticated, "невалидный refreshToken")
 )

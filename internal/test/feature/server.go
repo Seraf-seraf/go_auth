@@ -15,10 +15,10 @@ import (
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/key"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
-	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token/validator"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/key"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
+	token2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token/validator"
 )
 
 type TestServer struct {
@@ -43,6 +43,7 @@ func NewTestServer(t *testing.T) *TestServer {
 			RefreshTTL:            15 * time.Minute,
 			RefreshTokenLimit:     3,
 			JwkTTL:                15 * time.Minute,
+			ClientAccessTTL:       5 * time.Minute,
 			ResetPasswordTokenTTL: 15 * time.Minute,
 		},
 		Auth: &auth.Config{

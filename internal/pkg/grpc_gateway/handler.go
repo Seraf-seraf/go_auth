@@ -5,21 +5,25 @@ import (
 	"net/http"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/cors"
 	auth2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/grpc_gateway/middleware/metrics"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/manager"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/auth"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/passwordhistory"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/ping"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/token"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/user"
-	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/ping"
-	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/user"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/token"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/auth"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/ping"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/systeminternal"
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/grpc/user"
+	a "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
+	p "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/ping"
+	si "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/system_internal"
+	u "gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/user"
 )
 
 type GatewayDependencies struct {
@@ -35,13 +39,18 @@ type GatewayDependencies struct {
 func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 	ctx := deps.Context
 
-	authMiddleware, err := auth2.NewAuthMiddleware(deps.Config, deps.RedisClient, deps.TokenService)
+	mtr, err := metrics.New()
+	if err != nil {
+		return nil, err
+	}
+
+	authMiddleware, err := auth2.New(deps.Config, deps.RedisClient, deps.TokenService, deps.RepositoryMgr.UserRepo)
 	if err != nil {
 		return nil, err
 	}
 
 	handler := runtime.NewServeMux(
-		runtime.WithMiddlewares(authMiddleware),
+		runtime.WithMiddlewares(mtr, authMiddleware),
 		runtime.WithErrorHandler(errors.NewErrorHandler()),
 	)
 
@@ -73,5 +82,26 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 		return nil, err
 	}
 
-	return cors.NewCorsHandler().Handler(handler), nil
+	systemService, err := systeminternal.NewService(
+		deps.Config,
+		deps.RepositoryMgr.SystemClientRepo,
+		deps.RepositoryMgr.UserRepo,
+		deps.TokenService,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	err = si.RegisterSystemInternalHandlerServer(ctx, handler, systemService)
+	if err != nil {
+		return nil, err
+	}
+
+	api := cors.NewCorsHandler().Handler(handler)
+
+	mux := http.NewServeMux()
+	mux.Handle("/", api)
+	mux.Handle("/metrics", promhttp.Handler())
+
+	return mux, nil
 }

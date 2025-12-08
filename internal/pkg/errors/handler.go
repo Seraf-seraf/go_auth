@@ -3,11 +3,12 @@ package errors
 import (
 	"context"
 	"encoding/json"
-	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
-	"google.golang.org/grpc/status"
-	"log"
 	"net/http"
 	"strconv"
+
+	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"go.uber.org/zap"
+	"google.golang.org/grpc/status"
 )
 
 func NewErrorHandler() runtime.ErrorHandlerFunc {
@@ -20,8 +21,10 @@ func NewErrorHandler() runtime.ErrorHandlerFunc {
 	) {
 		st, _ := status.FromError(err)
 		codeFormatted := runtime.HTTPStatusFromCode(st.Code())
+		apiErr := APIErrorFromStatus(st)
 		resp := map[string]any{
-			"error":  st.Message(),
+			"error":  apiErr.Message,
+			"type":   apiErr.Type,
 			"status": strconv.Itoa(codeFormatted),
 		}
 
@@ -29,7 +32,8 @@ func NewErrorHandler() runtime.ErrorHandlerFunc {
 		w.WriteHeader(runtime.HTTPStatusFromCode(st.Code()))
 		err = json.NewEncoder(w).Encode(resp)
 		if err != nil {
-			log.Println(err)
+			const appCtx = "errors.NewErrorHandler"
+			zap.L().Error(appCtx+": encode error response", zap.Error(err))
 		}
 	}
 }

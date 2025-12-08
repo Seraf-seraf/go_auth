@@ -1,0 +1,42 @@
+auth:
+  max_attempts: 5
+  password_history_limit: 24
+  min_password_age: 48h
+  max_password_age: 1008h
+
+database:
+  host: "pgsql"
+  port: 5432
+  database: "postgres"
+  username: "postgres"
+  password: "postgres"
+
+http_server:
+  host: "0.0.0.0"
+  port: 8080
+  request_per_min: 50
+
+tokens:
+  access_ttl: 1m
+  refresh_ttl: 24h
+  refresh_token_limit: 3
+  jwk_ttl: 48h
+  client_access_ttl: 5m
+
+redis:
+  host: "redis"
+  port: 6379
+  password: redis
+
+# go.uber.org/zap
+logger:
+  level: debug
+  encoding: console
+  development: false
+  disable_caller: false
+  disable_stacktrace: false
+  stacktrace_level: error
+  output_paths:
+    - stdout
+  error_output_paths:
+    - stderr

@@ -2,22 +2,22 @@ package main
 
 import (
 	"context"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/app"
-	log2 "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/log"
-	"log"
 	"os/signal"
 	"syscall"
+
+	"go.uber.org/zap"
+
+	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/app"
 )
 
 func main() {
+	const appCtx = "cmd.app.main"
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	log2.SetUp()
-
 	shutdown, err := app.Run(ctx)
 	if err != nil {
-		log.Fatal(err)
+		zap.L().Fatal(appCtx+": run failed", zap.Error(err))
 	}
 
 	<-ctx.Done()

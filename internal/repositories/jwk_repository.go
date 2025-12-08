@@ -5,13 +5,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
+
 	redis2 "github.com/redis/go-redis/v9"
+	"go.uber.org/zap"
+
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config/token"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/redis"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
-	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/auth"
-	"log"
-	"time"
+	"gitlab.event-horizon.systems/tasurtspb/sso_grpc_definitions/gen/v1/auth"
 )
 
 type jwkRepository struct {
@@ -46,6 +48,7 @@ func (r *jwkRepository) SaveJwk(ctx context.Context, jwk *auth.JWK) error {
 }
 
 func (r *jwkRepository) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) {
+	const appCtx = "repositories.jwkRepository.GetJwkSet"
 	keys, err := r.client.Redis.Keys(ctx, "jwk_list:*").Result()
 	if err != nil {
 		return nil, err
@@ -55,7 +58,7 @@ func (r *jwkRepository) GetJwkSet(ctx context.Context) ([]*auth.JWK, error) {
 	for _, key := range keys {
 		jwkBytes, err := r.client.Redis.Get(ctx, key).Bytes()
 		if errors.Is(err, redis2.Nil) {
-			log.Printf("Ключ %v отсутствует в Redis", key)
+			zap.L().Warn(appCtx+": ключ отсутствует в Redis", zap.String("key", key))
 			continue
 		}
 		if err != nil {

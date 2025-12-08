@@ -3,11 +3,11 @@ package redis
 import (
 	"context"
 	"fmt"
+	"time"
+
 	"github.com/redis/go-redis/v9"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-	"time"
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 )
 
 type Client struct {
@@ -42,4 +42,4 @@ func (c *Client) Close() error {
 	return c.Redis.Close()
 }
 
-var ErrRedisClientIsNil = status.Error(codes.Internal, "redis client is nil")
+var ErrRedisClientIsNil = pkgerrors.NewInternalError("redis client is nil")
