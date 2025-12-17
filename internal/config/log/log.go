@@ -13,12 +13,12 @@ import (
 type Config struct {
 	Level             string   `mapstructure:"level"`
 	Encoding          string   `mapstructure:"encoding"`
-	Development       bool     `mapstructure:"development"`
-	DisableCaller     bool     `mapstructure:"disable_caller"`
-	DisableStacktrace bool     `mapstructure:"disable_stacktrace"`
 	StacktraceLevel   string   `mapstructure:"stacktrace_level"`
 	OutputPaths       []string `mapstructure:"output_paths"`
 	ErrorOutputPaths  []string `mapstructure:"error_output_paths"`
+	Development       bool     `mapstructure:"development"`
+	DisableCaller     bool     `mapstructure:"disable_caller"`
+	DisableStacktrace bool     `mapstructure:"disable_stacktrace"`
 }
 
 func Load() *Config {

@@ -3,21 +3,19 @@ package models
 import (
 	"time"
 
+	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"google.golang.org/grpc/codes"
 	"gorm.io/gorm"
-
-	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 )
 
 type SystemClient struct {
+	LastUsedAt *time.Time
 	gorm.Model
 	Name             string `gorm:"type:varchar(255);not null"`
 	ClientID         string `gorm:"type:varchar(255);uniqueIndex;not null"`
 	ClientSecretHash string `gorm:"type:text;not null"`
 	IsActive         bool   `gorm:"not null;default:true"`
-	LastUsedAt       *time.Time
 }
-
 type ClientToken struct {
 	ClientID  string
 	ExpiresAt time.Time

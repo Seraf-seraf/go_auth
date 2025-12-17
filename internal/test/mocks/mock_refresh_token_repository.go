@@ -2,17 +2,18 @@ package mocks
 
 import (
 	"context"
+	"sort"
+	"sync"
+
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gorm.io/gorm"
-	"sort"
-	"sync"
 )
 
 type refreshTokenRepository struct {
 	tokenStore struct {
-		mu     sync.RWMutex
 		tokens map[string]*models.RefreshToken
+		mu     sync.RWMutex
 	}
 	limitRefreshTokens int
 }
@@ -20,8 +21,8 @@ type refreshTokenRepository struct {
 func NewRefreshTokenRepository() interfaces.RefreshTokenRepository {
 	return &refreshTokenRepository{
 		tokenStore: struct {
-			mu     sync.RWMutex
 			tokens map[string]*models.RefreshToken
+			mu     sync.RWMutex
 		}{
 			tokens: make(map[string]*models.RefreshToken),
 		},
