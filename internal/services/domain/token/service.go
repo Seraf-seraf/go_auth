@@ -112,4 +112,12 @@ func (s *Service) ValidateClientToken(ctx context.Context, token string) (*model
 	return clientToken, nil
 }
 
+func (s *Service) DeleteUserTokens(ctx context.Context, user *models.User) error {
+	if user == nil {
+		return status.Error(codes.InvalidArgument, "user is nil")
+	}
+
+	return s.refreshTokenRepo.DeleteUserTokens(ctx, user)
+}
+
 var ErrTokenServiceIsNil = status.Error(codes.Internal, "tokenService is nil")

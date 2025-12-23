@@ -9,7 +9,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/config"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/utils"
@@ -21,21 +20,16 @@ import (
 
 type Service struct {
 	si.UnimplementedSystemInternalServer
-	cfg      *config.Config
 	clients  interfaces.SystemClientRepository
 	users    interfaces.UserRepository
 	tokenSrv *token.Service
 }
 
 func NewService(
-	cfg *config.Config,
 	clients interfaces.SystemClientRepository,
 	users interfaces.UserRepository,
 	tokenSrv *token.Service,
 ) (*Service, error) {
-	if cfg == nil {
-		return nil, config.ErrConfigIsNil
-	}
 	if clients == nil {
 		return nil, pkgerrors.NewInternalError("system client repository is nil")
 	}
@@ -47,7 +41,6 @@ func NewService(
 	}
 
 	return &Service{
-		cfg:      cfg,
 		clients:  clients,
 		users:    users,
 		tokenSrv: tokenSrv,
@@ -144,6 +137,49 @@ func (s *Service) GrantAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest
 
 func (s *Service) RevokeAdmin(ctx context.Context, req *si.UpdateAdminRoleRequest) (*si.UpdateAdminRoleResponse, error) {
 	return s.updateAdminRole(ctx, req, false)
+}
+
+func (s *Service) RevokeAllSessions(ctx context.Context, req *si.RevokeAllSessionsByUserIdRequest) (*si.RevokeAllSessionsByUserIdResponse, error) {
+	if err := req.ValidateAll(); err != nil {
+		return nil, pkgerrors.NewAuthError(codes.InvalidArgument, err.Error())
+	}
+
+	rawToken, err := utils.ExtractBearerToken(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	clientToken, err := s.tokenSrv.ValidateClientToken(ctx, rawToken)
+	if err != nil {
+		return nil, err
+	}
+
+	if clientToken == nil {
+		return nil, pkgerrors.NewInternalError("invalid client token")
+	}
+
+	client, err := s.clients.FindByClientID(ctx, clientToken.ClientID)
+	if err != nil {
+		return nil, err
+	}
+
+	if !client.IsActive {
+		return nil, models.ErrSystemClientInactive
+	}
+
+	user, err := s.users.FindById(ctx, uint(req.Id))
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.tokenSrv.DeleteUserTokens(ctx, user); err != nil {
+		return nil, pkgerrors.NewInternalError("failed to revoke user sessions")
+	}
+
+	return &si.RevokeAllSessionsByUserIdResponse{
+		Message: "Сессии пользователя завершены",
+		Status:  "ok",
+	}, nil
 }
 
 func (s *Service) updateAdminRole(ctx context.Context, req *si.UpdateAdminRoleRequest, isAdmin bool) (*si.UpdateAdminRoleResponse, error) {

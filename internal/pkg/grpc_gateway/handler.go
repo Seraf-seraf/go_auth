@@ -57,7 +57,6 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 	authService := auth.NewAuthService(
 		deps.TokenService,
 		deps.RepositoryMgr.UserRepo,
-		deps.DBClient,
 		deps.PasswordHistoryService,
 	)
 
@@ -83,7 +82,6 @@ func NewGatewayHandler(deps GatewayDependencies) (http.Handler, error) {
 	}
 
 	systemService, err := systeminternal.NewService(
-		deps.Config,
 		deps.RepositoryMgr.SystemClientRepo,
 		deps.RepositoryMgr.UserRepo,
 		deps.TokenService,

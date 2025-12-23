@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/models"
-	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/database"
 	pkgerrors "gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/pkg/errors"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/repositories/interfaces"
 	"gitlab.event-horizon.systems/tasurtspb/ritm-sso/internal/services/domain/passwordhistory"
@@ -23,20 +22,17 @@ type Service struct {
 	a.AuthServer
 	userRepo           interfaces.UserRepository
 	tokenSrv           *token.Service
-	dbClient           *database.Client
 	passwordHistorySvc *passwordhistory.Service
 }
 
 func NewAuthService(
 	tokenSrv *token.Service,
 	userRepo interfaces.UserRepository,
-	client *database.Client,
 	passwordHistorySvc *passwordhistory.Service,
 ) a.AuthServer {
 	return &Service{
 		userRepo:           userRepo,
 		tokenSrv:           tokenSrv,
-		dbClient:           client,
 		passwordHistorySvc: passwordHistorySvc,
 	}
 }

@@ -170,6 +170,45 @@
           }
         ]
       }
+    },
+    "/internal/v1/system/users/logout": {
+      "post": {
+        "summary": "Логаут пользователя",
+        "description": "Удаление всех refresh токенов пользователя",
+        "operationId": "SystemInternal_RevokeAllSessions",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/system_internalRevokeAllSessionsByUserIdResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/system_internalRevokeAllSessionsByUserIdRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SystemInternal"
+        ],
+        "security": [
+          {
+            "ClientAuth": []
+          }
+        ]
+      }
     }
   },
   "definitions": {
@@ -240,6 +279,26 @@
         "userId": {
           "type": "string",
           "format": "uint64"
+        }
+      }
+    },
+    "system_internalRevokeAllSessionsByUserIdRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    },
+    "system_internalRevokeAllSessionsByUserIdResponse": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
         }
       }
     },
